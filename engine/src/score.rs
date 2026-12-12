@@ -125,6 +125,11 @@ impl ScoreCtx<'_> {
         self.mult *= x;
     }
 
+    /// Reshuffled adds effects that multiply Chips independently of Mult.
+    pub fn x_chips(&mut self, x: f64) {
+        self.chips *= x;
+    }
+
     pub fn chance_mult(&mut self, p: f64, amount: f64) {
         self.mult += amount * self.weight(p);
     }
@@ -223,6 +228,17 @@ pub fn approximate_tags(s: &Snapshot) -> Vec<String> {
     if s.lobby {
         push_unique(&mut tags, "lobby".to_string());
     }
+    if s.reshuffled.enabled {
+        if s.hand.iter().any(|card| card.has_enh("m_wild")) {
+            // Reshuffled's Wild Card rolls a per-card bonus; its seed is not in the snapshot.
+            push_unique(&mut tags, "reshuffled_wild_card".to_string());
+        }
+        if s.jokers.iter().any(|joker| joker.stake.as_deref() == Some("gold"))
+            && s.jokers.iter().any(|joker| matches!(joker.key.as_deref(), Some("j_blueprint" | "j_brainstorm")))
+        {
+            push_unique(&mut tags, "reshuffled_copied_gold_sticker".to_string());
+        }
+    }
     tags
 }
 
@@ -236,22 +252,58 @@ fn chip_value(card: &Card) -> f64 {
 }
 
 /// Base chips a played card gives, from Card:get_chip_bonus.
-fn card_chips(card: &Card) -> f64 {
+fn card_chips(card: &Card, s: &Snapshot) -> f64 {
     let bonus = card.perma.bonus;
     match card.enh.as_deref() {
+        Some("m_stone") if s.reshuffled.enabled => bonus + s.reshuffled.effects.stone_flat,
         Some("m_stone") => 50.0 + bonus,
+        Some("m_bonus") if s.reshuffled.enabled => {
+            chip_value(card) + 30.0 * s.reshuffled.effects.bonus_card + bonus
+        }
         Some("m_bonus") => chip_value(card) + 30.0 + bonus,
         _ => chip_value(card) + bonus,
     }
 }
 
 fn apply_edition(ctx: &mut ScoreCtx, ed: Option<&str>) {
+    let effects = &ctx.s.reshuffled.effects;
     match ed {
-        Some("e_foil") => ctx.chips += 50.0,
-        Some("e_holo") => ctx.mult += 10.0,
-        Some("e_polychrome") => ctx.mult *= 1.5,
+        Some("e_foil") => {
+            if ctx.s.reshuffled.enabled {
+                if let Some(x) = effects.edition_foil_xchips { ctx.x_chips(x); }
+                else { ctx.chips += 50.0; }
+            } else { ctx.chips += 50.0; }
+        }
+        Some("e_holo") => {
+            if ctx.s.reshuffled.enabled {
+                if let Some(x) = effects.edition_holo_xmult { ctx.x_mult(x); }
+                else { ctx.mult += 10.0; }
+            } else { ctx.mult += 10.0; }
+        }
+        Some("e_polychrome") => {
+            if ctx.s.reshuffled.enabled {
+                if let Some(power) = effects.edition_poly_emult {
+                    if ctx.mult > 0.0 { ctx.mult = ctx.mult.powf(power); }
+                } else { ctx.mult *= 1.5; }
+            } else { ctx.mult *= 1.5; }
+        }
         _ => {}
     }
+}
+
+fn reshuffled_enhancement_repetitions(ctx: &ScoreCtx, card: &Card) -> u32 {
+    if !ctx.s.reshuffled.enabled { return 0; }
+    let flags = &ctx.s.reshuffled.effects;
+    let repeat = match card.enh.as_deref() {
+        Some("m_bonus") => flags.retrigger_bonus,
+        Some("m_mult") => flags.retrigger_mult,
+        Some("m_stone") => flags.retrigger_stone,
+        Some("m_glass") => flags.retrigger_glass,
+        Some("m_steel") => flags.retrigger_steel,
+        Some("m_lucky") => flags.retrigger_lucky,
+        _ => false,
+    };
+    u32::from(repeat)
 }
 
 fn score_played_card(ctx: &mut ScoreCtx, i: usize) {
@@ -260,20 +312,36 @@ fn score_played_card(ctx: &mut ScoreCtx, i: usize) {
         ctx.blind_triggered = true;
         return;
     }
-    let reps = 1 + u32::from(card.is_seal("Red")) + jokers::card_repetitions(ctx, i);
+    let reps = 1
+        + u32::from(card.is_seal("Red"))
+        + reshuffled_enhancement_repetitions(ctx, &card)
+        + jokers::card_repetitions(ctx, i);
     for _ in 0..reps {
-        ctx.chips += card_chips(&card) + ctx.perma_add[i];
+        ctx.chips += card_chips(&card, ctx.s) + ctx.perma_add[i];
         ctx.mult += card.perma.mult;
         let mut lucky_p = 0.0;
         match card.enh.as_deref() {
+            Some("m_mult") if ctx.s.reshuffled.enabled => {
+                ctx.mult += 4.0 * ctx.s.reshuffled.effects.mult_card;
+            }
             Some("m_mult") => ctx.mult += 4.0,
             Some("m_lucky") => {
-                let (p_mult, p_money) = (ctx.prob(5.0), ctx.prob(15.0));
+                let lucky_twice = ctx.s.reshuffled.enabled && ctx.s.reshuffled.effects.lucky_twice;
+                let (p_mult, p_money) = (
+                    ctx.prob(if lucky_twice { 2.5 } else { 5.0 }),
+                    ctx.prob(if lucky_twice { 7.5 } else { 15.0 }),
+                );
                 ctx.chance_mult(p_mult, 20.0);
                 lucky_p = 1.0 - (1.0 - p_mult) * (1.0 - p_money);
                 ctx.chance_dollars(p_money, 20.0);
             }
+            Some("m_glass") if ctx.s.reshuffled.enabled => {
+                ctx.x_mult(ctx.s.reshuffled.effects.glass_xmult);
+            }
             Some("m_glass") => ctx.x_mult(2.0),
+            Some("m_stone") if ctx.s.reshuffled.enabled => {
+                ctx.x_chips(ctx.s.reshuffled.effects.stone_card + card.perma.x_chips);
+            }
             _ => {}
         }
         if card.perma.x_mult != 1.0 && card.perma.x_mult > 0.0 {
@@ -295,7 +363,8 @@ fn score_held_card(ctx: &mut ScoreCtx, i: usize) {
     let reps = 1 + u32::from(ctx.held[i].is_seal("Red")) + jokers::held_repetitions(ctx);
     for _ in 0..reps {
         if steel {
-            ctx.x_mult(1.5);
+            let x = if ctx.s.reshuffled.enabled { ctx.s.reshuffled.effects.steel_xmult } else { 1.5 };
+            ctx.x_mult(x);
         }
         jokers::held_card(ctx, i);
     }
@@ -326,6 +395,15 @@ fn planet_hand(key: &str) -> Option<&'static str> {
         "c_planet_x" => "Five of a Kind",
         "c_ceres" => "Flush House",
         "c_eris" => "Flush Five",
+        "c_ganymede" => "Three Pair",
+        "c_phobos" => "Fuller House",
+        "c_europa" => "Fullest House",
+        "c_io" => "Six of a Kind",
+        "c_titan" => "Straighter",
+        "c_hyperion" => "Seven of a Kind",
+        "c_vulcan" => "Flush Six",
+        "c_nibiru" => "Flush Seven",
+        "c_tyche" => "Straightest",
         _ => return None,
     })
 }
@@ -392,6 +470,20 @@ fn run(
         ctx.mult = (ctx.mult * 0.5 + 0.5).floor().max(1.0);
         ctx.chips = (ctx.chips * 0.5 + 0.5).floor().max(0.0);
         ctx.blind_triggered = true;
+    }
+    if s.reshuffled.enabled {
+        if s.reshuffled.halve_base_mult {
+            ctx.mult = (ctx.mult * 0.5 + 0.5).floor().max(1.0);
+        }
+        if s.reshuffled.halve_base_chips {
+            ctx.chips = (ctx.chips * 0.5 + 0.5).floor().max(0.0);
+        }
+        if s.reshuffled.double_base_mult {
+            ctx.mult = (ctx.mult * 2.0 + 0.5).floor().max(1.0);
+        }
+        if s.reshuffled.double_base_chips {
+            ctx.chips = (ctx.chips * 2.0 + 0.5).floor().max(0.0);
+        }
     }
     for i in 0..ctx.played.len() {
         if det.scoring.contains(&i) {
