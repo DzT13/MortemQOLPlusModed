@@ -50,7 +50,7 @@ local function hand_card(card)
       bonus = number_or(ability.perma_bonus, 0),
       mult = number_or(ability.perma_mult, 0),
       x_mult = perma_x > 0 and perma_x or 1,
-      x_chips = perma_x_chips > 0 and perma_x_chips or 1,
+      x_chips = perma_x_chips,
     },
     debuff = card.debuff and true or false,
     forced = ability.forced_selection and true or false,
