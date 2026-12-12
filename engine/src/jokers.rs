@@ -602,17 +602,29 @@ fn apply_joker_edition(ctx: &mut ScoreCtx, ed: Option<&str>, pre: bool) {
     let poly_emult = ctx.s.reshuffled.effects.edition_poly_emult;
     match (ed, pre) {
         (Some("e_foil"), true) if enabled => {
-            if let Some(x) = foil_xchips { ctx.x_chips(x); } else { ctx.chips += 50.0; }
+            if let Some(x) = foil_xchips {
+                ctx.x_chips(x);
+            } else {
+                ctx.chips += 50.0;
+            }
         }
         (Some("e_foil"), true) => ctx.chips += 50.0,
         (Some("e_holo"), true) if enabled => {
-            if let Some(x) = holo_xmult { ctx.x_mult(x); } else { ctx.mult += 10.0; }
+            if let Some(x) = holo_xmult {
+                ctx.x_mult(x);
+            } else {
+                ctx.mult += 10.0;
+            }
         }
         (Some("e_holo"), true) => ctx.mult += 10.0,
         (Some("e_polychrome"), false) if enabled => {
             if let Some(power) = poly_emult {
-                if ctx.mult > 0.0 { ctx.mult = ctx.mult.powf(power); }
-            } else { ctx.mult *= 1.5; }
+                if ctx.mult > 0.0 {
+                    ctx.mult = ctx.mult.powf(power);
+                }
+            } else {
+                ctx.mult *= 1.5;
+            }
         }
         (Some("e_polychrome"), false) => ctx.mult *= 1.5,
         _ => {}
@@ -621,7 +633,9 @@ fn apply_joker_edition(ctx: &mut ScoreCtx, ed: Option<&str>, pre: bool) {
 
 /// Reshuffled's scoring stake stickers are applied after the Joker's own effect.
 fn apply_reshuffled_sticker(ctx: &mut ScoreCtx, stake: Option<&str>) {
-    if !ctx.s.reshuffled.enabled { return; }
+    if !ctx.s.reshuffled.enabled {
+        return;
+    }
     match stake {
         Some("white") => ctx.chips += 5.0,
         Some("red") => ctx.mult += 1.0,
