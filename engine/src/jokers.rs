@@ -170,6 +170,8 @@ pub fn rules(s: &Snapshot) -> Rules {
         smeared: has("j_smeared"),
         pareidolia: has("j_pareidolia"),
         splash: has("j_splash"),
+        reshuffled: s.reshuffled.enabled,
+        wrap_around: s.reshuffled.enabled && s.reshuffled.wrap_around,
     }
 }
 
@@ -552,6 +554,10 @@ fn joker_main(ctx: &mut ScoreCtx, t: usize) {
         "j_erosion" if s.deck.starting - s.deck.total - ctx.cards_added > 0.0 => {
             ctx.mult += j.extra(4.0) * (s.deck.starting - s.deck.total - ctx.cards_added)
         }
+        "j_stone" if s.reshuffled.enabled => {
+            let x = 1.0 + j.extra(0.1) * j.num("stone_tally", 0.0);
+            ctx.x_chips(x);
+        }
         "j_stone" => ctx.chips += j.extra(25.0) * j.num("stone_tally", 0.0),
         "j_steel_joker" if j.num("steel_tally", 0.0) > 0.0 => {
             ctx.x_mult(1.0 + j.extra(0.2) * j.num("steel_tally", 0.0))
@@ -590,10 +596,53 @@ fn joker_main(ctx: &mut ScoreCtx, t: usize) {
 }
 
 fn apply_joker_edition(ctx: &mut ScoreCtx, ed: Option<&str>, pre: bool) {
+    let enabled = ctx.s.reshuffled.enabled;
+    let foil_xchips = ctx.s.reshuffled.effects.edition_foil_xchips;
+    let holo_xmult = ctx.s.reshuffled.effects.edition_holo_xmult;
+    let poly_emult = ctx.s.reshuffled.effects.edition_poly_emult;
     match (ed, pre) {
+        (Some("e_foil"), true) if enabled => {
+            if let Some(x) = foil_xchips {
+                ctx.x_chips(x);
+            } else {
+                ctx.chips += 50.0;
+            }
+        }
         (Some("e_foil"), true) => ctx.chips += 50.0,
+        (Some("e_holo"), true) if enabled => {
+            if let Some(x) = holo_xmult {
+                ctx.x_mult(x);
+            } else {
+                ctx.mult += 10.0;
+            }
+        }
         (Some("e_holo"), true) => ctx.mult += 10.0,
+        (Some("e_polychrome"), false) if enabled => {
+            if let Some(power) = poly_emult {
+                if ctx.mult > 0.0 {
+                    ctx.mult = ctx.mult.powf(power);
+                }
+            } else {
+                ctx.mult *= 1.5;
+            }
+        }
         (Some("e_polychrome"), false) => ctx.mult *= 1.5,
+        _ => {}
+    }
+}
+
+/// Reshuffled's scoring stake stickers are applied after the Joker's own effect.
+fn apply_reshuffled_sticker(ctx: &mut ScoreCtx, stake: Option<&str>) {
+    if !ctx.s.reshuffled.enabled {
+        return;
+    }
+    match stake {
+        Some("white") => ctx.chips += 5.0,
+        Some("red") => ctx.mult += 1.0,
+        Some("blue") => ctx.x_chips(1.1),
+        Some("orange") => ctx.x_mult(1.1),
+        // Gold stickers retrigger the entire Joker calculation. Kept approximate until
+        // copied-Joker and edition ordering can be reproduced exactly.
         _ => {}
     }
 }
@@ -620,6 +669,9 @@ pub fn main_phase(ctx: &mut ScoreCtx) {
         }
         if !joker.debuff {
             apply_joker_edition(ctx, joker.ed.as_deref(), false);
+            if !joker.hidden {
+                apply_reshuffled_sticker(ctx, joker.stake.as_deref());
+            }
         }
     }
 }

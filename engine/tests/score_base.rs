@@ -301,3 +301,75 @@ fn ffi_score_unknown_card_id_is_error() {
     let v = json!({"snapshot": snap_json("AS"), "play": [99]});
     assert!(mortemqol_engine::score::score_request(v.to_string().as_bytes()).is_err());
 }
+
+#[test]
+fn reshuffled_stone_card_uses_x_chips_instead_of_vanilla_flat_chips() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({"enabled": true});
+    v["hand"][0]["enh"] = json!("m_stone");
+    exact(&v, &[0], 10.0);
+}
+
+#[test]
+fn reshuffled_stone_joker_multiplies_chips() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({"enabled": true});
+    v["hand"][0]["enh"] = json!("m_stone");
+    v["jokers"] = json!([{
+        "id": 100, "key": "j_stone", "rarity": 1, "sell": 2,
+        "ab": {"extra": 0.1, "stone_tally": 10}
+    }]);
+    exact(&v, &[0], 20.0);
+}
+
+#[test]
+fn reshuffled_steel_xmult_can_differ_from_vanilla() {
+    let mut v = snap_json("AS KH");
+    v["reshuffled"] = json!({
+        "enabled": true,
+        "effects": {"steel_xmult": 2.0}
+    });
+    v["hand"][1]["enh"] = json!("m_steel");
+    exact(&v, &[0], 32.0);
+}
+
+#[test]
+fn reshuffled_foil_can_multiply_chips() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({
+        "enabled": true,
+        "effects": {"edition_foil_xchips": 2.0}
+    });
+    v["hand"][0]["ed"] = json!("e_foil");
+    exact(&v, &[0], 32.0);
+}
+
+#[test]
+fn reshuffled_base_deck_modifiers_change_only_the_base_hand_values() {
+    let mut v = snap_json("AS AH");
+    v["reshuffled"] = json!({
+        "enabled": true,
+        "halve_base_chips": true
+    });
+    exact(&v, &[0, 1], 54.0);
+}
+
+#[test]
+fn reshuffled_scoring_stickers_apply_to_jokers() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({"enabled": true});
+    v["jokers"] = json!([{
+        "id": 100, "key": "j_joker", "rarity": 1, "sell": 2,
+        "ab": {"mult": 0}, "stake": "white"
+    }]);
+    exact(&v, &[0], 21.0);
+}
+
+#[test]
+fn reshuffled_stone_permanent_x_chips_stack_multiplicatively() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({"enabled": true});
+    v["hand"][0]["enh"] = json!("m_stone");
+    v["hand"][0]["perma"] = json!({"x_chips": 0.5});
+    exact(&v, &[0], 15.0);
+}

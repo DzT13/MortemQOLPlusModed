@@ -56,6 +56,8 @@ local REASONS = {
   hidden_joker = "reason.hidden_joker",
   lobby = "reason.lobby",
   hook = "reason.hook",
+  reshuffled_wild_card = "reason.reshuffled_wild_card",
+  reshuffled_gold_sticker = "reason.reshuffled_gold_sticker",
 }
 
 local PREFIXES = {

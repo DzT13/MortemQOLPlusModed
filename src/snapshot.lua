@@ -38,6 +38,7 @@ local function hand_card(card)
   local center = card.config and card.config.center
   local ability = card.ability or {}
   local perma_x = number_or(ability.perma_x_mult, 0)
+  local perma_x_chips = not ability.extra_enhancement and number_or(ability.perma_x_chips, 0) or 0
   return {
     id = card.sort_id,
     rank = card.base and card.base.id or 0,
@@ -49,6 +50,7 @@ local function hand_card(card)
       bonus = number_or(ability.perma_bonus, 0),
       mult = number_or(ability.perma_mult, 0),
       x_mult = perma_x > 0 and perma_x or 1,
+      x_chips = perma_x_chips,
     },
     debuff = card.debuff and true or false,
     forced = ability.forced_selection and true or false,
@@ -70,6 +72,7 @@ local function joker_card(card)
     hidden = false,
     sell = card.sell_cost or 0,
     ab = sanitize(card.ability or {}, {}, 1),
+    stake = card.ability and card.ability.brs_stake or nil,
   }
 end
 
@@ -143,6 +146,63 @@ local function in_lobby()
   return (PVP and PVP.LOBBY and PVP.LOBBY.code ~= nil) and true or false
 end
 
+-- Reshuffled publishes the live scoring rules through BRS and SMODS. If it is absent,
+-- emit a disabled profile so old Vanilla saves and other mods retain their original behavior.
+local function reshuffled_data(game)
+  local brs = rawget(_G, "BRS")
+  if type(brs) ~= "table" or type(brs.get_unlocked_effect_flags) ~= "function" then
+    return { enabled = false, max_played_cards = 5 }
+  end
+
+  local flags = {}
+  local ok, value = pcall(brs.get_unlocked_effect_flags)
+  if ok and type(value) == "table" then flags = value end
+
+  local wrap_around = false
+  local smods = rawget(_G, "SMODS")
+  if type(smods) == "table" and type(smods.wrap_around_straight) == "function" then
+    local wrap_ok, result = pcall(smods.wrap_around_straight)
+    wrap_around = wrap_ok and result == true
+  end
+
+  local starting = game.starting_params or {}
+  local play_limit = number_or(
+    G.hand and G.hand.config and G.hand.config.highlighted_limit,
+    number_or(starting.play_limit, 5)
+  )
+
+  return {
+    enabled = true,
+    wrap_around = wrap_around,
+    max_played_cards = math.max(1, math.min(7, math.floor(play_limit))),
+    halve_base_chips = game.brs_halve_base_chips == true,
+    halve_base_mult = game.brs_halve_base_mult == true,
+    double_base_chips = flags.double_base_chips == true,
+    double_base_mult = flags.double_base_mult == true,
+    effects = {
+      stone_card = number_or(flags.stone_card, 2),
+      stone_flat = number_or(flags.stone_flat, 0),
+      glass_xmult = number_or(flags.glass_xmult, 2),
+      steel_xmult = number_or(flags.steel_xmult, 1.5),
+      steel_when_played = flags.steel_when_played == true,
+      mult_card = number_or(flags.mult_card, 1),
+      bonus_card = number_or(flags.bonus_card, 1),
+      edition_foil_xchips = flags.edition_foil_xchips,
+      edition_holo_xmult = flags.edition_holo_xmult,
+      edition_poly_emult = flags.edition_poly_emult,
+      lucky_twice = flags.lucky_twice == true,
+      wild_pick = number_or(flags.wild_pick, 1),
+      retrigger_bonus = flags.retrigger_bonus == true,
+      retrigger_mult = flags.retrigger_mult == true,
+      retrigger_stone = flags.retrigger_stone == true,
+      retrigger_glass = flags.retrigger_glass == true,
+      retrigger_steel = flags.retrigger_steel == true,
+      retrigger_lucky = flags.retrigger_lucky == true,
+      planet_subhands = flags.planet_subhands == true,
+    },
+  }
+end
+
 function M.build()
   local game = G.GAME
   local round = game.current_round or {}
@@ -193,6 +253,7 @@ function M.build()
     end),
     lobby = in_lobby(),
     options = MQOL.settings.options(),
+    reshuffled = reshuffled_data(game),
   }
 end
 

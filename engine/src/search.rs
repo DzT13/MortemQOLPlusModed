@@ -146,13 +146,18 @@ fn sort_key(x: f64) -> f64 {
     }
 }
 
-/// Every legal selection of 1 to 5 known cards that includes all forced cards.
+/// Every legal selection up to the active ruleset's play limit, including all forced cards.
 fn selections(s: &Snapshot) -> Vec<Vec<usize>> {
     let forced: Vec<usize> = (0..s.hand.len()).filter(|&i| s.hand[i].forced).collect();
     let free: Vec<usize> =
         (0..s.hand.len()).filter(|&i| !s.hand[i].forced && !s.hand[i].hidden).collect();
     let mut out = Vec::new();
-    let room = 5usize.saturating_sub(forced.len());
+    let max_cards = if s.reshuffled.enabled {
+        s.reshuffled.max_played_cards.clamp(1, 7)
+    } else {
+        5
+    };
+    let room = max_cards.saturating_sub(forced.len());
     fn walk(
         free: &[usize],
         start: usize,
