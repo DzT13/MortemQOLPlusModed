@@ -271,29 +271,47 @@ fn apply_edition(ctx: &mut ScoreCtx, ed: Option<&str>) {
     match ed {
         Some("e_foil") => {
             if enabled {
-                if let Some(x) = foil_xchips { ctx.x_chips(x); }
-                else { ctx.chips += 50.0; }
-            } else { ctx.chips += 50.0; }
+                if let Some(x) = foil_xchips {
+                    ctx.x_chips(x);
+                } else {
+                    ctx.chips += 50.0;
+                }
+            } else {
+                ctx.chips += 50.0;
+            }
         }
         Some("e_holo") => {
             if enabled {
-                if let Some(x) = holo_xmult { ctx.x_mult(x); }
-                else { ctx.mult += 10.0; }
-            } else { ctx.mult += 10.0; }
+                if let Some(x) = holo_xmult {
+                    ctx.x_mult(x);
+                } else {
+                    ctx.mult += 10.0;
+                }
+            } else {
+                ctx.mult += 10.0;
+            }
         }
         Some("e_polychrome") => {
             if enabled {
                 if let Some(power) = poly_emult {
-                    if ctx.mult > 0.0 { ctx.mult = ctx.mult.powf(power); }
-                } else { ctx.mult *= 1.5; }
-            } else { ctx.mult *= 1.5; }
+                    if ctx.mult > 0.0 {
+                        ctx.mult = ctx.mult.powf(power);
+                    }
+                } else {
+                    ctx.mult *= 1.5;
+                }
+            } else {
+                ctx.mult *= 1.5;
+            }
         }
         _ => {}
     }
 }
 
 fn reshuffled_enhancement_repetitions(ctx: &ScoreCtx, card: &Card) -> u32 {
-    if !ctx.s.reshuffled.enabled { return 0; }
+    if !ctx.s.reshuffled.enabled {
+        return 0;
+    }
     let flags = &ctx.s.reshuffled.effects;
     let repeat = match card.enh.as_deref() {
         Some("m_bonus") => flags.retrigger_bonus,
@@ -340,7 +358,9 @@ fn score_played_card(ctx: &mut ScoreCtx, i: usize) {
                 ctx.x_mult(ctx.s.reshuffled.effects.glass_xmult);
             }
             Some("m_glass") => ctx.x_mult(2.0),
-            Some("m_steel") if ctx.s.reshuffled.enabled && ctx.s.reshuffled.effects.steel_when_played => {
+            Some("m_steel")
+                if ctx.s.reshuffled.enabled && ctx.s.reshuffled.effects.steel_when_played =>
+            {
                 ctx.x_mult(ctx.s.reshuffled.effects.steel_xmult);
             }
             Some("m_stone") if ctx.s.reshuffled.enabled => {
@@ -367,7 +387,11 @@ fn score_held_card(ctx: &mut ScoreCtx, i: usize) {
     let reps = 1 + u32::from(ctx.held[i].is_seal("Red")) + jokers::held_repetitions(ctx);
     for _ in 0..reps {
         if steel {
-            let x = if ctx.s.reshuffled.enabled { ctx.s.reshuffled.effects.steel_xmult } else { 1.5 };
+            let x = if ctx.s.reshuffled.enabled {
+                ctx.s.reshuffled.effects.steel_xmult
+            } else {
+                1.5
+            };
             ctx.x_mult(x);
         }
         jokers::held_card(ctx, i);
