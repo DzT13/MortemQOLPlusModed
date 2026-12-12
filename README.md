@@ -172,6 +172,12 @@ Pasa el cursor por la etiqueta para ver el motivo. Aparece cuando el resultado n
 - El Gancho, que descarta cartas al azar antes de puntuar
 - cualquier lobby multijugador
 
+### Compatibilidad con Balatro: Reshuffled
+
+La calculadora detecta automáticamente Balatro: Reshuffled mediante su API BRS. Sin Reshuffled, conserva las reglas originales de Vanilla. En las partidas con Reshuffled, lee los niveles de póker y modificadores activos, reconoce las nueve manos añadidas (incluidas las de seis y siete cartas) y aplica los cambios compatibles a las cartas Piedra, Cristal, Acero, Bonus y Mult, al Joker Piedra, a las ediciones de cartas y jokers, a las repeticiones de mejoras y a las pegatinas de apuesta.
+
+Dos efectos se muestran como aproximados: las cartas Wild de Reshuffled eligen una bonificación aleatoria basada en la semilla de la partida que no está incluida en la captura, y las pegatinas doradas repiten el cálculo de un joker con un orden que aún no se reproduce por completo. El contenido personalizado no compatible sigue apareciendo en el aviso de aproximación.
+
 ### Límites
 
 - Las probabilidades de descarte usan la composición del mazo restante, tal como la muestra la vista del mazo del juego. Nunca se lee el orden del mazo.
