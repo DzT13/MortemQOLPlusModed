@@ -344,7 +344,7 @@ fn score_played_card(ctx: &mut ScoreCtx, i: usize) {
                 ctx.x_mult(ctx.s.reshuffled.effects.steel_xmult);
             }
             Some("m_stone") if ctx.s.reshuffled.enabled => {
-                ctx.x_chips(ctx.s.reshuffled.effects.stone_card + card.perma.x_chips);
+                ctx.x_chips(ctx.s.reshuffled.effects.stone_card * (1.0 + card.perma.x_chips));
             }
             _ => {}
         }
