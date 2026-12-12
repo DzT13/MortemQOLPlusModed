@@ -233,10 +233,8 @@ pub fn approximate_tags(s: &Snapshot) -> Vec<String> {
             // Reshuffled's Wild Card rolls a per-card bonus; its seed is not in the snapshot.
             push_unique(&mut tags, "reshuffled_wild_card".to_string());
         }
-        if s.jokers.iter().any(|joker| joker.stake.as_deref() == Some("gold"))
-            && s.jokers.iter().any(|joker| matches!(joker.key.as_deref(), Some("j_blueprint" | "j_brainstorm")))
-        {
-            push_unique(&mut tags, "reshuffled_copied_gold_sticker".to_string());
+        if s.jokers.iter().any(|joker| joker.stake.as_deref() == Some("gold")) {
+            push_unique(&mut tags, "reshuffled_gold_sticker".to_string());
         }
     }
     tags
@@ -342,6 +340,9 @@ fn score_played_card(ctx: &mut ScoreCtx, i: usize) {
                 ctx.x_mult(ctx.s.reshuffled.effects.glass_xmult);
             }
             Some("m_glass") => ctx.x_mult(2.0),
+            Some("m_steel") if ctx.s.reshuffled.enabled && ctx.s.reshuffled.effects.steel_when_played => {
+                ctx.x_mult(ctx.s.reshuffled.effects.steel_xmult);
+            }
             Some("m_stone") if ctx.s.reshuffled.enabled => {
                 ctx.x_chips(ctx.s.reshuffled.effects.stone_card + card.perma.x_chips);
             }
@@ -398,15 +399,15 @@ fn planet_hand(key: &str) -> Option<&'static str> {
         "c_planet_x" => "Five of a Kind",
         "c_ceres" => "Flush House",
         "c_eris" => "Flush Five",
-        "c_ganymede" => "Three Pair",
-        "c_phobos" => "Fuller House",
-        "c_europa" => "Fullest House",
-        "c_io" => "Six of a Kind",
-        "c_titan" => "Straighter",
-        "c_hyperion" => "Seven of a Kind",
-        "c_vulcan" => "Flush Six",
-        "c_nibiru" => "Flush Seven",
-        "c_tyche" => "Straightest",
+        "c_brs_ganymede" => "Three Pair",
+        "c_brs_phobos" => "Fuller House",
+        "c_brs_europa" => "Fullest House",
+        "c_brs_io" => "Six of a Kind",
+        "c_brs_titan" => "Straighter",
+        "c_brs_hyperion" => "Seven of a Kind",
+        "c_brs_vulcan" => "Flush Six",
+        "c_brs_nibiru" => "Flush Seven",
+        "c_brs_tyche" => "Straightest",
         _ => return None,
     })
 }
