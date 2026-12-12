@@ -39,11 +39,13 @@ pub struct Perma {
     pub mult: f64,
     #[serde(default = "one", deserialize_with = "lenient_one")]
     pub x_mult: f64,
+    #[serde(default = "one", deserialize_with = "lenient_one")]
+    pub x_chips: f64,
 }
 
 impl Default for Perma {
     fn default() -> Self {
-        Perma { bonus: 0.0, mult: 0.0, x_mult: 1.0 }
+        Perma { bonus: 0.0, mult: 0.0, x_mult: 1.0, x_chips: 1.0 }
     }
 }
 
@@ -101,6 +103,9 @@ pub struct Joker {
     pub rarity: i32,
     #[serde(default)]
     pub ab: Value,
+    /// Balatro: Reshuffled's optional stake-earned joker sticker.
+    #[serde(default)]
+    pub stake: Option<String>,
 }
 
 impl Joker {
