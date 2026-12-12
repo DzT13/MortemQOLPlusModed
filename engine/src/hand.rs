@@ -364,16 +364,16 @@ fn classify(played: &[&Card], rules: &Rules) -> Classified {
         if let Some(scoring) = fullest { return ("Fullest House", scoring, contains); }
         if let Some(scoring) = fuller { return ("Fuller House", scoring, contains); }
         if let Some(scoring) = flush_five { return ("Flush Five", scoring, contains); }
-        if let Some(scoring) = straighter { return ("Straighter", scoring, contains); }
         if let Some(scoring) = flush_house { return ("Flush House", scoring, contains); }
         if let Some(group) = fives.first() { return ("Five of a Kind", group.clone(), contains); }
+        if let Some(scoring) = straighter { return ("Straighter", scoring, contains); }
         if let Some(scoring) = straight_flush { return ("Straight Flush", scoring, contains); }
         if let Some(group) = fours.first() { return ("Four of a Kind", group.clone(), contains); }
         if has_three && has_two_pair { return ("Full House", flat(&twos), contains); }
         if let Some(group) = flush { return ("Flush", group, contains); }
         if let Some(group) = straight { return ("Straight", group, contains); }
-        if twos.len() >= 3 { return ("Three Pair", flat(&twos[..3]), contains); }
         if let Some(group) = threes.first() { return ("Three of a Kind", group.clone(), contains); }
+        if twos.len() >= 3 { return ("Three Pair", flat(&twos[..3]), contains); }
         if has_two_pair { return ("Two Pair", flat(&twos), contains); }
         if let Some(group) = twos.first() { return ("Pair", group.clone(), contains); }
     }
