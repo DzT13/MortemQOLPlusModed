@@ -315,7 +315,6 @@ pub struct ReshuffledEffects {
     pub planet_subhands: bool,
 }
 
-fn one() -> f64 { 1.0 }
 fn two() -> f64 { 2.0 }
 
 impl Default for ReshuffledEffects {
