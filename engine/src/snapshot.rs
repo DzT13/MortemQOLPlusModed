@@ -249,6 +249,88 @@ pub struct Consumable {
     pub key: String,
 }
 
+
+/// Optional Balatro: Reshuffled run data. Absent in Vanilla snapshots.
+#[derive(Debug, Clone, Deserialize, Default)]
+pub struct Reshuffled {
+    #[serde(default)]
+    pub enabled: bool,
+    #[serde(default)]
+    pub wrap_around: bool,
+    #[serde(default = "five")]
+    pub max_played_cards: usize,
+    #[serde(default)]
+    pub halve_base_chips: bool,
+    #[serde(default)]
+    pub halve_base_mult: bool,
+    #[serde(default)]
+    pub double_base_chips: bool,
+    #[serde(default)]
+    pub double_base_mult: bool,
+    #[serde(default)]
+    pub effects: ReshuffledEffects,
+}
+
+fn five() -> usize { 5 }
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct ReshuffledEffects {
+    #[serde(default = "two")]
+    pub stone_card: f64,
+    #[serde(default)]
+    pub stone_flat: f64,
+    #[serde(default = "two")]
+    pub glass_xmult: f64,
+    #[serde(default = "one")]
+    pub steel_xmult: f64,
+    #[serde(default)]
+    pub steel_when_played: bool,
+    #[serde(default)]
+    pub mult_card: f64,
+    #[serde(default)]
+    pub bonus_card: f64,
+    #[serde(default)]
+    pub edition_foil_xchips: Option<f64>,
+    #[serde(default)]
+    pub edition_holo_xmult: Option<f64>,
+    #[serde(default)]
+    pub edition_poly_emult: Option<f64>,
+    #[serde(default)]
+    pub lucky_twice: bool,
+    #[serde(default)]
+    pub wild_pick: usize,
+    #[serde(default)]
+    pub retrigger_bonus: bool,
+    #[serde(default)]
+    pub retrigger_mult: bool,
+    #[serde(default)]
+    pub retrigger_stone: bool,
+    #[serde(default)]
+    pub retrigger_glass: bool,
+    #[serde(default)]
+    pub retrigger_steel: bool,
+    #[serde(default)]
+    pub retrigger_lucky: bool,
+    #[serde(default)]
+    pub planet_subhands: bool,
+}
+
+fn one() -> f64 { 1.0 }
+fn two() -> f64 { 2.0 }
+
+impl Default for ReshuffledEffects {
+    fn default() -> Self {
+        Self {
+            stone_card: 2.0, stone_flat: 0.0, glass_xmult: 2.0, steel_xmult: 1.5,
+            steel_when_played: false, mult_card: 1.0, bonus_card: 1.0,
+            edition_foil_xchips: None, edition_holo_xmult: None, edition_poly_emult: None,
+            lucky_twice: false, wild_pick: 1, retrigger_bonus: false, retrigger_mult: false,
+            retrigger_stone: false, retrigger_glass: false, retrigger_steel: false,
+            retrigger_lucky: false, planet_subhands: false,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Deserialize)]
 pub struct Snapshot {
     pub schema: u32,
@@ -272,6 +354,8 @@ pub struct Snapshot {
     pub lobby: bool,
     #[serde(default)]
     pub options: Options,
+    #[serde(default)]
+    pub reshuffled: Reshuffled,
 }
 
 pub fn parse(json: &[u8]) -> Result<Snapshot, String> {
