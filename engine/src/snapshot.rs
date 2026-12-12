@@ -39,13 +39,13 @@ pub struct Perma {
     pub mult: f64,
     #[serde(default = "one", deserialize_with = "lenient_one")]
     pub x_mult: f64,
-    #[serde(default = "one", deserialize_with = "lenient_one")]
+    #[serde(default, deserialize_with = "lenient_zero")]
     pub x_chips: f64,
 }
 
 impl Default for Perma {
     fn default() -> Self {
-        Perma { bonus: 0.0, mult: 0.0, x_mult: 1.0, x_chips: 1.0 }
+        Perma { bonus: 0.0, mult: 0.0, x_mult: 1.0, x_chips: 0.0 }
     }
 }
 
@@ -286,13 +286,13 @@ pub struct ReshuffledEffects {
     pub stone_flat: f64,
     #[serde(default = "two")]
     pub glass_xmult: f64,
-    #[serde(default = "one")]
+    #[serde(default = "one_point_five")]
     pub steel_xmult: f64,
     #[serde(default)]
     pub steel_when_played: bool,
-    #[serde(default)]
+    #[serde(default = "one")]
     pub mult_card: f64,
-    #[serde(default)]
+    #[serde(default = "one")]
     pub bonus_card: f64,
     #[serde(default)]
     pub edition_foil_xchips: Option<f64>,
@@ -302,7 +302,7 @@ pub struct ReshuffledEffects {
     pub edition_poly_emult: Option<f64>,
     #[serde(default)]
     pub lucky_twice: bool,
-    #[serde(default)]
+    #[serde(default = "one_usize")]
     pub wild_pick: usize,
     #[serde(default)]
     pub retrigger_bonus: bool,
@@ -321,6 +321,8 @@ pub struct ReshuffledEffects {
 }
 
 fn two() -> f64 { 2.0 }
+fn one_point_five() -> f64 { 1.5 }
+fn one_usize() -> usize { 1 }
 
 impl Default for ReshuffledEffects {
     fn default() -> Self {
