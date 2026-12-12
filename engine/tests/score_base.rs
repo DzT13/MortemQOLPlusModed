@@ -364,3 +364,12 @@ fn reshuffled_scoring_stickers_apply_to_jokers() {
     }]);
     exact(&v, &[0], 21.0);
 }
+
+#[test]
+fn reshuffled_stone_permanent_x_chips_stack_multiplicatively() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({"enabled": true});
+    v["hand"][0]["enh"] = json!("m_stone");
+    v["hand"][0]["perma"] = json!({"x_chips": 0.5});
+    exact(&v, &[0], 15.0);
+}
