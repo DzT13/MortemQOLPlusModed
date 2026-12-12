@@ -475,11 +475,15 @@ fn classify(played: &[&Card], rules: &Rules) -> Classified {
         if let Some(scoring) = straightest {
             return ("Straightest", scoring, contains);
         }
-        if let Some(group) = seven_flush { return ("Flush Seven", group.clone(), contains); }
+        if let Some(group) = seven_flush {
+            return ("Flush Seven", group.clone(), contains);
+        }
         if let Some(group) = sevens.first() {
             return ("Seven of a Kind", group.clone(), contains);
         }
-        if let Some(group) = six_flush { return ("Flush Six", group.clone(), contains); }
+        if let Some(group) = six_flush {
+            return ("Flush Six", group.clone(), contains);
+        }
         if let Some(group) = sixes.first() {
             return ("Six of a Kind", group.clone(), contains);
         }
