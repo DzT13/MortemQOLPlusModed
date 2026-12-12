@@ -123,3 +123,29 @@ fn pareidolia_makes_all_cards_face() {
     debuffed.debuff = true;
     assert!(!is_face(&debuffed, &Rules::default()));
 }
+
+#[test]
+fn reshuffled_extended_hands() {
+    let rules = Rules { reshuffled: true, ..Rules::default() };
+    assert_eq!(run("AS AH KS KH QS QH", &rules).0, "Three Pair");
+    assert_eq!(run("AS AH AD KS KH KD", &rules).0, "Fuller House");
+    assert_eq!(run("AS AH AD AC KS KH KD", &rules).0, "Fullest House");
+    assert_eq!(run("AS AH AD AC AS AH", &rules).0, "Six of a Kind");
+    assert_eq!(run("AS AH AD AC AS AH AD", &rules).0, "Seven of a Kind");
+    assert_eq!(run("9S 10H JC QD KH AC", &rules).0, "Straighter");
+    assert_eq!(run("8S 9H 10C JD QH KC AS", &rules).0, "Straightest");
+    assert_eq!(run("AS AS AS AS AS AS", &rules).0, "Flush Six");
+    assert_eq!(run("AS AS AS AS AS AS AS", &rules).0, "Flush Seven");
+}
+
+#[test]
+fn reshuffled_straights_use_longest_matching_run() {
+    let rules = Rules { reshuffled: true, ..Rules::default() };
+    assert_eq!(run("8S 9H 10C JD QH KC AS", &rules).0, "Straightest");
+    assert_eq!(run("9S 10H JC QD KH AC", &rules).0, "Straighter");
+}
+
+#[test]
+fn vanilla_rules_do_not_enable_extended_hands() {
+    assert_eq!(name("AS AH KS KH QS QH"), "Two Pair");
+}
