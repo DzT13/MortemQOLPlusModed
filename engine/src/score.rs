@@ -266,23 +266,26 @@ fn card_chips(card: &Card, s: &Snapshot) -> f64 {
 }
 
 fn apply_edition(ctx: &mut ScoreCtx, ed: Option<&str>) {
-    let effects = &ctx.s.reshuffled.effects;
+    let enabled = ctx.s.reshuffled.enabled;
+    let foil_xchips = ctx.s.reshuffled.effects.edition_foil_xchips;
+    let holo_xmult = ctx.s.reshuffled.effects.edition_holo_xmult;
+    let poly_emult = ctx.s.reshuffled.effects.edition_poly_emult;
     match ed {
         Some("e_foil") => {
-            if ctx.s.reshuffled.enabled {
-                if let Some(x) = effects.edition_foil_xchips { ctx.x_chips(x); }
+            if enabled {
+                if let Some(x) = foil_xchips { ctx.x_chips(x); }
                 else { ctx.chips += 50.0; }
             } else { ctx.chips += 50.0; }
         }
         Some("e_holo") => {
-            if ctx.s.reshuffled.enabled {
-                if let Some(x) = effects.edition_holo_xmult { ctx.x_mult(x); }
+            if enabled {
+                if let Some(x) = holo_xmult { ctx.x_mult(x); }
                 else { ctx.mult += 10.0; }
             } else { ctx.mult += 10.0; }
         }
         Some("e_polychrome") => {
-            if ctx.s.reshuffled.enabled {
-                if let Some(power) = effects.edition_poly_emult {
+            if enabled {
+                if let Some(power) = poly_emult {
                     if ctx.mult > 0.0 { ctx.mult = ctx.mult.powf(power); }
                 } else { ctx.mult *= 1.5; }
             } else { ctx.mult *= 1.5; }
