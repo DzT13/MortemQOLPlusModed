@@ -604,6 +604,20 @@ fn apply_joker_edition(ctx: &mut ScoreCtx, ed: Option<&str>, pre: bool) {
     }
 }
 
+/// Reshuffled's scoring stake stickers are applied after the Joker's own effect.
+fn apply_reshuffled_sticker(ctx: &mut ScoreCtx, stake: Option<&str>) {
+    if !ctx.s.reshuffled.enabled { return; }
+    match stake {
+        Some("white") => ctx.chips += 5.0,
+        Some("red") => ctx.mult += 1.0,
+        Some("blue") => ctx.x_chips(1.1),
+        Some("orange") => ctx.x_mult(1.1),
+        // Gold stickers retrigger the entire Joker calculation. Kept approximate until
+        // copied-Joker and edition ordering can be reproduced exactly.
+        _ => {}
+    }
+}
+
 /// The joker loop of evaluate_play: edition, joker_main, other_joker, edition.
 pub fn main_phase(ctx: &mut ScoreCtx) {
     let s = ctx.s;
@@ -626,6 +640,9 @@ pub fn main_phase(ctx: &mut ScoreCtx) {
         }
         if !joker.debuff {
             apply_joker_edition(ctx, joker.ed.as_deref(), false);
+            if !joker.hidden {
+                apply_reshuffled_sticker(ctx, joker.stake.as_deref());
+            }
         }
     }
 }
