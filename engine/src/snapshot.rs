@@ -276,7 +276,9 @@ pub struct Reshuffled {
     pub effects: ReshuffledEffects,
 }
 
-fn five() -> usize { 5 }
+fn five() -> usize {
+    5
+}
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct ReshuffledEffects {
@@ -320,19 +322,38 @@ pub struct ReshuffledEffects {
     pub planet_subhands: bool,
 }
 
-fn two() -> f64 { 2.0 }
-fn one_point_five() -> f64 { 1.5 }
-fn one_usize() -> usize { 1 }
+fn two() -> f64 {
+    2.0
+}
+fn one_point_five() -> f64 {
+    1.5
+}
+fn one_usize() -> usize {
+    1
+}
 
 impl Default for ReshuffledEffects {
     fn default() -> Self {
         Self {
-            stone_card: 2.0, stone_flat: 0.0, glass_xmult: 2.0, steel_xmult: 1.5,
-            steel_when_played: false, mult_card: 1.0, bonus_card: 1.0,
-            edition_foil_xchips: None, edition_holo_xmult: None, edition_poly_emult: None,
-            lucky_twice: false, wild_pick: 1, retrigger_bonus: false, retrigger_mult: false,
-            retrigger_stone: false, retrigger_glass: false, retrigger_steel: false,
-            retrigger_lucky: false, planet_subhands: false,
+            stone_card: 2.0,
+            stone_flat: 0.0,
+            glass_xmult: 2.0,
+            steel_xmult: 1.5,
+            steel_when_played: false,
+            mult_card: 1.0,
+            bonus_card: 1.0,
+            edition_foil_xchips: None,
+            edition_holo_xmult: None,
+            edition_poly_emult: None,
+            lucky_twice: false,
+            wild_pick: 1,
+            retrigger_bonus: false,
+            retrigger_mult: false,
+            retrigger_stone: false,
+            retrigger_glass: false,
+            retrigger_steel: false,
+            retrigger_lucky: false,
+            planet_subhands: false,
         }
     }
 }
