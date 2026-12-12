@@ -170,6 +170,8 @@ pub fn rules(s: &Snapshot) -> Rules {
         smeared: has("j_smeared"),
         pareidolia: has("j_pareidolia"),
         splash: has("j_splash"),
+        reshuffled: s.reshuffled.enabled,
+        wrap_around: s.reshuffled.enabled && s.reshuffled.wrap_around,
     }
 }
 
