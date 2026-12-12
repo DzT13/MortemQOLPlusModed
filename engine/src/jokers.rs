@@ -554,6 +554,10 @@ fn joker_main(ctx: &mut ScoreCtx, t: usize) {
         "j_erosion" if s.deck.starting - s.deck.total - ctx.cards_added > 0.0 => {
             ctx.mult += j.extra(4.0) * (s.deck.starting - s.deck.total - ctx.cards_added)
         }
+        "j_stone" if s.reshuffled.enabled => {
+            let x = 1.0 + j.extra(0.1) * j.num("stone_tally", 0.0);
+            ctx.x_chips(x);
+        }
         "j_stone" => ctx.chips += j.extra(25.0) * j.num("stone_tally", 0.0),
         "j_steel_joker" if j.num("steel_tally", 0.0) > 0.0 => {
             ctx.x_mult(1.0 + j.extra(0.2) * j.num("steel_tally", 0.0))
