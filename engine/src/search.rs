@@ -386,7 +386,7 @@ pub fn run(s: &Snapshot, cancel: &dyn Fn() -> bool, publish: &mut dyn FnMut(Sear
         current_order_expected: 0.0,
         order_exact: s.jokers.len() <= MAX_EXACT_JOKERS,
         card_order_matters: false,
-        tags: approximate_tags(s),
+        tags: approximate_tags(s, None),
     };
 
     // Stage 1: every play with the current joker order.
