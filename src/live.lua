@@ -218,7 +218,7 @@ local function highlight_card_ids(target_ids)
 	local cards = {}
 	for i, id in ipairs(target_ids) do
 		for _, card in ipairs(G.hand.cards) do
-			if card.sort_id == id then cards[i] = card end
+			if (card.ID or card.sort_id) == id then cards[i] = card end
 		end
 		if not cards[i] then return false end
 	end
