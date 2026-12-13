@@ -327,6 +327,27 @@ fn vanilla_wild_card_keeps_vanilla_scoring() {
 }
 
 #[test]
+fn reshuffled_wild_card_dollar_upper_bound_reaches_bull() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({"enabled": true, "effects": {"wild_pick": 1}});
+    v["hand"][0]["enh"] = json!("m_wild");
+    v["jokers"] = json!([{
+        "id": 100, "key": "j_bull", "rarity": 2, "sell": 2,
+        "ab": {"extra": 2}
+    }]);
+    let r = score(&to_snapshot(&v), &[0]);
+
+    // Baseline Bull uses $4: 5 base + 11 rank + 8 Bull chips = 24.
+    // The Wild Card's +$3 outcome raises Bull to +14 chips. Its max score
+    // also includes +50 chips and (+10 mult then X2.5 mult).
+    close(r.floor, 24.0);
+    close(r.ceiling, 2200.0);
+    close(r.money_floor, 0.0);
+    close(r.money_ceiling, 3.0);
+    assert!(r.has_chance);
+}
+
+#[test]
 fn reshuffled_stone_card_uses_x_chips_instead_of_vanilla_flat_chips() {
     let mut v = snap_json("AS");
     v["reshuffled"] = json!({"enabled": true});
