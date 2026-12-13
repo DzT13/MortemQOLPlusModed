@@ -330,6 +330,7 @@ impl Progress<'_> {
             };
         };
         let scored = score_play(s, &c.play, &c.order);
+        let approximate = scored.approximate.clone();
         // What the joker order alone buys, for the same cards in the same order.
         let identity: Vec<usize> = (0..s.jokers.len()).collect();
         let (gain, gain_money) = if c.order == identity {
@@ -370,7 +371,7 @@ impl Progress<'_> {
             blind_warning,
             order_exact: self.order_exact,
             card_order_matters: self.card_order_matters,
-            approximate: self.tags.clone(),
+            approximate,
         }
     }
 }
