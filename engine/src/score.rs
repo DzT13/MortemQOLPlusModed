@@ -69,6 +69,8 @@ impl Chance for ModeChance {
 
     fn reshuffled_wild_card(&mut self, chips: &mut f64, mult: &mut f64, dollars: &mut f64) {
         self.used = true;
+        // The exact seeded pick is absent from the snapshot. Expected mode therefore keeps
+        // the deterministic baseline estimate; the Approximate tag warns that it is not exact.
         if self.mode == Mode::Ceiling {
             // Reshuffled picks one or two unique outcomes from:
             // +10 Mult, X2.5 Mult, +50 Chips, or +$3.
