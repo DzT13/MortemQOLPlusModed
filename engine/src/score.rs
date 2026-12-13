@@ -30,17 +30,23 @@ pub trait Chance {
     /// Applies a conservative Reshuffled Wild Card outcome for the current range mode.
     /// Other Chance implementations may leave this unsupported.
     fn reshuffled_wild_card(&mut self, _chips: &mut f64, _mult: &mut f64, _dollars: &mut f64) {}
+
+    /// Whether a Reshuffled Wild Card effect actually ran in this evaluation.
+    fn reshuffled_wild_card_used(&self) -> bool {
+        false
+    }
 }
 
 /// Resolves chance by the floor, expected or ceiling rule.
 pub struct ModeChance {
     mode: Mode,
     used: bool,
+    reshuffled_wild_card_used: bool,
 }
 
 impl ModeChance {
     pub fn new(mode: Mode) -> Self {
-        ModeChance { mode, used: false }
+        ModeChance { mode, used: false, reshuffled_wild_card_used: false }
     }
 }
 
@@ -69,6 +75,7 @@ impl Chance for ModeChance {
 
     fn reshuffled_wild_card(&mut self, chips: &mut f64, mult: &mut f64, dollars: &mut f64) {
         self.used = true;
+        self.reshuffled_wild_card_used = true;
         // The exact seeded pick is absent from the snapshot. Expected mode therefore keeps
         // the deterministic baseline estimate; the Approximate tag warns that it is not exact.
         if self.mode == Mode::Ceiling {
@@ -80,6 +87,10 @@ impl Chance for ModeChance {
             *mult = (*mult + 10.0) * 2.5;
             *dollars += 3.0;
         }
+    }
+
+    fn reshuffled_wild_card_used(&self) -> bool {
+        self.reshuffled_wild_card_used
     }
 }
 
@@ -580,8 +591,6 @@ pub fn score_play(s: &Snapshot, play: &[usize], order: &[usize]) -> Scored {
     let refs: Vec<&Card> = play.iter().map(|&i| &s.hand[i]).collect();
     let det = hand::detect(&refs, &rules);
     let hand_blocked = blinds::debuffs_hand(s, det.name, play.len());
-    let wild_is_scored = !hand_blocked
-        && det.scoring.iter().any(|&i| refs[i].has_enh("m_wild") && !refs[i].debuff);
     let scored = det.scoring.iter().map(|&i| refs[i].id).collect();
     let mut out = Scored {
         hand: det.name.to_string(),
@@ -591,7 +600,7 @@ pub fn score_play(s: &Snapshot, play: &[usize], order: &[usize]) -> Scored {
         ceiling: 0.0,
         legal: true,
         has_chance: false,
-        approximate: approximate_tags(s, Some(wild_is_scored)),
+        approximate: approximate_tags(s, Some(false)),
         money_floor: 0.0,
         money_expected: 0.0,
         money_ceiling: 0.0,
@@ -608,14 +617,17 @@ pub fn score_play(s: &Snapshot, play: &[usize], order: &[usize]) -> Scored {
     let run_at = |mode, k| {
         let mut chance = ModeChance::new(mode);
         let result = run(s, play, order, &det, rules, &mut chance, k);
-        (result, chance.used())
+        (result, chance.used(), chance.reshuffled_wild_card_used())
     };
     if triggers == 0 || p >= 1.0 {
         let k = if p >= 1.0 { triggers } else { 0 };
-        let (expected, used) = run_at(Mode::Expected, k);
+        let (expected, used, wild_used) = run_at(Mode::Expected, k);
         out.expected = expected.score;
         out.money_expected = expected.money;
         out.has_chance = used;
+        if wild_used {
+            push_unique(&mut out.approximate, "reshuffled_wild_card".to_string());
+        }
         let (floor, ceiling) = if used {
             (run_at(Mode::Floor, k).0, run_at(Mode::Ceiling, k).0)
         } else {
@@ -633,7 +645,15 @@ pub fn score_play(s: &Snapshot, play: &[usize], order: &[usize]) -> Scored {
     out.ceiling = ceiling.score;
     out.money_floor = floor.money;
     out.money_ceiling = ceiling.money;
-    let mean = weighted_mean(triggers, p, |k| run_at(Mode::Expected, k).0);
+    let mut wild_used = false;
+    let mean = weighted_mean(triggers, p, |k| {
+        let (result, _, used) = run_at(Mode::Expected, k);
+        wild_used |= used;
+        result
+    });
+    if wild_used {
+        push_unique(&mut out.approximate, "reshuffled_wild_card".to_string());
+    }
     out.expected = mean.score;
     out.money_expected = mean.money;
     out
