@@ -60,13 +60,16 @@ local function pick(list) return list[rng:random(#list)] end
 
 local started, phase, timer, stuck = false, "boot", 0, 0
 local hands, seen = 0, {}
+local run_count, game_over_restarts, stuck_recoveries, forced_restarts = 0, 0, 0, 0
 
 local function log(text)
   love.filesystem.createDirectory("MortemQOLPlus")
   love.filesystem.append("MortemQOLPlus/autoplay.log", text .. "\n")
 end
 
-local function start_run()
+local function start_run(reason)
+  run_count = run_count + 1
+  log("run_started=" .. run_count .. " reason=" .. tostring(reason or "unspecified"))
   G.FUNCS.start_run(nil, { stake = 1, seed = "MQOL" .. rng:random(1000, 9999) })
   phase, timer, stuck = "wait", 0, 0
 end
@@ -93,7 +96,9 @@ local function rng_state()
   return table.concat(keys, ",")
 end
 
-local rng_before, rng_changes, worst_dt = nil, 0, 0
+-- Counts hands whose scoring changed Balatro's shared pseudorandom state.
+-- Capture immediately before play and compare after HAND_PLAYED has finished.
+local rng_before_play, rng_check_pending, rng_changes, worst_dt = nil, false, 0, 0
 
 local function setup_scenario(sc)
   for i = #G.jokers.cards, 1, -1 do G.jokers.cards[i]:remove() end
@@ -192,8 +197,9 @@ local restarted = false
 local function dev_switches()
   if love.filesystem.getInfo("MortemQOLPlus/restart") and not restarted and G.STAGE == G.STAGES.RUN then
     restarted = true
-    log("forced restart")
-    start_run()
+    forced_restarts = forced_restarts + 1
+    log("forced_restart=" .. forced_restarts)
+    start_run("forced")
   end
   if love.filesystem.getInfo("MortemQOLPlus/menu") and not menu_opened and G.STAGE == G.STAGES.RUN then
     menu_opened = true
@@ -205,6 +211,10 @@ end
 
 local function step(dt)
   dev_switches()
+  if rng_check_pending and G.STATE ~= G.STATES.HAND_PLAYED then
+    if rng_state() ~= rng_before_play then rng_changes = rng_changes + 1 end
+    rng_before_play, rng_check_pending = nil, false
+  end
   timer = timer + dt
   stuck = stuck + dt
   if G.STATE == G.STATES.SELECTING_HAND and dt > worst_dt then worst_dt = dt end
@@ -217,20 +227,25 @@ local function step(dt)
     return
   end
   if stuck > 60 then
-    log("stuck in state " .. tostring(G.STATE) .. ", restarting")
-    return start_run()
+    stuck_recoveries = stuck_recoveries + 1
+    log("stuck_recovery=" .. stuck_recoveries .. " state=" .. tostring(G.STATE))
+    return start_run("stuck_recovery")
   end
   if phase == "boot" then
     if G.STATE == G.STATES.MENU and timer > 4 then
       G.SETTINGS.profile = 3
       G:load_profile(3)
       log("start")
-      start_run()
+      start_run("boot")
     end
     return
   end
   if G.STATE == G.STATES.GAME_OVER then
-    if timer > 1 then start_run() end
+    if timer > 1 then
+      game_over_restarts = game_over_restarts + 1
+      log("game_over_restart=" .. game_over_restarts)
+      start_run("game_over")
+    end
     return
   end
   if G.STATE == G.STATES.SHOP then
@@ -252,15 +267,15 @@ local function step(dt)
   if phase ~= "setup_done" then
     if G.GAME.blind and G.GAME.blind.chips then setup_hand() end
     phase, timer = "setup_done", 0
-    rng_before = rng_state()
     return
   end
   -- Creating this file freezes the script at hand selection, for screenshots.
   if love.filesystem.getInfo("MortemQOLPlus/hold") then stuck = 0; return end
   if timer < WAIT_AFTER_SETUP or MQOL.live.state().status == "calculating" and timer < 5 then return end
-  if rng_state() ~= rng_before then rng_changes = rng_changes + 1 end
   choose_play()
+  rng_before_play = rng_state()
   G.FUNCS.play_cards_from_highlighted()
+  rng_check_pending = true
   hands = hands + 1
   phase, timer, stuck = "played", 0, 0
   if active then
@@ -271,7 +286,7 @@ local function step(dt)
     local c = MQOL.verify.counts()
     local distinct = 0
     for _ in pairs(seen) do distinct = distinct + 1 end
-    log(string.format("hands=%d match=%d mismatch=%d approximate=%d jokers_seen=%d rng_changes=%d worst_frame_ms=%.1f", hands, c.match, c.mismatch, c.approximate, distinct, rng_changes, worst_dt * 1000))
+    log(string.format("hands=%d runs=%d game_over_restarts=%d stuck_recoveries=%d forced_restarts=%d match=%d mismatch=%d approximate=%d jokers_seen=%d rng_plays_changed=%d worst_frame_ms=%.1f", hands, run_count, game_over_restarts, stuck_recoveries, forced_restarts, c.match, c.mismatch, c.approximate, distinct, rng_changes, worst_dt * 1000))
     worst_dt = 0
   end
 end
