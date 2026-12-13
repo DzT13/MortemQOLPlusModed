@@ -369,6 +369,26 @@ fn debuffed_gold_sticker_joker_does_not_mark_play_approximate() {
 }
 
 #[test]
+fn vampire_stripping_reshuffled_wild_avoids_false_approximation() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({"enabled": true, "effects": {"wild_pick": 1}});
+    v["hand"][0]["enh"] = json!("m_wild");
+    v["jokers"] = json!([{
+        "id": 100, "key": "j_vampire", "rarity": 3, "sell": 4,
+        "ab": {"extra": 0.1}
+    }]);
+    let r = score(&to_snapshot(&v), &[0]);
+
+    // Vampire strips the played enhancement in context.before, before Wild Card
+    // can return its random scoring bonus.
+    assert!(!r.approximate.contains(&"reshuffled_wild_card".to_string()));
+    assert!(!r.has_chance);
+    close(r.floor, 17.6);
+    close(r.expected, 17.6);
+    close(r.ceiling, 17.6);
+}
+
+#[test]
 fn reshuffled_wild_card_dollar_upper_bound_reaches_bull() {
     let mut v = snap_json("AS");
     v["reshuffled"] = json!({"enabled": true, "effects": {"wild_pick": 1}});
