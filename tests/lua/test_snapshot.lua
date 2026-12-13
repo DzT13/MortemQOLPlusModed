@@ -212,6 +212,19 @@ function tests.lobby_is_read_from_pvp()
   PVP = nil
 end
 
+function tests.runtime_ids_distinguish_cards_with_duplicate_sort_ids()
+  G = fake.new()
+  local first, second = G.hand.cards[1], G.hand.cards[2]
+  first.sort_id, second.sort_id = 77, 77
+  first.ID, second.ID = 801, 802
+  G.hand.highlighted = { second }
+
+  local snapshot = MQOL.snapshot.build()
+  assert(snapshot.hand[1].id == 801 and snapshot.hand[2].id == 802)
+  local ids = MQOL.snapshot.selected_ids()
+  assert(#ids == 1 and ids[1] == 802)
+end
+
 function tests.selected_ids_follow_hand_position()
   G = fake.new()
   G.hand.highlighted = { G.hand.cards[3], G.hand.cards[1] }
