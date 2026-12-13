@@ -327,6 +327,48 @@ fn vanilla_wild_card_keeps_vanilla_scoring() {
 }
 
 #[test]
+fn reshuffled_held_wild_card_does_not_mark_play_approximate() {
+    let mut v = snap_json("AS KH");
+    v["reshuffled"] = json!({"enabled": true});
+    v["hand"][1]["enh"] = json!("m_wild");
+    let r = score(&to_snapshot(&v), &[0]);
+
+    assert!(!r.approximate.contains(&"reshuffled_wild_card".to_string()));
+    assert!(!r.has_chance);
+    close(r.floor, 16.0);
+    close(r.expected, 16.0);
+    close(r.ceiling, 16.0);
+}
+
+#[test]
+fn reshuffled_unscored_wild_kicker_does_not_mark_play_approximate() {
+    let mut v = snap_json("AS KH");
+    v["reshuffled"] = json!({"enabled": true});
+    v["hand"][1]["enh"] = json!("m_wild");
+    let r = score(&to_snapshot(&v), &[0, 1]);
+
+    // The Ace is the High Card; the King kicker does not enter the scoring subset.
+    assert!(!r.approximate.contains(&"reshuffled_wild_card".to_string()));
+    assert!(!r.has_chance);
+    close(r.floor, 16.0);
+    close(r.expected, 16.0);
+    close(r.ceiling, 16.0);
+}
+
+#[test]
+fn debuffed_gold_sticker_joker_does_not_mark_play_approximate() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({"enabled": true});
+    v["jokers"] = json!([{
+        "id": 100, "key": "j_joker", "rarity": 1, "sell": 2,
+        "ab": {"mult": 4}, "stake": "gold", "debuff": true
+    }]);
+    let r = score(&to_snapshot(&v), &[0]);
+
+    assert!(!r.approximate.contains(&"reshuffled_gold_sticker".to_string()));
+}
+
+#[test]
 fn reshuffled_wild_card_dollar_upper_bound_reaches_bull() {
     let mut v = snap_json("AS");
     v["reshuffled"] = json!({"enabled": true, "effects": {"wild_pick": 1}});
