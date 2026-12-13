@@ -32,15 +32,17 @@ local function edition_key(card)
 end
 
 local function hand_card(card)
+  -- Card.ID is unique; sort_id is a sort key and can collide on copied cards.
+  local id = card.ID or card.sort_id
   if card.facing == "back" then
-    return { id = card.sort_id, hidden = true }
+    return { id = id, hidden = true }
   end
   local center = card.config and card.config.center
   local ability = card.ability or {}
   local perma_x = number_or(ability.perma_x_mult, 0)
   local perma_x_chips = not ability.extra_enhancement and number_or(ability.perma_x_chips, 0) or 0
   return {
-    id = card.sort_id,
+    id = id,
     rank = card.base and card.base.id or 0,
     suit = card.base and card.base.suit or "",
     enh = center and center.set == "Enhanced" and center.key or nil,
@@ -263,7 +265,7 @@ function M.selected_ids()
   for _, card in ipairs(G.hand and G.hand.highlighted or {}) do chosen[card] = true end
   local ids = {}
   for _, card in ipairs(G.hand and G.hand.cards or {}) do
-    if chosen[card] then ids[#ids + 1] = card.sort_id end
+    if chosen[card] then ids[#ids + 1] = card.ID or card.sort_id end
   end
   return ids
 end
