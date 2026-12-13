@@ -303,6 +303,30 @@ fn ffi_score_unknown_card_id_is_error() {
 }
 
 #[test]
+fn reshuffled_wild_card_has_conservative_score_and_money_bounds() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({"enabled": true, "effects": {"wild_pick": 1}});
+    v["hand"][0]["enh"] = json!("m_wild");
+    let r = score(&to_snapshot(&v), &[0]);
+
+    // The minimum has no scoring bonus. The upper bound includes every positive
+    // Wild Card outcome, which is conservative even when the deck unlocks two picks.
+    close(r.floor, 16.0);
+    close(r.ceiling, 1815.0);
+    close(r.money_floor, 0.0);
+    close(r.money_ceiling, 3.0);
+    assert!(r.has_chance);
+    assert!(r.approximate.contains(&"reshuffled_wild_card".to_string()));
+}
+
+#[test]
+fn vanilla_wild_card_keeps_vanilla_scoring() {
+    let mut v = snap_json("AS");
+    v["hand"][0]["enh"] = json!("m_wild");
+    exact(&v, &[0], 16.0);
+}
+
+#[test]
 fn reshuffled_stone_card_uses_x_chips_instead_of_vanilla_flat_chips() {
     let mut v = snap_json("AS");
     v["reshuffled"] = json!({"enabled": true});
