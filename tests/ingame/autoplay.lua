@@ -235,6 +235,8 @@ local function step(dt)
     if G.STATE == G.STATES.MENU and timer > 4 then
       G.SETTINGS.profile = 3
       G:load_profile(3)
+      love.filesystem.createDirectory("MortemQOLPlus")
+      love.filesystem.write("MortemQOLPlus/autoplay.log", "")
       log("start")
       start_run("boot")
     end
