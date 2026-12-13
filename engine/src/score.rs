@@ -26,6 +26,10 @@ pub trait Chance {
     fn pick(&mut self, min: f64, max: f64) -> f64;
     /// Whether any chance effect was met.
     fn used(&self) -> bool;
+
+    /// Applies a conservative Reshuffled Wild Card outcome for the current range mode.
+    /// Other Chance implementations may leave this unsupported.
+    fn reshuffled_wild_card(&mut self, _chips: &mut f64, _mult: &mut f64, _dollars: &mut f64) {}
 }
 
 /// Resolves chance by the floor, expected or ceiling rule.
@@ -61,6 +65,19 @@ impl Chance for ModeChance {
 
     fn used(&self) -> bool {
         self.used
+    }
+
+    fn reshuffled_wild_card(&mut self, chips: &mut f64, mult: &mut f64, dollars: &mut f64) {
+        self.used = true;
+        if self.mode == Mode::Ceiling {
+            // Reshuffled picks one or two unique outcomes from:
+            // +10 Mult, X2.5 Mult, +50 Chips, or +$3.
+            // Combining all score-positive outcomes deliberately overestimates every
+            // legal pick set, giving verification a conservative upper bound.
+            *chips += 50.0;
+            *mult = (*mult + 10.0) * 2.5;
+            *dollars += 3.0;
+        }
     }
 }
 
@@ -141,6 +158,14 @@ impl ScoreCtx<'_> {
 
     pub fn chance_dollars(&mut self, p: f64, amount: f64) {
         self.dollars += amount * self.weight(p);
+    }
+
+    pub fn reshuffled_wild_card(&mut self) {
+        let chance = &mut self.chance;
+        let chips = &mut self.chips;
+        let mult = &mut self.mult;
+        let dollars = &mut self.dollars;
+        chance.reshuffled_wild_card(chips, mult, dollars);
     }
 }
 
@@ -366,6 +391,7 @@ fn score_played_card(ctx: &mut ScoreCtx, i: usize) {
             Some("m_stone") if ctx.s.reshuffled.enabled => {
                 ctx.x_chips(ctx.s.reshuffled.effects.stone_card * (1.0 + card.perma.x_chips));
             }
+            Some("m_wild") if ctx.s.reshuffled.enabled => ctx.reshuffled_wild_card(),
             _ => {}
         }
         if card.perma.x_mult != 1.0 && card.perma.x_mult > 0.0 {
