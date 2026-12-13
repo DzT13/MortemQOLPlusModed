@@ -147,6 +147,19 @@ function tests.select_best_highlights_recommended_cards()
   assert(#G.hand.highlighted == 2 and G.hand.highlighted[1].sort_id == 1)
 end
 
+function tests.select_best_resolves_duplicate_sort_ids_by_runtime_id()
+  local result = '{"done":true,"best":{"play":[102],"expected":64},"joker_order":[]}'
+  setup({ search_poll = function() return 1, result end })
+  local first, second = G.hand.cards[1], G.hand.cards[2]
+  first.sort_id, second.sort_id = 77, 77
+  first.ID, second.ID = 101, 102
+
+  MQOL.live.update(1)
+  MQOL.live.update(0.01)
+  assert(MQOL.live.select_best() == true)
+  assert(#G.hand.highlighted == 1 and G.hand.highlighted[1] == second)
+end
+
 function tests.select_best_noop_when_card_gone()
   setup({ search_poll = function() return 1, RESULT end })
   MQOL.live.update(1)
