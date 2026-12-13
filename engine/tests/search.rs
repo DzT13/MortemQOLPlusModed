@@ -28,6 +28,13 @@ fn with_jokers(hand: &str, jokers: Vec<Value>) -> Value {
 }
 
 #[test]
+fn vanilla_search_keeps_the_five_card_play_limit() {
+    let best = last(&to_snapshot(&snap_json("8S 9H 10C JD QH KC AS"))).best.unwrap();
+    assert_eq!(best.hand, "Straight");
+    assert_eq!(best.play.len(), 5);
+}
+
+#[test]
 fn reshuffled_search_can_select_six_card_straighter() {
     let mut v = snap_json("9S 10H JC QD KH AC");
     v["reshuffled"] = json!({"enabled": true, "max_played_cards": 6});
