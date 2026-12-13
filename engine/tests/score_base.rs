@@ -14,6 +14,46 @@ fn exact(v: &serde_json::Value, play: &[usize], want: f64) {
     assert!(!r.has_chance);
 }
 
+fn reshuffled_hand_exact(
+    codes: &str,
+    hand_name: &str,
+    max_played_cards: usize,
+    base_chips: f64,
+    base_mult: f64,
+    played_card_chips: f64,
+    expected_score: f64,
+) {
+    let mut v = snap_json(codes);
+    v["reshuffled"] = json!({
+        "enabled": true,
+        "max_played_cards": max_played_cards
+    });
+    v["levels"][hand_name] = json!({
+        "level": 1,
+        "chips": base_chips,
+        "mult": base_mult,
+        "l_chips": 0,
+        "l_mult": 0,
+        "played": 0,
+        "played_round": 0,
+        "visible": true
+    });
+
+    let snapshot = to_snapshot(&v);
+    let play: Vec<usize> = (0..snapshot.hand.len()).collect();
+    let r = score(&snapshot, &play);
+
+    assert_eq!(r.hand, hand_name);
+    assert_eq!(r.scored.len(), snapshot.hand.len());
+    close(r.floor, expected_score);
+    close(r.expected, expected_score);
+    close(r.ceiling, expected_score);
+    assert!(!r.has_chance);
+    assert!(r.approximate.is_empty());
+    close(expected_score, (base_chips + played_card_chips) * base_mult);
+}
+
+
 #[test]
 fn pair_of_aces_level_1() {
     let r = score(&snap("AS AH KD"), &[0, 1]);
@@ -407,6 +447,51 @@ fn reshuffled_wild_card_dollar_upper_bound_reaches_bull() {
     close(r.money_floor, 0.0);
     close(r.money_ceiling, 3.0);
     assert!(r.has_chance);
+}
+
+#[test]
+fn reshuffled_three_pair_uses_its_base_values() {
+    reshuffled_hand_exact("AS AH KS KH QS QH", "Three Pair", 6, 35.0, 3.0, 62.0, 291.0);
+}
+
+#[test]
+fn reshuffled_fuller_house_uses_its_base_values() {
+    reshuffled_hand_exact("AS AH AD KS KH KD", "Fuller House", 6, 200.0, 20.0, 63.0, 5260.0);
+}
+
+#[test]
+fn reshuffled_fullest_house_uses_its_base_values() {
+    reshuffled_hand_exact("AS AH AD AC KS KH KD", "Fullest House", 7, 250.0, 25.0, 74.0, 8100.0);
+}
+
+#[test]
+fn reshuffled_six_of_a_kind_uses_its_base_values() {
+    reshuffled_hand_exact("AS AH AD AC AS AH", "Six of a Kind", 6, 220.0, 23.0, 66.0, 6578.0);
+}
+
+#[test]
+fn reshuffled_straighter_uses_its_base_values() {
+    reshuffled_hand_exact("9S 10H JC QD KH AC", "Straighter", 6, 275.0, 28.0, 60.0, 9380.0);
+}
+
+#[test]
+fn reshuffled_seven_of_a_kind_uses_its_base_values() {
+    reshuffled_hand_exact("AS AH AD AC AS AH AD", "Seven of a Kind", 7, 290.0, 30.0, 77.0, 11010.0);
+}
+
+#[test]
+fn reshuffled_flush_six_uses_its_base_values() {
+    reshuffled_hand_exact("AS AS AS AS AS AS", "Flush Six", 6, 275.0, 28.0, 66.0, 9548.0);
+}
+
+#[test]
+fn reshuffled_flush_seven_uses_its_base_values() {
+    reshuffled_hand_exact("AS AS AS AS AS AS AS", "Flush Seven", 7, 350.0, 35.0, 77.0, 14945.0);
+}
+
+#[test]
+fn reshuffled_straightest_uses_its_base_values() {
+    reshuffled_hand_exact("8S 9H 10C JD QH KC AS", "Straightest", 7, 400.0, 40.0, 68.0, 18720.0);
 }
 
 #[test]
