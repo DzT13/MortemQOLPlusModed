@@ -224,7 +224,7 @@ fn push_unique(tags: &mut Vec<String>, tag: String) {
 }
 
 /// The reasons a snapshot's results cannot be exact.
-pub fn approximate_tags(s: &Snapshot) -> Vec<String> {
+pub fn approximate_tags(s: &Snapshot, scored_wild: Option<bool>) -> Vec<String> {
     let mut tags = Vec::new();
     for card in &s.hand {
         if card.hidden {
@@ -254,11 +254,15 @@ pub fn approximate_tags(s: &Snapshot) -> Vec<String> {
         push_unique(&mut tags, "lobby".to_string());
     }
     if s.reshuffled.enabled {
-        if s.hand.iter().any(|card| card.has_enh("m_wild")) {
+        let wild_is_scored = scored_wild
+            .unwrap_or_else(|| s.hand.iter().any(|card| card.has_enh("m_wild") && !card.debuff));
+        if wild_is_scored {
             // Reshuffled's Wild Card rolls a per-card bonus; its seed is not in the snapshot.
             push_unique(&mut tags, "reshuffled_wild_card".to_string());
         }
-        if s.jokers.iter().any(|joker| joker.stake.as_deref() == Some("gold")) {
+        if s.jokers.iter().any(|joker| {
+            !joker.debuff && !joker.hidden && joker.stake.as_deref() == Some("gold")
+        }) {
             push_unique(&mut tags, "reshuffled_gold_sticker".to_string());
         }
     }
@@ -573,6 +577,9 @@ pub fn score_play(s: &Snapshot, play: &[usize], order: &[usize]) -> Scored {
     let rules = jokers::rules(s);
     let refs: Vec<&Card> = play.iter().map(|&i| &s.hand[i]).collect();
     let det = hand::detect(&refs, &rules);
+    let hand_blocked = blinds::debuffs_hand(s, det.name, play.len());
+    let wild_is_scored = !hand_blocked
+        && det.scoring.iter().any(|&i| refs[i].has_enh("m_wild") && !refs[i].debuff);
     let scored = det.scoring.iter().map(|&i| refs[i].id).collect();
     let mut out = Scored {
         hand: det.name.to_string(),
@@ -582,12 +589,12 @@ pub fn score_play(s: &Snapshot, play: &[usize], order: &[usize]) -> Scored {
         ceiling: 0.0,
         legal: true,
         has_chance: false,
-        approximate: approximate_tags(s),
+        approximate: approximate_tags(s, Some(wild_is_scored)),
         money_floor: 0.0,
         money_expected: 0.0,
         money_ceiling: 0.0,
     };
-    if blinds::debuffs_hand(s, det.name, play.len()) {
+    if hand_blocked {
         out.legal = false;
         let money = jokers::debuffed_hand_money(s, order);
         out.money_floor = money;
