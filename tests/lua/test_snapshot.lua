@@ -279,6 +279,35 @@ function tests.json_large_integers_keep_precision()
   assert(MQOL.json.decode(MQOL.json.encode({ 0.1 }))[1] == 0.1)
 end
 
+function tests.snapshot_captures_reshuffled_destruction_and_debuff_flags()
+  G = fake.new()
+  local glass = G.hand.cards[1]
+  glass.config.center = { key = "m_glass", set = "Enhanced" }
+  glass.ability.set = "Enhanced"
+
+  BRS = {
+    get_unlocked_effect_flags = function()
+      return {
+        glass_odds = 6,
+        glass_never_break = false,
+        destroy_dollars = 7,
+        steel_no_debuff = true,
+      }
+    end,
+    is_secured = function(card) return card == glass end,
+  }
+
+  local s = MQOL.snapshot.build()
+  assert(s.hand[1].secured == true)
+  assert(s.hand[2].secured == false)
+  assert(s.reshuffled.enabled == true)
+  assert(s.reshuffled.effects.glass_odds == 6)
+  assert(s.reshuffled.effects.glass_never_break == false)
+  assert(s.reshuffled.effects.destroy_dollars == 7)
+  assert(s.reshuffled.effects.steel_no_debuff == true)
+  BRS = nil
+end
+
 local failed = 0
 local names = {}
 for name in pairs(tests) do names[#names + 1] = name end
