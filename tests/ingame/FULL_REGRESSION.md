@@ -6,7 +6,7 @@ It is not included in release packaging.
 
 ## What it covers
 
-The suite runs 49 cases in one disposable Balatro run:
+The second-pass suite runs 53 cases in one disposable Balatro run (the original 49 plus four controls):
 
 | Area | Cases | Coverage |
 |---|---:|---|
@@ -18,6 +18,7 @@ The suite runs 49 cases in one disposable Balatro run:
 | Steel | 3 | Custom held/played X-multiplier and Steel immunity to The Plant reapplication |
 | Psychic | 3 | Four cards rejected, exactly five allowed, six rejected in Reshuffled |
 | Transformation debuffs | 5 | The Plant Stone King re-debuff; Goad/Pillar/Final Leaf blocks on already-debuffed cards; Plant blocks Midas Mask |
+| Second-pass controls | 4 | Ordinary playing-card/Joker Polychrome, exponent Joker Polychrome, undebuffed Midas transformation |
 | Live search and identity | 4 | Six/seven-card recommendations, duplicate `sort_id` resolution by runtime `Card.ID`, and play-specific Wild Card approximation tags |
 
 Some checks are prediction-only by design. The active Gold-sticker case verifies that the engine flags the unsupported retrigger ordering as Approximate; it does not pretend that this behavior can be compared against an exact live score.
@@ -57,7 +58,7 @@ The replay uses `MQOL.settings` in Classic calculator mode so it can exercise th
 
 6. Read the output in the LÖVE save directory under:
 
-   `MortemQOLPlus/regression-replay/`
+   `MortemQOLPlus/regression-replay-v2/`
 
    Files:
    - `autoplay.log` — setup, predictions, live scores/money, individual PASS/FAIL lines and final counters.
@@ -76,3 +77,7 @@ The first uploaded full replay (`debug/regression-replay` at commit `d2a34713`) 
 Reshuffled's `destroy_dollars` hook is in `Card:start_dissolve` for Default/Enhanced playing cards. Glass breaks through a different shatter/removal path and does **not** produce that payout, as verified by the in-game regression logs. The scoring engine must not infer a dollar reward from Glass shattering. Other non-Glass playing-card dissolves occur in separate game events and are not modeled as automatic play-scoring payouts. An outstanding separate investigation is needed for such events when they can be predicted from a score snapshot.
 
 The Vanilla Psychic lower-bound case remains a Rust regression test because this runner deliberately requires Reshuffled to be active. The randomized soak-autoplay diagnostics in the existing `tests/ingame/autoplay.lua` are a separate test: run that script after the deterministic suite, instead of loading it at the same time. It exercises the run/restart/stuck counters and RNG diagnostics over normal seeded play. The in-game suite does not replace Rust or Lua unit tests. Run `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`, and the Lua tests as separate checks. In particular, `tests/lua/test_live.lua` covers duplicate `sort_id` resolution in the live recommendation path, while `tests/lua/test_snapshot.lua` covers the new snapshot metadata and runtime IDs.
+
+## Second-pass validation
+
+Rebuild the DLL and install the updated Lua files (including `src/verify.lua`), then run the same autoplay entry point. The new output directory preserves the first run. Polychrome diagnostics record snapshot and raw edition state for the existing exponent playing-card case and three new controls. The exponent expectations remain strict: a mismatch is a failure, not an accepted baseline. The additional Midas control verifies an actual transformation without a blind debuff; it does not establish transformation-triggered blind reapplication. Glass cases also assert zero live money delta. This 53-case revision has not yet been executed in Balatro.

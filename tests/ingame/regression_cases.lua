@@ -174,6 +174,32 @@ return {
     expect = { hand = "High Card", legal = true, score = 304, money_floor = 0, money_ceiling = 0, after = { destroyed = true } },
   },
 
+  -- Second-pass controls: distinguish ordinary Polychrome from the exponent upgrade.
+  {
+    name = "polychrome_playing_card_baseline", blind = "bl_small", play_limit = 5,
+    cards = { { front = "S_A", enh = "m_mult", ed = "e_polychrome" } }, play = { 1 },
+    expect = { hand = "High Card", legal = true, score = 120 },
+  },
+  {
+    name = "polychrome_joker_baseline", blind = "bl_small", play_limit = 5,
+    cards = { { front = "S_A" } }, play = { 1 },
+    jokers = { { key = "j_joker", ed = "e_polychrome", ab = { mult = 4 } } },
+    expect = { hand = "High Card", legal = true, score = 120 },
+  },
+  {
+    name = "polychrome_joker_exponent", blind = "bl_small", play_limit = 5,
+    flags = { edition_poly_emult = 2 },
+    cards = { { front = "S_A" } }, play = { 1 },
+    jokers = { { key = "j_joker", ed = "e_polychrome", ab = { mult = 4 } } },
+    expect = { hand = "High Card", legal = true, score = 400 },
+  },
+  {
+    name = "midas_mask_transforms_undebuffed_king", blind = "bl_small", play_limit = 5, watch_index = 1,
+    cards = { { front = "H_K" } }, play = { 1 },
+    jokers = { { key = "j_midas_mask" } },
+    expect = { legal = true, after = { center = "m_gold", debuff = false } },
+  },
+
   -- The remaining modeled Reshuffled enhancement, edition, deck-base and sticker paths.
   {
     name = "reshuffled_bonus_card_multiplier", blind = "bl_small", play_limit = 5,

@@ -16,7 +16,7 @@ for _, case in ipairs(load_cases("tests/ingame/regression_cases.lua")) do
 end
 assert(#CASES > 0, "regression suite has no cases")
 
-local DIR = "MortemQOLPlus/regression-replay"
+local DIR = "MortemQOLPlus/regression-replay-v2"
 local TARGET = 1e300
 local SETUP_DELAY = 0.8
 local STUCK_LIMIT = 120
@@ -156,7 +156,7 @@ local function reset_logs()
     if info and info.size and info.size > 5 * 1024 * 1024 then return end
     love.filesystem.append(path, contents)
   end
-  log("START suite=full-regression cases=" .. #CASES .. " seed=MQOL_FULL_REGRESSION")
+  log("START suite=full-regression-v2 cases=" .. #CASES .. " seed=MQOL_FULL_REGRESSION")
 end
 
 local function log_size(file)
@@ -354,6 +354,15 @@ local function set_case_state(spec)
   record(runtime_duplicates == 0, "duplicate runtime Card.ID values in snapshot: " .. runtime_duplicates)
   if spec.require_sort_collision then record(active.sort_collisions > 0, "fixture did not produce duplicate legacy sort_id values") end
 
+  if spec.name:find("polychrome", 1, true) then
+    log("POLY_DIAGNOSTIC " .. spec.name .. " snapshot=" .. MQOL.json.encode(snapshot))
+    for i, card in ipairs(created) do
+      log("POLY_CARD index=" .. i .. " edition=" .. MQOL.json.encode(card.edition or {}))
+    end
+    for i, joker in ipairs(G.jokers.cards) do
+      log("POLY_JOKER index=" .. i .. " edition=" .. MQOL.json.encode(joker.edition or {}))
+    end
+  end
   local selected_ids = MQOL.snapshot.selected_ids()
   local selected_unique = {}
   for _, id in ipairs(selected_ids) do selected_unique[id] = true end
@@ -468,6 +477,7 @@ local function check_after_state(spec)
   if not expected then return end
   local card = active.watch_cards and active.watch_cards[spec.watch_index or 1]
   if not card then record(false, "watched card no longer available"); return end
+  log("POST_CARD " .. spec.name .. " center=" .. tostring(card.config and card.config.center and card.config.center.key) .. " debuff=" .. tostring(card.debuff) .. " shattered=" .. tostring(card.shattered))
   if expected.debuff ~= nil then record((card.debuff == true) == expected.debuff, "post-play debuff=" .. tostring(card.debuff) .. " expected " .. tostring(expected.debuff)) end
   if expected.center then
     local center = card.config and card.config.center and card.config.center.key
@@ -486,6 +496,9 @@ local function finish_case()
   if not active.prediction_only then
     record(active.live_score ~= nil, "live verifier did not capture the actual hand score")
     if active.balance_before_play ~= nil then
+      if active.expect and active.expect.money_floor == 0 and active.expect.money_ceiling == 0 then
+        record((G.GAME.dollars or 0) - active.balance_before_play == 0, "expected zero live money delta")
+      end
       log("LIVE_MONEY " .. active.name .. " actual_delta=" .. tostring((G.GAME.dollars or 0) - active.balance_before_play)
         .. " predicted_range=[" .. tostring(active.prediction and active.prediction.money_floor)
         .. "," .. tostring(active.prediction and active.prediction.money_ceiling) .. "]")
