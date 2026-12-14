@@ -147,22 +147,43 @@ local function install_poly_trace()
   if not center or type(center.calculate) ~= "function" then return end
   poly_center, poly_original_calc = center, center.calculate
   center.calculate = function(self, card, context)
-    local applicable = active and active.name and active.name:find("polychrome", 1, true)
-    local flags = BRS and BRS.get_unlocked_effect_flags and BRS.get_unlocked_effect_flags() or {}
-    local current_mult = rawget(_G, "mult")
     local value = poly_original_calc(self, card, context)
-    if applicable then
+    -- Many calculate invocations are UI or preview calls. Log only the four
+    -- selected fixtures and summarize outcomes, without flooding the log.
+    local spec = active
+    if spec and spec.name and spec.name:find("polychrome", 1, true) then
       poly_calls = poly_calls + 1
-      if poly_calls <= 80 then
-        local c = context or {}
-        log("POLY_CALCULATE case=" .. active.name
+      local state = spec.poly_trace or {
+        total = 0, without_context = 0, play = 0, post = 0, other = 0,
+        returned_none = 0, returned_xmult = 0, returned_multmod = 0,
+      }
+      spec.poly_trace = state
+      state.total = state.total + 1
+      if type(context) ~= "table" then state.without_context = state.without_context + 1 end
+      if context and context.main_scoring and context.cardarea == G.play then
+        state.play = state.play + 1
+      elseif context and context.post_joker then
+        state.post = state.post + 1
+      else
+        state.other = state.other + 1
+      end
+      if type(value) == "table" and value.mult_mod ~= nil then
+        state.returned_multmod = state.returned_multmod + 1
+      elseif type(value) == "table" and value.x_mult ~= nil then
+        state.returned_xmult = state.returned_xmult + 1
+      else
+        state.returned_none = state.returned_none + 1
+      end
+      local flags = BRS and BRS.get_unlocked_effect_flags and BRS.get_unlocked_effect_flags() or {}
+      local scoring = context and (context.post_joker or (context.main_scoring and context.cardarea == G.play))
+      if scoring or (state.total == 1) then
+        log("POLY_EFFECT case=" .. spec.name
+          .. " call=" .. tostring(state.total)
+          .. " scoring=" .. tostring(scoring)
           .. " power=" .. tostring(flags.edition_poly_emult)
-          .. " global_mult=" .. tostring(current_mult)
-          .. " main=" .. tostring(c.main_scoring)
-          .. " pre=" .. tostring(c.pre_joker)
-          .. " post=" .. tostring(c.post_joker)
-          .. " area_play=" .. tostring(c.cardarea == G.play)
-          .. " area_jokers=" .. tostring(c.cardarea == G.jokers)
+          .. " global_mult=" .. tostring(rawget(_G, "mult"))
+          .. " context_main=" .. tostring(context and context.main_scoring)
+          .. " context_post=" .. tostring(context and context.post_joker)
           .. " result_mult_mod=" .. tostring(type(value) == "table" and value.mult_mod)
           .. " result_x_mult=" .. tostring(type(value) == "table" and value.x_mult))
       end
@@ -539,7 +560,15 @@ end
 
 local function finish_case()
   if FOCUS == "polychrome" and active then
-    log("POLY_TRACE_SUMMARY case=" .. active.name .. " callback_calls=" .. tostring(poly_calls - (active.poly_calls_before or 0)))
+    local t = active.poly_trace or {}
+    log("POLY_TRACE_SUMMARY case=" .. active.name
+      .. " callback_calls=" .. tostring(poly_calls - (active.poly_calls_before or 0))
+      .. " main_play=" .. tostring(t.play or 0)
+      .. " post_joker=" .. tostring(t.post or 0)
+      .. " no_context=" .. tostring(t.without_context or 0)
+      .. " returned_xmult=" .. tostring(t.returned_xmult or 0)
+      .. " returned_multmod=" .. tostring(t.returned_multmod or 0)
+      .. " returned_none=" .. tostring(t.returned_none or 0))
   end
   check_after_state(active)
   local after = current_counts()
