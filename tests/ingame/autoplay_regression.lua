@@ -14,9 +14,17 @@ local CASES = load_cases("tests/ingame/overnight_replay_cases.lua")
 for _, case in ipairs(load_cases("tests/ingame/regression_cases.lua")) do
   CASES[#CASES + 1] = case
 end
+local FOCUS = rawget(_G, "MQOL_REGRESSION_FOCUS")
+if FOCUS == "polychrome" then
+  local cases = {}
+  for _, spec in ipairs(CASES) do
+    if spec.name:find("polychrome", 1, true) then cases[#cases + 1] = spec end
+  end
+  CASES = cases
+end
 assert(#CASES > 0, "regression suite has no cases")
 
-local DIR = "MortemQOLPlus/regression-replay-v2"
+local DIR = rawget(_G, "MQOL_REGRESSION_LOG_DIR") or "MortemQOLPlus/regression-replay-v2"
 local TARGET = 1e300
 local SETUP_DELAY = 0.8
 local STUCK_LIMIT = 120
@@ -41,6 +49,7 @@ local saved_mode, saved_assist, saved_gamespeed = nil, nil, nil
 local original_verify_write = nil
 local original_verify_after_score = nil
 local original_live_update = nil
+local poly_center, poly_original_calc, poly_calls = nil, nil, 0
 
 local EDITIONS = {
   e_foil = { foil = true },
@@ -128,6 +137,45 @@ local function restore_reshuffled_test_hooks()
   reshuffled_hooks_installed = false
 end
 
+-- Read-only tracing wrapper around the installed Polychrome edition calculator.
+local function install_poly_trace()
+  if FOCUS ~= "polychrome" then return end
+  local center = G.P_CENTERS and G.P_CENTERS.e_polychrome
+  log("POLY_CENTER exists=" .. tostring(center ~= nil)
+    .. " owner=" .. tostring(center and center.mod and center.mod.id)
+    .. " calculate=" .. tostring(center and type(center.calculate)))
+  if not center or type(center.calculate) ~= "function" then return end
+  poly_center, poly_original_calc = center, center.calculate
+  center.calculate = function(self, card, context)
+    local applicable = active and active.name and active.name:find("polychrome", 1, true)
+    local flags = BRS and BRS.get_unlocked_effect_flags and BRS.get_unlocked_effect_flags() or {}
+    local current_mult = rawget(_G, "mult")
+    local value = poly_original_calc(self, card, context)
+    if applicable then
+      poly_calls = poly_calls + 1
+      if poly_calls <= 80 then
+        local c = context or {}
+        log("POLY_CALCULATE case=" .. active.name
+          .. " power=" .. tostring(flags.edition_poly_emult)
+          .. " global_mult=" .. tostring(current_mult)
+          .. " main=" .. tostring(c.main_scoring)
+          .. " pre=" .. tostring(c.pre_joker)
+          .. " post=" .. tostring(c.post_joker)
+          .. " area_play=" .. tostring(c.cardarea == G.play)
+          .. " area_jokers=" .. tostring(c.cardarea == G.jokers)
+          .. " result_mult_mod=" .. tostring(type(value) == "table" and value.mult_mod)
+          .. " result_x_mult=" .. tostring(type(value) == "table" and value.x_mult))
+      end
+    end
+    return value
+  end
+end
+
+local function restore_poly_trace()
+  if poly_center and poly_original_calc then poly_center.calculate = poly_original_calc end
+  poly_center, poly_original_calc = nil, nil
+end
+
 local function reset_logs()
   love.filesystem.createDirectory(DIR)
   original_verify_write = MQOL.verify._write
@@ -156,7 +204,7 @@ local function reset_logs()
     if info and info.size and info.size > 5 * 1024 * 1024 then return end
     love.filesystem.append(path, contents)
   end
-  log("START suite=full-regression-v2 cases=" .. #CASES .. " seed=MQOL_FULL_REGRESSION")
+  log("START suite=" .. (FOCUS or "full-regression-v2") .. " cases=" .. #CASES .. " seed=MQOL_FULL_REGRESSION")
 end
 
 local function log_size(file)
@@ -490,6 +538,9 @@ local function check_after_state(spec)
 end
 
 local function finish_case()
+  if FOCUS == "polychrome" and active then
+    log("POLY_TRACE_SUMMARY case=" .. active.name .. " callback_calls=" .. tostring(poly_calls - (active.poly_calls_before or 0)))
+  end
   check_after_state(active)
   local after = current_counts()
   local d = count_delta(after, counts_before)
@@ -536,6 +587,7 @@ local function finalize(reason)
   )
   log(summary)
   love.filesystem.write(DIR .. "/complete", (passed and "PASS\n" or "FAIL\n") .. summary .. "\n")
+  restore_poly_trace()
   restore_reshuffled_test_hooks()
   if original_verify_write then MQOL.verify._write = original_verify_write end
   if original_verify_after_score then MQOL.verify.after_score = original_verify_after_score end
@@ -552,6 +604,7 @@ local function begin_case()
   if not active then return finalize("complete") end
   active_failed = false
   active.prediction = nil
+  active.poly_calls_before = poly_calls
   counts_before = current_counts()
   active.verify_mismatch_bytes = log_size("verify.jsonl")
   active.verify_approximate_bytes = log_size("verify_approximate.jsonl")
@@ -634,6 +687,7 @@ local function step(dt)
       if not MQOL.bridge.available() then finalize("native_engine_unavailable"); return end
       local ok, err = pcall(install_reshuffled_test_hooks)
       if not ok then log("FATAL " .. tostring(err)); finalize("reshuffled_api_unavailable"); return end
+      install_poly_trace()
       saved_mode, saved_assist = MQOL.settings.mode(), MQOL.settings.assist()
       saved_gamespeed = G.SETTINGS and G.SETTINGS.GAMESPEED or nil
       MQOL.settings.set_assist(true)
