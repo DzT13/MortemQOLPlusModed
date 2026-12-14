@@ -37,7 +37,7 @@ return {
       { front = "S_Q", legacy_sort_id = 22182 },
       { front = "S_Q", legacy_sort_id = 22182 },
       { front = "S_J", legacy_sort_id = 22180, enh = "m_bonus", ed = "e_foil" },
-      { front = "S_10", legacy_sort_id = 22183, ed = "e_holo" },
+      { front = "S_T", legacy_sort_id = 22183, ed = "e_holo" },
       { front = "S_9", legacy_sort_id = 22178 },
       { front = "S_9", legacy_sort_id = 22178 },
       { front = "H_9", legacy_sort_id = 22165 },
@@ -81,7 +81,7 @@ return {
     cards = {
       { front = "S_A", legacy_sort_id = 38385, enh = "m_steel", ed = "e_foil", seal = "Red", perma_bonus = 7 },
       { front = "S_K", legacy_sort_id = 38387, enh = "m_glass", ed = "e_polychrome", seal = "Blue" },
-      { front = "S_10", legacy_sort_id = 38389, enh = "m_lucky", seal = "Red" },
+      { front = "S_T", legacy_sort_id = 38389, enh = "m_lucky", seal = "Red" },
       { front = "C_9", legacy_sort_id = 38345 },
       { front = "C_9", legacy_sort_id = 38345 },
       { front = "C_8", legacy_sort_id = 38344, ed = "e_foil", seal = "Red" },
