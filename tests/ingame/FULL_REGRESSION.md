@@ -13,16 +13,16 @@ The suite runs 49 cases in one disposable Balatro run:
 | Original overnight regressions | 3 | Duplicate `sort_id` cards, Joker retriggers/money, The Plant + Vampire + Stone King + Photograph |
 | Reshuffled extended hands | 9 | All nine custom hand base values through real in-game scoring |
 | Wild Card model | 8 | Conservative score/money bounds, Bull, held/unscored Wilds, Vampire stripping, active/debuffed/hidden Gold-sticker approximation tags |
-| Glass | 5 | Destruction reward, Oops! All 6s odds, never-break, secured-card immunity, one-time payout through retriggers |
+| Glass | 5 | Glass shattering does not earn the dissolve-only reward; Oops! All 6s, never-break, secured cards, and retriggers |
 | Other Reshuffled scoring | 9 | Bonus/Mult scaling, Foil/Holo/Polychrome modifiers, halved base chips, scoring sticker, Stone Joker and permanent X-chips |
 | Steel | 3 | Custom held/played X-multiplier and Steel immunity to The Plant reapplication |
 | Psychic | 3 | Four cards rejected, exactly five allowed, six rejected in Reshuffled |
-| Transformation debuffs | 5 | Vampire and Midas Mask reapplying The Plant, Goad, Pillar and Verdant Leaf debuffs after changing enhancements |
+| Transformation debuffs | 5 | The Plant Stone King re-debuff; Goad/Pillar/Final Leaf blocks on already-debuffed cards; Plant blocks Midas Mask |
 | Live search and identity | 4 | Six/seven-card recommendations, duplicate `sort_id` resolution by runtime `Card.ID`, and play-specific Wild Card approximation tags |
 
 Some checks are prediction-only by design. The active Gold-sticker case verifies that the engine flags the unsupported retrigger ordering as Approximate; it does not pretend that this behavior can be compared against an exact live score.
 
-The suite also logs live scores, money deltas, verifier results, run start, and pseudorandom-state changes. RNG comparisons are taken only after a play has entered and exited Balatro's `HAND_PLAYED` state. It fails the affected case if an exact verifier mismatch occurs or an approximate result falls outside its reported bounds.
+The suite also logs live scores, money deltas, verifier results, run start, and pseudorandom-state changes. RNG comparisons are taken only after a play has entered and exited Balatro's `HAND_PLAYED` state. It fails the affected case if an exact verifier mismatch occurs or an approximate result with meaningful bounds falls outside them. Hidden/unknown effects are approximate but cannot support finite bound assertions.
 
 ## Important test setup behavior
 
@@ -69,10 +69,10 @@ A clean run ends with `PASS` and `failed=0`, `mismatch=0`; both verifier JSONL f
 
 ## Replay findings and rerun status
 
-The first uploaded full replay (`debug/regression-replay` at commit `d2a34713`) passed eight cases (16 matching verifier checks, zero mismatches) and then stopped at the setup for `hand_seven_of_a_kind_base_value` with `unexpected_game_over`. The failure is consistent with the test harness depleting the game's draw deck across successive hands. This revision replenishes the draw reserve before every fixture and logs the deck/hand/discard counts on unexpected game over. The full 49-case replay **has not yet been rerun** after that fix.
+The first uploaded full replay (`debug/regression-replay` at commit `d2a34713`) passed eight cases (16 matching verifier checks, zero mismatches) and then stopped at the setup for `hand_seven_of_a_kind_base_value` with `unexpected_game_over`. The failure is consistent with the test harness depleting the game's draw deck across successive hands. This revision replenishes the draw reserve before every fixture and logs the deck/hand/discard counts on unexpected game over. The next uploaded full replay (`debug/49-case-regression-suite⁠` at commit `49b61b9`) **completed all 49 cases** with 38 passed, 11 failed, 4 exact verifier mismatches, and 19 failed assertions. This review fixes the demonstrated Glass shatter money modeling error, false unbounded hidden-Joker warnings, and fixture expectations contradicted by the actual game. The Polychrome exponentiation mismatch remains under investigation; the corrected suite has **not** been rerun.
 
 ## Validation boundaries
 
-This suite covers the modeled Glass destruction reward path. Reshuffled also has a broader destroy-dollar hook for playing-card dissolves; this branch's engine model specifically predicts Glass destruction payout, so this test suite does not claim to validate every possible non-Glass dissolve source.
+Reshuffled's `destroy_dollars` hook is in `Card:start_dissolve` for Default/Enhanced playing cards. Glass breaks through a different shatter/removal path and does **not** produce that payout, as verified by the in-game regression logs. The scoring engine must not infer a dollar reward from Glass shattering. Other non-Glass playing-card dissolves occur in separate game events and are not modeled as automatic play-scoring payouts. An outstanding separate investigation is needed for such events when they can be predicted from a score snapshot.
 
 The Vanilla Psychic lower-bound case remains a Rust regression test because this runner deliberately requires Reshuffled to be active. The randomized soak-autoplay diagnostics in the existing `tests/ingame/autoplay.lua` are a separate test: run that script after the deterministic suite, instead of loading it at the same time. It exercises the run/restart/stuck counters and RNG diagnostics over normal seeded play. The in-game suite does not replace Rust or Lua unit tests. Run `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`, and the Lua tests as separate checks. In particular, `tests/lua/test_live.lua` covers duplicate `sort_id` resolution in the live recommendation path, while `tests/lua/test_snapshot.lua` covers the new snapshot metadata and runtime IDs.

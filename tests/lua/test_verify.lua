@@ -247,6 +247,25 @@ function tests.approximate_difference_logged_separately()
   assert(MQOL.verify.counts().approximate == 1 and MQOL.verify.counts().mismatch == 0)
 end
 
+function tests.hidden_joker_does_not_emit_false_out_of_bounds_warning()
+  local written = setup('{"floor":16,"expected":16,"ceiling":16,"legal":true,"has_chance":false,"approximate":["hidden_joker"]}')
+  G.hand.highlighted = { G.hand.cards[1] }
+  MQOL.verify.before_play()
+  MQOL.verify.after_score(144)
+  assert(#written == 0)
+  assert(MQOL.verify.counts().approximate == 1)
+  assert(MQOL.verify.counts().mismatch == 0)
+end
+
+function tests.hidden_joker_money_does_not_emit_false_bound_warning()
+  local written = play_and_score('{"floor":64,"expected":64,"ceiling":64,"legal":true,"has_chance":false,"approximate":["hidden_joker"],"money_floor":0,"money_expected":0,"money_ceiling":0}')
+  G.GAME.dollars = 50
+  G.STATE = G.STATES.DRAW_TO_HAND
+  MQOL.verify.tick()
+  assert(#written == 0)
+  assert(MQOL.verify.counts().approximate == 2)
+end
+
 function tests.after_score_without_prediction_is_ignored()
   setup()
   MQOL.verify.after_score(5)

@@ -413,7 +413,9 @@ local function score_selected(spec)
   if expected.floor_min then record(type(prediction.floor) == "number" and prediction.floor >= expected.floor_min, "score floor below " .. expected.floor_min) end
   if expected.ceiling_min then record(type(prediction.ceiling) == "number" and prediction.ceiling >= expected.ceiling_min, "score ceiling below " .. expected.ceiling_min) end
   if expected.money_floor_min then record(type(prediction.money_floor) == "number" and prediction.money_floor >= expected.money_floor_min, "money floor below " .. expected.money_floor_min) end
+  if expected.money_floor ~= nil then record(type(prediction.money_floor) == "number" and math.abs(prediction.money_floor - expected.money_floor) < 1e-7, "money floor=" .. tostring(prediction.money_floor) .. " expected " .. tostring(expected.money_floor)) end
   if expected.money_ceiling_min then record(type(prediction.money_ceiling) == "number" and prediction.money_ceiling >= expected.money_ceiling_min, "money ceiling below " .. expected.money_ceiling_min) end
+  if expected.money_ceiling ~= nil then record(type(prediction.money_ceiling) == "number" and math.abs(prediction.money_ceiling - expected.money_ceiling) < 1e-7, "money ceiling=" .. tostring(prediction.money_ceiling) .. " expected " .. tostring(expected.money_ceiling)) end
   if expected.has_chance ~= nil then record(prediction.has_chance == expected.has_chance, "has_chance=" .. tostring(prediction.has_chance) .. " expected " .. tostring(expected.has_chance)) end
   if expected.approximate_tag then record(includes(prediction.approximate, expected.approximate_tag), "missing approximate tag " .. expected.approximate_tag) end
   if expected.no_approximate_tag then record(not includes(prediction.approximate, expected.no_approximate_tag), "unexpected approximate tag " .. expected.no_approximate_tag) end

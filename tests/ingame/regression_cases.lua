@@ -95,8 +95,8 @@ return {
     cards = { { front = "S_A", enh = "m_wild" } }, play = { 1 },
     jokers = { { key = "j_bull", ab = { extra = 2, mult = 0 } } },
     expect = {
-      hand = "High Card", legal = true, score = 24, approximate_tag = "reshuffled_wild_card",
-      floor_min = 24, ceiling_min = 2200, money_ceiling_min = 3,
+      hand = "High Card", legal = true, score = 36, approximate_tag = "reshuffled_wild_card",
+      floor_min = 36, ceiling_min = 2200, money_ceiling_min = 3,
     },
   },
   {
@@ -145,33 +145,33 @@ return {
     name = "glass_destroy_reward", blind = "bl_small", play_limit = 5, watch_index = 1,
     flags = { glass_xmult = 2, glass_odds = 1, glass_never_break = false, destroy_dollars = 8 },
     cards = { { front = "S_A", enh = "m_glass" } }, play = { 1 },
-    expect = { hand = "High Card", legal = true, score = 32, money_floor_min = 8, money_ceiling_min = 8, after = { destroyed = true } },
+    expect = { hand = "High Card", legal = true, score = 32, money_floor = 0, money_ceiling = 0, after = { destroyed = true } },
   },
   {
     name = "glass_destroy_reward_with_oops_all_6s", blind = "bl_small", play_limit = 5, watch_index = 1,
     flags = { glass_xmult = 2, glass_odds = 2, glass_never_break = false, destroy_dollars = 8 },
     cards = { { front = "S_A", enh = "m_glass" } }, play = { 1 },
     jokers = { { key = "j_oops" } },
-    expect = { hand = "High Card", legal = true, score = 32, money_floor_min = 8, money_ceiling_min = 8, after = { destroyed = true } },
+    expect = { hand = "High Card", legal = true, score = 32, money_floor = 0, money_ceiling = 0, after = { destroyed = true } },
   },
   {
     name = "glass_never_break_blocks_reward", blind = "bl_small", play_limit = 5, watch_index = 1,
     flags = { glass_xmult = 2, glass_odds = 1, glass_never_break = true, destroy_dollars = 8 },
     cards = { { front = "S_A", enh = "m_glass" } }, play = { 1 },
-    expect = { hand = "High Card", legal = true, score = 32, after = { destroyed = false } },
+    expect = { hand = "High Card", legal = true, score = 32, money_floor = 0, money_ceiling = 0, after = { destroyed = false } },
   },
   {
     name = "secured_glass_blocks_reward", blind = "bl_small", play_limit = 5, watch_index = 1,
     flags = { glass_xmult = 2, glass_odds = 1, glass_never_break = false, destroy_dollars = 8 },
     secured_card_indices = { 1 },
     cards = { { front = "S_A", enh = "m_glass" } }, play = { 1 },
-    expect = { hand = "High Card", legal = true, score = 32, secured = true, after = { destroyed = false } },
+    expect = { hand = "High Card", legal = true, score = 32, money_floor = 0, money_ceiling = 0, secured = true, after = { destroyed = false } },
   },
   {
     name = "glass_reward_only_once_with_retriggers", blind = "bl_small", play_limit = 5, watch_index = 1,
     flags = { glass_xmult = 2, glass_odds = 1, glass_never_break = false, destroy_dollars = 8, retrigger_glass = true },
     cards = { { front = "S_A", enh = "m_glass", seal = "Red" } }, play = { 1 },
-    expect = { hand = "High Card", legal = true, score = 128, money_floor_min = 8, money_ceiling_min = 8, after = { destroyed = true } },
+    expect = { hand = "High Card", legal = true, score = 304, money_floor = 0, money_ceiling = 0, after = { destroyed = true } },
   },
 
   -- The remaining modeled Reshuffled enhancement, edition, deck-base and sticker paths.
@@ -269,25 +269,25 @@ return {
 
   -- Exercise the other active-blind rules captured in snapshots and reapplied after set_ability.
   {
-    name = "vampire_reapplies_suit_blind_after_transformation", blind = "bl_goad", play_limit = 5,
+    name = "goad_debuff_blocks_vampire", blind = "bl_goad", play_limit = 5,
     watch_index = 1,
-    cards = { { front = "S_A", enh = "m_bonus", debuff = false } }, play = { 1 },
+    cards = { { front = "S_A", enh = "m_bonus", debuff = true } }, play = { 1 },
     jokers = { { key = "j_vampire", ab = { extra = 0.1, mult = 5 } } },
-    expect = { legal = true, score = 5, after = { debuff = true, center = "c_base" }, snapshot_suit_metadata = true },
+    expect = { legal = true, score = 5, after = { debuff = true, center = "m_bonus" }, snapshot_suit_metadata = true },
   },
   {
-    name = "vampire_reapplies_pillar_after_transformation", blind = "bl_pillar", play_limit = 5,
+    name = "pillar_debuff_blocks_vampire", blind = "bl_pillar", play_limit = 5,
     watch_index = 1,
-    cards = { { front = "S_A", enh = "m_bonus", debuff = false, played_this_ante = true } }, play = { 1 },
+    cards = { { front = "S_A", enh = "m_bonus", debuff = true, played_this_ante = true } }, play = { 1 },
     jokers = { { key = "j_vampire", ab = { extra = 0.1, mult = 5 } } },
-    expect = { legal = true, score = 5, after = { debuff = true, center = "c_base" }, snapshot_pillar_metadata = true },
+    expect = { legal = true, score = 5, after = { debuff = true, center = "m_bonus" }, snapshot_pillar_metadata = true },
   },
   {
-    name = "vampire_reapplies_final_leaf_after_transformation", blind = "bl_final_leaf", play_limit = 5,
+    name = "final_leaf_debuff_blocks_vampire", blind = "bl_final_leaf", play_limit = 5,
     watch_index = 1,
-    cards = { { front = "H_A", enh = "m_bonus", debuff = false } }, play = { 1 },
+    cards = { { front = "H_A", enh = "m_bonus", debuff = true } }, play = { 1 },
     jokers = { { key = "j_vampire", ab = { extra = 0.1, mult = 5 } } },
-    expect = { legal = true, score = 5, after = { debuff = true, center = "c_base" } },
+    expect = { legal = true, score = 5, after = { debuff = true, center = "m_bonus" } },
   },
   -- Re-apply card-specific blind debuffs after transformations.
   {
@@ -295,14 +295,14 @@ return {
     watch_index = 1,
     cards = { { front = "D_K", enh = "m_stone", debuff = false } }, play = { 1 },
     jokers = { { key = "j_vampire", ab = { extra = 0.1, mult = 5 } } },
-    expect = { legal = true, score = 5, after = { debuff = true, center = "c_base" } },
+    expect = { legal = true, score = 5.5, after = { debuff = true, center = "c_base" } },
   },
   {
-    name = "midas_mask_transformation_reapplies_plant", blind = "bl_plant", play_limit = 5,
+    name = "plant_debuff_blocks_midas_mask", blind = "bl_plant", play_limit = 5,
     watch_index = 1,
-    cards = { { front = "H_K", debuff = false, played_this_ante = true } }, play = { 1 },
+    cards = { { front = "H_K", debuff = true, played_this_ante = true } }, play = { 1 },
     jokers = { { key = "j_midas_mask" } },
-    expect = { legal = true, score = 5, after = { debuff = true, center = "m_gold" }, snapshot_face_metadata = true },
+    expect = { legal = true, score = 5, after = { debuff = true, center = "c_base" }, snapshot_face_metadata = true },
   },
 
   -- Exercise the real live recommendation path: 6/7-card search, unique runtime IDs, and

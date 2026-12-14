@@ -367,24 +367,9 @@ fn reshuffled_enhancement_repetitions(ctx: &ScoreCtx, card: &Card) -> u32 {
     u32::from(repeat)
 }
 
-fn glass_destruction_payout(ctx: &mut ScoreCtx, card: &Card) {
-    let flags = &ctx.s.reshuffled.effects;
-    if !ctx.s.reshuffled.enabled
-        || !card.has_enh("m_glass")
-        || card.debuff
-        || card.secured
-        || flags.glass_never_break
-        || flags.destroy_dollars <= 0.0
-    {
-        return;
-    }
-
-    // Reshuffled pays destroy_dollars from Card:start_dissolve. Glass can break once
-    // per physical card after its scoring/retrigger sequence, so this is deliberately
-    // outside the repetitions loop. Oops! All 6s is included in ctx.prob().
-    let probability = ctx.prob(flags.glass_odds);
-    ctx.chance_dollars(probability, flags.destroy_dollars);
-}
+// Glass shatters through Card:shatter(), not Card:start_dissolve().
+// Reshuffled's destroy_dollars hook pays only for playing-card dissolves,
+// so hand scoring must not invent a payout when Glass shatters.
 
 fn score_played_card(ctx: &mut ScoreCtx, i: usize) {
     let card = ctx.played[i].clone();
@@ -440,7 +425,6 @@ fn score_played_card(ctx: &mut ScoreCtx, i: usize) {
         jokers::per_card(ctx, i, lucky_p);
     }
 
-    glass_destruction_payout(ctx, &card);
 }
 
 fn score_held_card(ctx: &mut ScoreCtx, i: usize) {

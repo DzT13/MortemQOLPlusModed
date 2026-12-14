@@ -628,7 +628,7 @@ fn reshuffled_stone_permanent_x_chips_stack_multiplicatively() {
 
 
 #[test]
-fn reshuffled_glass_break_payout_is_reported_as_a_probability_range() {
+fn reshuffled_glass_shatter_does_not_pay_dissolve_reward() {
     let mut v = snap_json("AS");
     v["reshuffled"] = json!({
         "enabled": true,
@@ -645,13 +645,13 @@ fn reshuffled_glass_break_payout_is_reported_as_a_probability_range() {
     close(r.expected, 32.0);
     close(r.ceiling, 32.0);
     close(r.money_floor, 0.0);
-    close(r.money_expected, 2.0);
-    close(r.money_ceiling, 8.0);
-    assert!(r.has_chance);
+    close(r.money_expected, 0.0);
+    close(r.money_ceiling, 0.0);
+    assert!(!r.has_chance);
 }
 
 #[test]
-fn reshuffled_glass_never_break_disables_destruction_payout() {
+fn reshuffled_glass_never_break_does_not_pay_dissolve_reward() {
     let mut v = snap_json("AS");
     v["reshuffled"] = json!({
         "enabled": true,
@@ -675,7 +675,7 @@ fn reshuffled_glass_never_break_disables_destruction_payout() {
 }
 
 #[test]
-fn reshuffled_secured_glass_card_does_not_pay_destroy_reward() {
+fn reshuffled_secured_glass_does_not_pay_dissolve_reward() {
     let mut v = snap_json("AS");
     v["reshuffled"] = json!({
         "enabled": true,
@@ -696,7 +696,7 @@ fn reshuffled_secured_glass_card_does_not_pay_destroy_reward() {
 }
 
 #[test]
-fn reshuffled_glass_destroy_reward_probability_uses_oops_all_6s() {
+fn reshuffled_glass_shatter_with_oops_all_6s_has_no_dissolve_reward() {
     let mut v = snap_json("AS");
     v["reshuffled"] = json!({
         "enabled": true,
@@ -713,13 +713,13 @@ fn reshuffled_glass_destroy_reward_probability_uses_oops_all_6s() {
 
     let r = score(&to_snapshot(&v), &[0]);
     close(r.money_floor, 0.0);
-    close(r.money_expected, 4.0);
-    close(r.money_ceiling, 8.0);
-    assert!(r.has_chance);
+    close(r.money_expected, 0.0);
+    close(r.money_ceiling, 0.0);
+    assert!(!r.has_chance);
 }
 
 #[test]
-fn reshuffled_glass_destroy_reward_is_not_retriggered_with_the_card() {
+fn reshuffled_glass_shatter_retriggers_do_not_pay_dissolve_reward() {
     let mut v = snap_json("AS");
     v["reshuffled"] = json!({
         "enabled": true,
@@ -734,9 +734,9 @@ fn reshuffled_glass_destroy_reward_is_not_retriggered_with_the_card() {
 
     let r = score(&to_snapshot(&v), &[0]);
     close(r.money_floor, 0.0);
-    close(r.money_expected, 2.0);
-    close(r.money_ceiling, 8.0);
-    assert!(r.has_chance);
+    close(r.money_expected, 0.0);
+    close(r.money_ceiling, 0.0);
+    assert!(!r.has_chance);
 }
 
 #[test]

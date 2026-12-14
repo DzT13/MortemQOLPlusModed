@@ -40,6 +40,18 @@ local function compare_values(prediction, actual)
   return math.abs(actual - prediction.expected) <= slack and "match" or "mismatch"
 end
 
+-- Hidden/unknown effects and unsupported Joker retriggers have no meaningful
+-- finite score bounds. Their baseline is approximate, not a promised range.
+local function has_unbounded_effect(prediction)
+  for _, tag in ipairs(prediction.approximate or {}) do
+    if tag == "hidden_joker" or tag == "hidden_card" or tag == "reshuffled_gold_sticker"
+      or tag:match("^unknown_") then
+      return true
+    end
+  end
+  return false
+end
+
 function M.compare(prediction, actual)
   if prediction.approximate and #prediction.approximate > 0 then return "approximate" end
   return compare_values(prediction, actual)
@@ -92,7 +104,8 @@ function M.after_score(actual)
     local outcome = M.compare(entry.prediction, actual)
     counts[outcome] = counts[outcome] + 1
     local wrong = outcome == "mismatch"
-      or (outcome == "approximate" and compare_values(entry.prediction, actual) == "mismatch")
+      or (outcome == "approximate" and not has_unbounded_effect(entry.prediction)
+        and compare_values(entry.prediction, actual) == "mismatch")
     if wrong then
       local line = { snapshot = entry.snapshot, play = entry.play, prediction = entry.prediction, actual = actual }
       local file = outcome == "mismatch" and "verify.jsonl" or "verify_approximate.jsonl"
@@ -116,7 +129,8 @@ function M.tick()
     local outcome = M.compare_money(entry.prediction, actual)
     counts[outcome] = counts[outcome] + 1
     local wrong = outcome == "mismatch"
-      or (outcome == "approximate" and compare_money_values(entry.prediction, actual) == "mismatch")
+      or (outcome == "approximate" and not has_unbounded_effect(entry.prediction)
+        and compare_money_values(entry.prediction, actual) == "mismatch")
     if wrong then
       local line = { snapshot = entry.snapshot, play = entry.play, prediction = entry.prediction, actual_money = actual }
       local file = outcome == "mismatch" and "verify.jsonl" or "verify_approximate.jsonl"
