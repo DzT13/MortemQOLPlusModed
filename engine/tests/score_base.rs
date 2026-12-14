@@ -696,6 +696,50 @@ fn reshuffled_secured_glass_card_does_not_pay_destroy_reward() {
 }
 
 #[test]
+fn reshuffled_glass_destroy_reward_probability_uses_oops_all_6s() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({
+        "enabled": true,
+        "effects": {
+            "glass_xmult": 2.0,
+            "glass_odds": 4.0,
+            "destroy_dollars": 8.0
+        }
+    });
+    v["hand"][0]["enh"] = json!("m_glass");
+    v["jokers"] = json!([
+        { "id": 100, "key": "j_oops", "ab": {}, "sell": 2, "rarity": 1 }
+    ]);
+
+    let r = score(&to_snapshot(&v), &[0]);
+    close(r.money_floor, 0.0);
+    close(r.money_expected, 4.0);
+    close(r.money_ceiling, 8.0);
+    assert!(r.has_chance);
+}
+
+#[test]
+fn reshuffled_glass_destroy_reward_is_not_retriggered_with_the_card() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({
+        "enabled": true,
+        "effects": {
+            "glass_xmult": 2.0,
+            "glass_odds": 4.0,
+            "destroy_dollars": 8.0,
+            "retrigger_glass": true
+        }
+    });
+    v["hand"][0]["enh"] = json!("m_glass");
+
+    let r = score(&to_snapshot(&v), &[0]);
+    close(r.money_floor, 0.0);
+    close(r.money_expected, 2.0);
+    close(r.money_ceiling, 8.0);
+    assert!(r.has_chance);
+}
+
+#[test]
 fn reshuffled_steel_no_debuff_blocks_blind_reapplication() {
     let mut v = snap_json("KS");
     v["reshuffled"] = json!({
