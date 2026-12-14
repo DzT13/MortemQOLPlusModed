@@ -601,3 +601,104 @@ fn reshuffled_stone_permanent_x_chips_stack_multiplicatively() {
     v["hand"][0]["perma"] = json!({"x_chips": 0.5});
     exact(&v, &[0], 15.0);
 }
+
+
+#[test]
+fn reshuffled_glass_break_payout_is_reported_as_a_probability_range() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({
+        "enabled": true,
+        "effects": {
+            "glass_xmult": 2.0,
+            "glass_odds": 4.0,
+            "destroy_dollars": 8.0
+        }
+    });
+    v["hand"][0]["enh"] = json!("m_glass");
+
+    let r = score(&to_snapshot(&v), &[0]);
+    close(r.floor, 32.0);
+    close(r.expected, 32.0);
+    close(r.ceiling, 32.0);
+    close(r.money_floor, 0.0);
+    close(r.money_expected, 2.0);
+    close(r.money_ceiling, 8.0);
+    assert!(r.has_chance);
+}
+
+#[test]
+fn reshuffled_glass_never_break_disables_destruction_payout() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({
+        "enabled": true,
+        "effects": {
+            "glass_xmult": 2.0,
+            "glass_odds": 4.0,
+            "glass_never_break": true,
+            "destroy_dollars": 8.0
+        }
+    });
+    v["hand"][0]["enh"] = json!("m_glass");
+
+    let r = score(&to_snapshot(&v), &[0]);
+    close(r.floor, 32.0);
+    close(r.expected, 32.0);
+    close(r.ceiling, 32.0);
+    close(r.money_floor, 0.0);
+    close(r.money_expected, 0.0);
+    close(r.money_ceiling, 0.0);
+    assert!(!r.has_chance);
+}
+
+#[test]
+fn reshuffled_secured_glass_card_does_not_pay_destroy_reward() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({
+        "enabled": true,
+        "effects": {
+            "glass_xmult": 2.0,
+            "glass_odds": 4.0,
+            "destroy_dollars": 8.0
+        }
+    });
+    v["hand"][0]["enh"] = json!("m_glass");
+    v["hand"][0]["secured"] = json!(true);
+
+    let r = score(&to_snapshot(&v), &[0]);
+    close(r.money_floor, 0.0);
+    close(r.money_expected, 0.0);
+    close(r.money_ceiling, 0.0);
+    assert!(!r.has_chance);
+}
+
+#[test]
+fn reshuffled_steel_no_debuff_blocks_blind_reapplication() {
+    let mut v = snap_json("KS");
+    v["reshuffled"] = json!({
+        "enabled": true,
+        "effects": { "steel_no_debuff": true }
+    });
+    v["blind"] = json!({
+        "key": "bl_plant",
+        "disabled": false,
+        "debuff": { "is_face": "face" }
+    });
+    v["hand"][0]["enh"] = json!("m_steel");
+    v["hand"][0]["value"] = json!("King");
+    v["hand"][0]["nominal"] = json!(10.0);
+
+    let snapshot = to_snapshot(&v);
+    let card = snapshot.hand[0].clone();
+    let rules = mortemqol_engine::jokers::rules(&snapshot);
+    assert!(!mortemqol_engine::blinds::debuffs_after_ability_change(
+        &snapshot, &card, &rules
+    ));
+
+    v["reshuffled"]["effects"]["steel_no_debuff"] = json!(false);
+    let snapshot = to_snapshot(&v);
+    let card = snapshot.hand[0].clone();
+    let rules = mortemqol_engine::jokers::rules(&snapshot);
+    assert!(mortemqol_engine::blinds::debuffs_after_ability_change(
+        &snapshot, &card, &rules
+    ));
+}
