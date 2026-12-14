@@ -1,5 +1,6 @@
 //! Boss blind effects on a play, following Blind:debuff_hand and Blind:modify_hand.
-use crate::snapshot::Snapshot;
+use crate::hand::{self, Rules};
+use crate::snapshot::{Card, Snapshot};
 
 fn active(s: &Snapshot, key: &str) -> bool {
     !s.blind.disabled && s.blind.key == key
@@ -41,4 +42,40 @@ pub fn tooth_cost(s: &Snapshot, played_count: usize) -> f64 {
 
 pub fn flint_active(s: &Snapshot) -> bool {
     active(s, "bl_flint")
+}
+
+
+/// Whether the active blind would debuff a playing card after Card:set_ability
+/// re-evaluates it. Vampire strips enhancements during context.before, and the
+/// game immediately calls Blind:debuff_card on each transformed card.
+pub fn debuffs_after_ability_change(s: &Snapshot, card: &Card, rules: &Rules) -> bool {
+    if s.blind.disabled {
+        return false;
+    }
+
+    let debuff = &s.blind.debuff;
+    if let Some(suit) = debuff.get("suit").and_then(serde_json::Value::as_str) {
+        if hand::is_suit_bypass(card, suit, true, rules) {
+            return true;
+        }
+    }
+    if debuff.get("is_face").and_then(serde_json::Value::as_str) == Some("face")
+        && hand::is_face(card, rules)
+    {
+        return true;
+    }
+    if s.blind.key == "bl_pillar" && card.played_this_ante {
+        return true;
+    }
+    if let Some(value) = debuff.get("value").and_then(serde_json::Value::as_str) {
+        if value == card.value {
+            return true;
+        }
+    }
+    if let Some(nominal) = debuff.get("nominal").and_then(serde_json::Value::as_f64) {
+        if (nominal - card.nominal).abs() < 1e-9 {
+            return true;
+        }
+    }
+    s.blind.key == "bl_verdant_leaf"
 }
