@@ -81,3 +81,13 @@ The Vanilla Psychic lower-bound case remains a Rust regression test because this
 ## Second-pass validation
 
 Rebuild the DLL and install the updated Lua files (including `src/verify.lua`), then run the same autoplay entry point. The new output directory preserves the first run. Polychrome diagnostics record snapshot and raw edition state for the existing exponent playing-card case and three new controls. The exponent expectations remain strict: a mismatch is a failure, not an accepted baseline. The additional Midas control verifies an actual transformation without a blind debuff; it does not establish transformation-triggered blind reapplication. Glass cases also assert zero live money delta. This 53-case revision has not yet been executed in Balatro.
+
+## Full replay v2 and Polychrome runtime diagnosis
+
+The second full replay at commit `165aee8730509fe97ceed93e70f082ba1f30aa60` executed **53 cases: 51 passed and 2 failed**, with 96 exact verifier matches, 2 exact score mismatches, and 6 approximate checks. Both failures were the exponent Polychrome scenarios (400 predicted vs 120 actual).
+
+The focused scoring callback probe at commit `4a430383b30c264d7ea7791778e7b81014a9cf6e` reproduced those results. For both Polychrome upgrade cases, the callback saw `edition_poly_emult=2` but Lua-global `mult=1`, returned ordinary `x_mult=1.5`, and produced a live score of 120. The Rust scoring accumulator was 5 at its corresponding edition point and incorrectly treated `5^2` as the exact result, predicting 400.
+
+**Resolution:** The Lua-global Mult used by the installed Reshuffled callback is not present in the pre-play snapshot. For actually scoring Polychrome editions while the exponent upgrade is enabled, the engine now explicitly reports `reshuffled_polychrome_runtime_mult` (Approximate), with ordinary x1.5 as the observed baseline and a candidate score range spanning both ordinary and Rust-accumulator exponent outcomes. The two branches are not guaranteed bounds on arbitrary external Lua-global states; this intentionally remains an approximate prediction, not an invented exact or probabilistic result. Held/unscored editions are not tagged. `has_chance=true` is used to carry an uncertainty range through the current verifier format; no RNG event is implied.
+
+The in-game exponent fixtures require the approximate tag, baseline score 120, a lower candidate bound at least 120 and an upper candidate bound at least 400. New Rust regression tests cover played-card, Joker, and unscored edition behavior. **The rebuilt engine and the complete 53-case suite have not yet been revalidated after this change.** PR #2 remains Draft until that validation and local unit checks are complete.

@@ -628,9 +628,7 @@ fn apply_joker_edition(ctx: &mut ScoreCtx, ed: Option<&str>, pre: bool) {
         (Some("e_holo"), true) => ctx.mult += 10.0,
         (Some("e_polychrome"), false) if enabled => {
             if let Some(power) = poly_emult {
-                if ctx.mult > 0.0 {
-                    ctx.mult = ctx.mult.powf(power);
-                }
+                ctx.reshuffled_polychrome(power);
             } else {
                 ctx.mult *= 1.5;
             }

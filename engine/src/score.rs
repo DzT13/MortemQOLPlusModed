@@ -35,6 +35,23 @@ pub trait Chance {
     fn reshuffled_wild_card_used(&self) -> bool {
         false
     }
+
+    /// The actual Reshuffled callback reads Lua-global Mult, not our accumulator.
+    /// Default implementation remains deterministic for external Chance providers.
+    fn reshuffled_polychrome(&mut self, mult: &mut f64, power: f64) {
+        if *mult > 0.0 {
+            let raised = mult.powf(power);
+            if raised != *mult {
+                *mult = raised;
+                return;
+            }
+        }
+        *mult *= 1.5;
+    }
+
+    fn reshuffled_polychrome_used(&self) -> bool {
+        false
+    }
 }
 
 /// Resolves chance by the floor, expected or ceiling rule.
@@ -42,11 +59,17 @@ pub struct ModeChance {
     mode: Mode,
     used: bool,
     reshuffled_wild_card_used: bool,
+    reshuffled_polychrome_used: bool,
 }
 
 impl ModeChance {
     pub fn new(mode: Mode) -> Self {
-        ModeChance { mode, used: false, reshuffled_wild_card_used: false }
+        ModeChance {
+            mode,
+            used: false,
+            reshuffled_wild_card_used: false,
+            reshuffled_polychrome_used: false,
+        }
     }
 }
 
@@ -91,6 +114,30 @@ impl Chance for ModeChance {
 
     fn reshuffled_wild_card_used(&self) -> bool {
         self.reshuffled_wild_card_used
+    }
+
+    fn reshuffled_polychrome(&mut self, mult: &mut f64, power: f64) {
+        self.used = true;
+        self.reshuffled_polychrome_used = true;
+        let ordinary = *mult * 1.5;
+        let powered = if *mult > 0.0 {
+            let raised = mult.powf(power);
+            if raised == *mult { ordinary } else { raised }
+        } else {
+            ordinary
+        };
+        // The real callback's Lua-global Mult was 1 in the uploaded replay.
+        // The pre-play snapshot cannot determine that global, so represent
+        // both known branches without inventing a random-event probability.
+        *mult = match self.mode {
+            Mode::Floor => ordinary.min(powered),
+            Mode::Expected => ordinary,
+            Mode::Ceiling => ordinary.max(powered),
+        };
+    }
+
+    fn reshuffled_polychrome_used(&self) -> bool {
+        self.reshuffled_polychrome_used
     }
 }
 
@@ -179,6 +226,10 @@ impl ScoreCtx<'_> {
         let mult = &mut self.mult;
         let dollars = &mut self.dollars;
         chance.reshuffled_wild_card(chips, mult, dollars);
+    }
+
+    pub fn reshuffled_polychrome(&mut self, power: f64) {
+        self.chance.reshuffled_polychrome(&mut self.mult, power);
     }
 }
 
@@ -336,9 +387,7 @@ fn apply_edition(ctx: &mut ScoreCtx, ed: Option<&str>) {
         Some("e_polychrome") => {
             if enabled {
                 if let Some(power) = poly_emult {
-                    if ctx.mult > 0.0 {
-                        ctx.mult = ctx.mult.powf(power);
-                    }
+                    ctx.reshuffled_polychrome(power);
                 } else {
                     ctx.mult *= 1.5;
                 }
@@ -622,16 +671,24 @@ pub fn score_play(s: &Snapshot, play: &[usize], order: &[usize]) -> Scored {
     let run_at = |mode, k| {
         let mut chance = ModeChance::new(mode);
         let result = run(s, play, order, &det, rules, &mut chance, k);
-        (result, chance.used(), chance.reshuffled_wild_card_used())
+        (
+            result,
+            chance.used(),
+            chance.reshuffled_wild_card_used(),
+            chance.reshuffled_polychrome_used(),
+        )
     };
     if triggers == 0 || p >= 1.0 {
         let k = if p >= 1.0 { triggers } else { 0 };
-        let (expected, used, wild_used) = run_at(Mode::Expected, k);
+        let (expected, used, wild_used, poly_used) = run_at(Mode::Expected, k);
         out.expected = expected.score;
         out.money_expected = expected.money;
         out.has_chance = used;
         if wild_used {
             push_unique(&mut out.approximate, "reshuffled_wild_card".to_string());
+        }
+        if poly_used {
+            push_unique(&mut out.approximate, "reshuffled_polychrome_runtime_mult".to_string());
         }
         let (floor, ceiling) = if used {
             (run_at(Mode::Floor, k).0, run_at(Mode::Ceiling, k).0)
@@ -651,13 +708,18 @@ pub fn score_play(s: &Snapshot, play: &[usize], order: &[usize]) -> Scored {
     out.money_floor = floor.money;
     out.money_ceiling = ceiling.money;
     let mut wild_used = false;
+    let mut poly_used = false;
     let mean = weighted_mean(triggers, p, |k| {
-        let (result, _, used) = run_at(Mode::Expected, k);
-        wild_used |= used;
+        let (result, _, wild, poly) = run_at(Mode::Expected, k);
+        wild_used |= wild;
+        poly_used |= poly;
         result
     });
     if wild_used {
         push_unique(&mut out.approximate, "reshuffled_wild_card".to_string());
+    }
+    if poly_used {
+        push_unique(&mut out.approximate, "reshuffled_polychrome_runtime_mult".to_string());
     }
     out.expected = mean.score;
     out.money_expected = mean.money;

@@ -191,7 +191,11 @@ return {
     flags = { edition_poly_emult = 2 },
     cards = { { front = "S_A" } }, play = { 1 },
     jokers = { { key = "j_joker", ed = "e_polychrome", ab = { mult = 4 } } },
-    expect = { hand = "High Card", legal = true, score = 400 },
+    expect = {
+      hand = "High Card", legal = true, score = 120,
+      floor_min = 120, ceiling_min = 400, has_chance = true,
+      approximate_tag = "reshuffled_polychrome_runtime_mult",
+    },
   },
   {
     name = "midas_mask_transforms_undebuffed_king", blind = "bl_small", play_limit = 5, watch_index = 1,
@@ -229,7 +233,11 @@ return {
     name = "reshuffled_polychrome_emult", blind = "bl_small", play_limit = 5,
     flags = { edition_poly_emult = 2 },
     cards = { { front = "S_A", enh = "m_mult", ed = "e_polychrome" } }, play = { 1 },
-    expect = { hand = "High Card", legal = true, score = 400 },
+    expect = {
+      hand = "High Card", legal = true, score = 120,
+      floor_min = 120, ceiling_min = 400, has_chance = true,
+      approximate_tag = "reshuffled_polychrome_runtime_mult",
+    },
   },
   {
     name = "reshuffled_base_deck_halves_chips", blind = "bl_small", play_limit = 5,

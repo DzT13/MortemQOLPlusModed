@@ -38,3 +38,11 @@ The new logs are written under `MortemQOLPlus/polychrome-probe-v2/` to preserve 
 - If callbacks are invoked only with non-scoring contexts, the registered edition callback is not the path applying live Polychrome effects.
 
 Do not change the engine to match 120 for exponent upgrades without confirming what actually runs. PR #2 remains Draft.
+
+## Scoring callback conclusion and engine follow-up
+
+Probe v2 established that Reshuffled sees `edition_poly_emult=2` at the scoring callback but reads Lua-global `mult=1`, leading it to return ordinary `x_mult=1.5` rather than a `mult_mod` exponent delta. The observed behavior is consistent across both playing-card and Joker Polychrome cases. The engine's own accumulated Mult differs from this callback-global value; applying exponentiation directly was not an exact model.
+
+Rather than hard-coding the observed score 120 for all runs, the PR engine now identifies an active exponent-upgrade Polychrome as **Approximate**, exposes the ordinary x1.5 baseline and the alternate exponent branch in its score envelope, and tags it `reshuffled_polychrome_runtime_mult`. These candidate paths are not rigorous bounds for arbitrary unknown Lua-global states. It would take an upstream Reshuffled fix or additional callback-global state to provide a precise prediction.
+
+Next: rebuild the native engine, install updated fixtures, run the normal 53-case `autoplay_regression.lua` (not this diagnostic probe), and check for 53 passes and zero exact verifier mismatches. Keep the PR Draft until those are observed.

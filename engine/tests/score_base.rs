@@ -124,6 +124,56 @@ fn holo_adds_10_mult() {
 }
 
 #[test]
+fn reshuffled_playing_polychrome_exponent_is_approximate_when_mult_differs() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({
+        "enabled": true,
+        "effects": {"edition_poly_emult": 2.0}
+    });
+    v["hand"][0]["enh"] = json!("m_mult");
+    v["hand"][0]["ed"] = json!("e_polychrome");
+    let r = score(&to_snapshot(&v), &[0]);
+    close(r.floor, 120.0);
+    close(r.expected, 120.0);
+    close(r.ceiling, 400.0);
+    assert!(r.has_chance);
+    assert!(r.approximate.contains(&"reshuffled_polychrome_runtime_mult".to_string()));
+}
+
+#[test]
+fn reshuffled_joker_polychrome_exponent_is_approximate_when_mult_differs() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({
+        "enabled": true,
+        "effects": {"edition_poly_emult": 2.0}
+    });
+    v["jokers"] = json!([{
+        "id": 100, "key": "j_joker", "rarity": 1, "sell": 2,
+        "ab": {"mult": 4}, "ed": "e_polychrome"
+    }]);
+    let r = score(&to_snapshot(&v), &[0]);
+    close(r.floor, 120.0);
+    close(r.expected, 120.0);
+    close(r.ceiling, 400.0);
+    assert!(r.has_chance);
+    assert!(r.approximate.contains(&"reshuffled_polychrome_runtime_mult".to_string()));
+}
+
+#[test]
+fn reshuffled_polychrome_exponent_only_marks_scored_editions_approximate() {
+    let mut v = snap_json("AS KH");
+    v["reshuffled"] = json!({
+        "enabled": true,
+        "effects": {"edition_poly_emult": 2.0}
+    });
+    v["hand"][1]["ed"] = json!("e_polychrome");
+    let r = score(&to_snapshot(&v), &[0]);
+    close(r.expected, 16.0);
+    assert!(!r.has_chance);
+    assert!(!r.approximate.contains(&"reshuffled_polychrome_runtime_mult".to_string()));
+}
+
+#[test]
 fn polychrome_x1_5() {
     let mut v = snap_json("AS");
     v["hand"][0]["ed"] = json!("e_polychrome");
