@@ -178,6 +178,30 @@ fn psychic_allows_5_cards() {
 }
 
 #[test]
+fn psychic_vanilla_keeps_at_least_five_card_rule() {
+    let mut v = snap_json("AS AH 2D 3D 7C 8C");
+    v["blind"]["key"] = json!("bl_psychic");
+
+    // Without Reshuffled, vanilla's h_size_ge rule has no upper bound.
+    assert!(score(&to_snapshot(&v), &[0, 1, 2, 3, 4, 5]).legal);
+}
+
+#[test]
+fn psychic_reshuffled_requires_exactly_five_cards() {
+    let mut v = snap_json("AS AH 2D 3D 7C 8C");
+    v["blind"]["key"] = json!("bl_psychic");
+    v["reshuffled"] = json!({
+        "enabled": true,
+        "max_played_cards": 6
+    });
+
+    let snapshot = to_snapshot(&v);
+    assert!(!score(&snapshot, &[0, 1, 2, 3]).legal);
+    assert!(score(&snapshot, &[0, 1, 2, 3, 4]).legal);
+    assert!(!score(&snapshot, &[0, 1, 2, 3, 4, 5]).legal);
+}
+
+#[test]
 fn eye_rejects_repeat_hand() {
     let mut v = snap_json("AS AH");
     v["blind"]["key"] = json!("bl_eye");

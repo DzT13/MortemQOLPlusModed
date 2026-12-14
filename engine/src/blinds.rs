@@ -8,8 +8,17 @@ fn active(s: &Snapshot, key: &str) -> bool {
 
 /// True when the blind makes this hand score nothing.
 pub fn debuffs_hand(s: &Snapshot, hand: &str, played_count: usize) -> bool {
-    if active(s, "bl_psychic") && played_count < 5 {
-        return true;
+    if active(s, "bl_psychic") {
+        // Vanilla's h_size_ge = 5 is a lower bound. Reshuffled also sets
+        // h_size_le = 5, so its Psychic blind requires exactly five cards.
+        let invalid_size = if s.reshuffled.enabled {
+            played_count != 5
+        } else {
+            played_count < 5
+        };
+        if invalid_size {
+            return true;
+        }
     }
     let played_round = |name: &str| s.levels.get(name).is_some_and(|l| l.played_round > 0.0);
     if active(s, "bl_eye") && played_round(hand) {
