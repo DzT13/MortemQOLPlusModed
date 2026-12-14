@@ -58,6 +58,12 @@ pub struct Card {
     #[serde(default)]
     pub suit: String,
     #[serde(default)]
+    pub value: String,
+    #[serde(default, deserialize_with = "lenient_zero")]
+    pub nominal: f64,
+    #[serde(default)]
+    pub played_this_ante: bool,
+    #[serde(default)]
     pub enh: Option<String>,
     #[serde(default)]
     pub ed: Option<String>,
@@ -158,6 +164,9 @@ pub struct Blind {
     pub disabled: bool,
     #[serde(default, deserialize_with = "lenient_zero")]
     pub target: f64,
+    /// The active blind's card-level debuff rules, used when an effect changes a card's ability.
+    #[serde(default)]
+    pub debuff: Value,
 }
 
 #[derive(Debug, Clone, Deserialize, Default)]
