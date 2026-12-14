@@ -1,0 +1,63 @@
+START suite=full-regression cases=49 seed=MQOL_FULL_REGRESSION
+PREFLIGHT native=ready reshuffled_api=ready flags=deterministic_overlay mode=classic
+RUN_START count=1 seed=MQOL_FULL_REGRESSION
+SETUP case_1_duplicate_sort_ids_two_pair hand=20 selected=6 ids_unique=6 sort_collisions=7 limit=5 blind=bl_small
+PREDICTION case_1_duplicate_sort_ids_two_pair hand=Two Pair legal=true floor=308 expected=308 ceiling=308 money=[0,0] approximate=
+PLAY case_1_duplicate_sort_ids_two_pair
+LIVE_SCORE case_1_duplicate_sort_ids_two_pair actual=308
+RNG_CHECK case=case_1_duplicate_sort_ids_two_pair changed=false
+LIVE_MONEY case_1_duplicate_sort_ids_two_pair actual_delta=0 predicted_range=[0,0]
+PASS case_1_duplicate_sort_ids_two_pair match=2 mismatch=0 approximate=0 rng_changed=false
+SETUP case_2_duplicate_sort_ids_pair_with_retriggers hand=13 selected=3 ids_unique=3 sort_collisions=3 limit=5 blind=bl_small
+PREDICTION case_2_duplicate_sort_ids_pair_with_retriggers hand=Pair legal=true floor=202.5 expected=202.5 ceiling=202.5 money=[0,0] approximate=
+PLAY case_2_duplicate_sort_ids_pair_with_retriggers
+LIVE_SCORE case_2_duplicate_sort_ids_pair_with_retriggers actual=202.5
+RNG_CHECK case=case_2_duplicate_sort_ids_pair_with_retriggers changed=false
+LIVE_MONEY case_2_duplicate_sort_ids_pair_with_retriggers actual_delta=0 predicted_range=[0,0]
+PASS case_2_duplicate_sort_ids_pair_with_retriggers match=2 mismatch=0 approximate=0 rng_changed=false
+SETUP case_3_plant_vampire_photograph hand=8 selected=5 ids_unique=5 sort_collisions=0 limit=5 blind=bl_plant
+PREDICTION case_3_plant_vampire_photograph hand=High Card legal=true floor=60.5 expected=60.5 ceiling=60.5 money=[8,8] approximate=
+PLAY case_3_plant_vampire_photograph
+LIVE_SCORE case_3_plant_vampire_photograph actual=60.5
+RNG_CHECK case=case_3_plant_vampire_photograph changed=false
+LIVE_MONEY case_3_plant_vampire_photograph actual_delta=8 predicted_range=[8,8]
+PASS case_3_plant_vampire_photograph match=2 mismatch=0 approximate=0 rng_changed=false
+SETUP hand_three_pair_base_value hand=6 selected=6 ids_unique=6 sort_collisions=0 limit=6 blind=bl_small
+PREDICTION hand_three_pair_base_value hand=Three Pair legal=true floor=291 expected=291 ceiling=291 money=[0,0] approximate=
+PLAY hand_three_pair_base_value
+LIVE_SCORE hand_three_pair_base_value actual=291
+RNG_CHECK case=hand_three_pair_base_value changed=false
+LIVE_MONEY hand_three_pair_base_value actual_delta=0 predicted_range=[0,0]
+PASS hand_three_pair_base_value match=2 mismatch=0 approximate=0 rng_changed=false
+SETUP hand_fuller_house_base_value hand=6 selected=6 ids_unique=6 sort_collisions=0 limit=6 blind=bl_small
+PREDICTION hand_fuller_house_base_value hand=Fuller House legal=true floor=5260 expected=5260 ceiling=5260 money=[0,0] approximate=
+PLAY hand_fuller_house_base_value
+LIVE_SCORE hand_fuller_house_base_value actual=5260
+RNG_CHECK case=hand_fuller_house_base_value changed=false
+LIVE_MONEY hand_fuller_house_base_value actual_delta=0 predicted_range=[0,0]
+PASS hand_fuller_house_base_value match=2 mismatch=0 approximate=0 rng_changed=false
+SETUP hand_fullest_house_base_value hand=7 selected=7 ids_unique=7 sort_collisions=0 limit=7 blind=bl_small
+PREDICTION hand_fullest_house_base_value hand=Fullest House legal=true floor=8100 expected=8100 ceiling=8100 money=[0,0] approximate=
+PLAY hand_fullest_house_base_value
+LIVE_SCORE hand_fullest_house_base_value actual=8100
+RNG_CHECK case=hand_fullest_house_base_value changed=false
+LIVE_MONEY hand_fullest_house_base_value actual_delta=0 predicted_range=[0,0]
+PASS hand_fullest_house_base_value match=2 mismatch=0 approximate=0 rng_changed=false
+SETUP hand_six_of_a_kind_base_value hand=6 selected=6 ids_unique=6 sort_collisions=0 limit=6 blind=bl_small
+PREDICTION hand_six_of_a_kind_base_value hand=Six of a Kind legal=true floor=6578 expected=6578 ceiling=6578 money=[0,0] approximate=
+PLAY hand_six_of_a_kind_base_value
+LIVE_SCORE hand_six_of_a_kind_base_value actual=6578
+RNG_CHECK case=hand_six_of_a_kind_base_value changed=false
+LIVE_MONEY hand_six_of_a_kind_base_value actual_delta=0 predicted_range=[0,0]
+PASS hand_six_of_a_kind_base_value match=2 mismatch=0 approximate=0 rng_changed=false
+SETUP hand_straighter_base_value hand=6 selected=6 ids_unique=6 sort_collisions=0 limit=6 blind=bl_small
+PREDICTION hand_straighter_base_value hand=Straighter legal=true floor=9380 expected=9380 ceiling=9380 money=[0,0] approximate=
+PLAY hand_straighter_base_value
+LIVE_SCORE hand_straighter_base_value actual=9380
+RNG_CHECK case=hand_straighter_base_value changed=false
+LIVE_MONEY hand_straighter_base_value actual_delta=0 predicted_range=[0,0]
+PASS hand_straighter_base_value match=2 mismatch=0 approximate=0 rng_changed=false
+SETUP hand_seven_of_a_kind_base_value hand=7 selected=7 ids_unique=7 sort_collisions=0 limit=7 blind=bl_small
+PREDICTION hand_seven_of_a_kind_base_value hand=Seven of a Kind legal=true floor=11010 expected=11010 ceiling=11010 money=[0,0] approximate=
+FATAL unexpected_game_over case=hand_seven_of_a_kind_base_value
+COMPLETE reason=unexpected_game_over cases=49 passed=8 failed=0 assertions_failed=0 match=16 mismatch=0 approximate=0 rng_changed_plays=0 runs=1
