@@ -106,6 +106,20 @@ function tests.fields_map_from_game_state()
   assert(s.deck.back == "b_red" and s.lobby == false)
 end
 
+function tests.snapshot_captures_blind_reapplication_inputs()
+  G = fake.new()
+  local c = G.hand.cards[1]
+  c.base.value = "King"
+  c.base.nominal = 10
+  c.ability.played_this_ante = true
+  G.GAME.blind.debuff = { is_face = "face" }
+
+  local s = MQOL.snapshot.build()
+  assert(s.hand[1].value == "King" and s.hand[1].nominal == 10)
+  assert(s.hand[1].played_this_ante == true)
+  assert(s.blind.debuff.is_face == "face")
+end
+
 function tests.enhancement_edition_seal_and_perma()
   G = fake.new()
   local c = G.hand.cards[1]
