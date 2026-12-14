@@ -1,0 +1,78 @@
+# Full in-game regression suite
+
+This is a development-only deterministic autoplay suite for the MortemQOLPlus PR. It combines the three original overnight mismatch fixtures with 46 targeted cases for the behavior changes added on the branch.
+
+It is not included in release packaging.
+
+## What it covers
+
+The suite runs 49 cases in one disposable Balatro run:
+
+| Area | Cases | Coverage |
+|---|---:|---|
+| Original overnight regressions | 3 | Duplicate `sort_id` cards, Joker retriggers/money, The Plant + Vampire + Stone King + Photograph |
+| Reshuffled extended hands | 9 | All nine custom hand base values through real in-game scoring |
+| Wild Card model | 8 | Conservative score/money bounds, Bull, held/unscored Wilds, Vampire stripping, active/debuffed/hidden Gold-sticker approximation tags |
+| Glass | 5 | Destruction reward, Oops! All 6s odds, never-break, secured-card immunity, one-time payout through retriggers |
+| Other Reshuffled scoring | 9 | Bonus/Mult scaling, Foil/Holo/Polychrome modifiers, halved base chips, scoring sticker, Stone Joker and permanent X-chips |
+| Steel | 3 | Custom held/played X-multiplier and Steel immunity to The Plant reapplication |
+| Psychic | 3 | Four cards rejected, exactly five allowed, six rejected in Reshuffled |
+| Transformation debuffs | 5 | Vampire and Midas Mask reapplying The Plant, Goad, Pillar and Verdant Leaf debuffs after changing enhancements |
+| Live search and identity | 4 | Six/seven-card recommendations, duplicate `sort_id` resolution by runtime `Card.ID`, and play-specific Wild Card approximation tags |
+
+Some checks are prediction-only by design. The active Gold-sticker case verifies that the engine flags the unsupported retrigger ordering as Approximate; it does not pretend that this behavior can be compared against an exact live score.
+
+The suite also logs live scores, money deltas, verifier results, run start, and pseudorandom-state changes. RNG comparisons are taken only after a play has entered and exited Balatro's `HAND_PLAYED` state. It fails the affected case if an exact verifier mismatch occurs or an approximate result falls outside its reported bounds.
+
+## Important test setup behavior
+
+The runner also maintains a small reserve of draw cards in the disposable run. Because it intentionally plays dozens of hands without ending the blind, Balatro otherwise exhausts its original deck and can enter `GAME_OVER` between fixtures. The reserve is only a test-harness workaround; it does not change which cards a fixture selects for scoring.
+
+The runner temporarily wraps `BRS.get_unlocked_effect_flags()` to set known scoring flags to deterministic baseline values, then applies per-case overrides. It also wraps `BRS.is_secured()` for the secured-glass fixture. These wrappers are restored when the run completes. This prevents unrelated unlocks on the disposable profile from changing fixture expectations.
+
+The replay uses `MQOL.settings` in Classic calculator mode so it can exercise the live native search path without enabling planner actions. It still uses the native search to choose recommended cards in the search cases, and it submits every non-prediction-only case through Balatro's actual `G.FUNCS.play_cards_from_highlighted()` path.
+
+**Use a disposable/test profile.** The runner loads profile 3, starts a seeded test run, changes run-local cards/blinds/Jokers, and temporarily changes the calculator mode. Do not run it against a save you need to preserve.
+
+## Run on Windows
+
+1. Update your local checkout to the latest `fix/overnight-scoring-mismatches` branch.
+2. Build the native engine from that checkout:
+
+   ```powershell
+   cd engine
+   cargo build --release
+   ```
+
+   Copy the resulting `engine\target\release\mortemqol_engine.dll` into the development mod's `native\windows\mortemqol_engine.dll` location, replacing the older test DLL.
+
+3. Copy these files into the installed development mod, preserving `tests\ingame\`:
+   - `tests/ingame/autoplay_regression.lua`
+   - `tests/ingame/regression_cases.lua`
+   - `tests/ingame/overnight_replay_cases.lua` (already in the branch)
+
+4. In the local dev-install step that appends an autoplay script to the development copy of `MortemQOL.lua`, append `tests/ingame/autoplay_regression.lua` **instead of** `autoplay.lua` or `autoplay_overnight.lua`. Do not load two autoplay scripts together.
+
+5. Launch Balatro with Balatro: Reshuffled enabled and the development mod loaded. The runner selects profile 3, starts its fixed-seed run, performs the cases, then stops.
+
+6. Read the output in the LÖVE save directory under:
+
+   `MortemQOLPlus/regression-replay/`
+
+   Files:
+   - `autoplay.log` — setup, predictions, live scores/money, individual PASS/FAIL lines and final counters.
+   - `verify.jsonl` — exact verifier mismatches (must be empty for a clean run).
+   - `verify_approximate.jsonl` — approximate predictions that fell outside their bounds (must be empty for a clean run).
+   - `complete` — starts with `PASS` or `FAIL` and gives the final case totals.
+
+A clean run ends with `PASS` and `failed=0`, `mismatch=0`; both verifier JSONL files should be empty. If it fails, send all four files so the failing case can be diagnosed.
+
+## Replay findings and rerun status
+
+The first uploaded full replay (`debug/regression-replay` at commit `d2a34713`) passed eight cases (16 matching verifier checks, zero mismatches) and then stopped at the setup for `hand_seven_of_a_kind_base_value` with `unexpected_game_over`. The failure is consistent with the test harness depleting the game's draw deck across successive hands. This revision replenishes the draw reserve before every fixture and logs the deck/hand/discard counts on unexpected game over. The full 49-case replay **has not yet been rerun** after that fix.
+
+## Validation boundaries
+
+This suite covers the modeled Glass destruction reward path. Reshuffled also has a broader destroy-dollar hook for playing-card dissolves; this branch's engine model specifically predicts Glass destruction payout, so this test suite does not claim to validate every possible non-Glass dissolve source.
+
+The Vanilla Psychic lower-bound case remains a Rust regression test because this runner deliberately requires Reshuffled to be active. The randomized soak-autoplay diagnostics in the existing `tests/ingame/autoplay.lua` are a separate test: run that script after the deterministic suite, instead of loading it at the same time. It exercises the run/restart/stuck counters and RNG diagnostics over normal seeded play. The in-game suite does not replace Rust or Lua unit tests. Run `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`, and the Lua tests as separate checks. In particular, `tests/lua/test_live.lua` covers duplicate `sort_id` resolution in the live recommendation path, while `tests/lua/test_snapshot.lua` covers the new snapshot metadata and runtime IDs.

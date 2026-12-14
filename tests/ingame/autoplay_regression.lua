@@ -1,0 +1,723 @@
+-- DEV ONLY. Full deterministic in-game regression suite for the MortemQOLPlus PR.
+-- Append this file to the local development copy of MortemQOL.lua instead of autoplay.lua.
+-- It intentionally uses a disposable profile and a controlled Reshuffled flag overlay.
+
+local function load_cases(path)
+  local ok, loader = pcall(SMODS.load_file, path)
+  assert(ok and loader, "missing regression fixture: " .. path)
+  local cases = loader()
+  assert(type(cases) == "table", "regression fixture did not return a case table: " .. path)
+  return cases
+end
+
+local CASES = load_cases("tests/ingame/overnight_replay_cases.lua")
+for _, case in ipairs(load_cases("tests/ingame/regression_cases.lua")) do
+  CASES[#CASES + 1] = case
+end
+assert(#CASES > 0, "regression suite has no cases")
+
+local DIR = "MortemQOLPlus/regression-replay"
+local TARGET = 1e300
+local SETUP_DELAY = 0.8
+local STUCK_LIMIT = 120
+local SEARCH_TIMEOUT = 40
+local MIN_DRAW_RESERVE = 16
+
+local PHASE = "boot"
+local timer, stuck, last_state = 0, 0, nil
+local case_index, active = 0, nil
+local active_failed = false
+local cases_passed, cases_failed, assertion_failures = 0, 0, 0
+local completed = false
+local counts_before = nil
+local saw_play_state = false
+local run_count = 0
+local rng_before_play, rng_check_pending = nil, false
+local rng_saw_play_state = false
+local rng_changed_plays = 0
+local rng_changed_by_case = false
+local BASE_HANDS = nil
+local saved_mode, saved_assist, saved_gamespeed = nil, nil, nil
+local original_verify_write = nil
+local original_verify_after_score = nil
+local original_live_update = nil
+
+local EDITIONS = {
+  e_foil = { foil = true },
+  e_holo = { holo = true },
+  e_polychrome = { polychrome = true },
+}
+
+-- Neutralize known Reshuffled scoring upgrades, then layer each fixture's exact settings on top.
+-- The wrapper is test-local and is restored when the suite exits.
+local BASE_FLAGS = {
+  double_base_chips = false, double_base_mult = false,
+  stone_card = 2, stone_flat = 0,
+  glass_xmult = 2, glass_odds = 4, glass_never_break = false, destroy_dollars = 0,
+  steel_xmult = 1.5, steel_when_played = false, steel_no_debuff = false,
+  mult_card = 1, bonus_card = 1,
+  lucky_twice = false, wild_pick = 1,
+  retrigger_bonus = false, retrigger_mult = false, retrigger_stone = false,
+  retrigger_glass = false, retrigger_steel = false, retrigger_lucky = false,
+  planet_subhands = false,
+}
+local active_flags = {}
+local cleared_optional_flags = {
+  edition_foil_xchips = true,
+  edition_holo_xmult = true,
+  edition_poly_emult = true,
+}
+local secured_card = nil
+local original_get_flags = nil
+local original_is_secured = nil
+local original_wrap_around = nil
+local reshuffled_hooks_installed = false
+
+local function log(message)
+  love.filesystem.createDirectory(DIR)
+  love.filesystem.append(DIR .. "/autoplay.log", tostring(message) .. "\n")
+end
+
+local function record(ok, message)
+  if ok then return true end
+  active_failed = true
+  assertion_failures = assertion_failures + 1
+  log("ASSERT_FAIL case=" .. tostring(active and active.name or "suite") .. " " .. tostring(message))
+  return false
+end
+
+local function copy_table(value)
+  if type(value) ~= "table" then return value end
+  local out = {}
+  for key, item in pairs(value) do out[key] = copy_table(item) end
+  return out
+end
+
+local function install_reshuffled_test_hooks()
+  assert(type(BRS) == "table", "Balatro: Reshuffled API BRS is not loaded")
+  assert(type(BRS.get_unlocked_effect_flags) == "function", "BRS.get_unlocked_effect_flags is unavailable")
+  original_get_flags = BRS.get_unlocked_effect_flags
+  original_is_secured = BRS.is_secured
+  BRS.get_unlocked_effect_flags = function(...)
+    local source = original_get_flags(...)
+    local out = copy_table(type(source) == "table" and source or {})
+    for key, value in pairs(BASE_FLAGS) do out[key] = value end
+    for key in pairs(cleared_optional_flags) do out[key] = nil end
+    for key, value in pairs(active_flags) do out[key] = value end
+    return out
+  end
+  BRS.is_secured = function(card, ...)
+    if secured_card and card == secured_card then return true end
+    if original_is_secured then return original_is_secured(card, ...) end
+    return false
+  end
+  reshuffled_hooks_installed = true
+end
+
+local function set_case_flags(spec)
+  active_flags = copy_table(spec.flags or {})
+  secured_card = nil
+end
+
+local function restore_reshuffled_test_hooks()
+  if not reshuffled_hooks_installed then return end
+  BRS.get_unlocked_effect_flags = original_get_flags
+  BRS.is_secured = original_is_secured
+  active_flags = {}
+  secured_card = nil
+  reshuffled_hooks_installed = false
+end
+
+local function reset_logs()
+  love.filesystem.createDirectory(DIR)
+  original_verify_write = MQOL.verify._write
+  original_verify_after_score = MQOL.verify.after_score
+  original_live_update = MQOL.live.update
+  -- Keep the verifier ticking for direct-play cases; only run native background
+  -- search in the four cases that explicitly exercise live recommendations.
+  MQOL.live.update = function(dt)
+    if active and active.search then return original_live_update(dt) end
+    if MQOL.verify then MQOL.verify.tick() end
+  end
+  MQOL.verify.after_score = function(actual)
+    if active then
+      active.live_score = actual
+      log("LIVE_SCORE " .. active.name .. " actual=" .. tostring(actual))
+    end
+    return original_verify_after_score(actual)
+  end
+  love.filesystem.write(DIR .. "/autoplay.log", "")
+  love.filesystem.write(DIR .. "/verify.jsonl", "")
+  love.filesystem.write(DIR .. "/verify_approximate.jsonl", "")
+  love.filesystem.write(DIR .. "/complete", "")
+  MQOL.verify._write = function(file, contents)
+    local path = DIR .. "/" .. file
+    local info = love.filesystem.getInfo(path)
+    if info and info.size and info.size > 5 * 1024 * 1024 then return end
+    love.filesystem.append(path, contents)
+  end
+  log("START suite=full-regression cases=" .. #CASES .. " seed=MQOL_FULL_REGRESSION")
+end
+
+local function log_size(file)
+  local info = love.filesystem.getInfo(DIR .. "/" .. file)
+  return info and info.size or 0
+end
+
+local function current_counts()
+  local c = MQOL.verify.counts()
+  return { match = c.match or 0, mismatch = c.mismatch or 0, approximate = c.approximate or 0 }
+end
+
+local function count_delta(after, before)
+  return {
+    match = after.match - before.match,
+    mismatch = after.mismatch - before.mismatch,
+    approximate = after.approximate - before.approximate,
+  }
+end
+
+local function rng_state()
+  local source = G and G.GAME and G.GAME.pseudorandom or {}
+  local keys = {}
+  for key, value in pairs(source) do keys[#keys + 1] = tostring(key) .. "=" .. tostring(value) end
+  table.sort(keys)
+  return table.concat(keys, ",")
+end
+
+local function add_joker(spec)
+  local joker = SMODS.add_card({ key = spec.key, set = "Joker", area = G.jokers, edition = "e_base" })
+  assert(joker, "failed to create Joker " .. tostring(spec.key))
+  for key, value in pairs(spec.ab or {}) do joker.ability[key] = copy_table(value) end
+  if spec.stake then joker.ability.brs_stake = spec.stake end
+  if spec.debuff then joker.debuff = true end
+  if spec.hidden then joker.facing = "back" end
+  if spec.ed then joker:set_edition(copy_table(assert(EDITIONS[spec.ed], "unknown edition " .. spec.ed)), true, true) end
+  return joker
+end
+
+local function clear_jokers()
+  for i = #G.jokers.cards, 1, -1 do G.jokers.cards[i]:remove() end
+  G.jokers.config.card_limit = 8
+end
+
+local function clear_hand()
+  G.hand:unhighlight_all()
+  for i = #G.hand.cards, 1, -1 do G.hand.cards[i]:remove() end
+end
+
+-- The regression suite never completes a normal blind/round. Without replacement
+-- draw cards, the seed's original deck eventually empties and Balatro calls
+-- end_round() even though this runner resets hands_left before every test case.
+-- Keep a small reserve so DRAW_TO_HAND can finish after each actual play.
+local function ensure_draw_reserve()
+  assert(G.deck and G.deck.cards, "test deck is unavailable")
+  local before = #G.deck.cards
+  local front = assert(G.P_CARDS.S_2, "missing reserve card front S_2")
+  while #G.deck.cards < MIN_DRAW_RESERVE do
+    assert(create_playing_card({ front = front, center = G.P_CENTERS.c_base }, G.deck, true, true),
+      "failed to replenish regression draw deck")
+  end
+  if #G.deck.cards ~= before then
+    log("DRAW_RESERVE replenished=" .. (#G.deck.cards - before) .. " deck=" .. #G.deck.cards)
+  end
+end
+
+local function create_card(spec)
+  local front = assert(G.P_CARDS[spec.front], "missing card front " .. tostring(spec.front))
+  local card = create_playing_card({ front = front, center = G.P_CENTERS.c_base }, G.hand, true, true)
+  card.sort_id = spec.legacy_sort_id or card.sort_id
+  if spec.enh then card:set_ability(assert(G.P_CENTERS[spec.enh], "missing enhancement " .. spec.enh), nil, true) end
+  if spec.ed then card:set_edition(copy_table(assert(EDITIONS[spec.ed], "unknown edition " .. spec.ed)), true, true) end
+  if spec.seal then card:set_seal(spec.seal, true, true) end
+  card.ability.perma_bonus = spec.perma_bonus or 0
+  card.ability.perma_mult = spec.perma_mult or 0
+  card.ability.perma_x_mult = spec.perma_x_mult or 0
+  card.ability.perma_x_chips = spec.perma_x_chips or 0
+  if spec.played_this_ante then card.ability.played_this_ante = true end
+  card.debuff = spec.debuff == true
+  return card
+end
+
+local function set_hand_levels(spec)
+  if BASE_HANDS then G.GAME.hands = copy_table(BASE_HANDS) end
+  for name, values in pairs(spec.levels or {}) do
+    local level = G.GAME.hands[name] or {
+      level = 1, chips = 0, mult = 1, l_chips = 0, l_mult = 0,
+      played = 0, played_this_round = 0, visible = true,
+    }
+    G.GAME.hands[name] = level
+    level.level = values.level or 1
+    level.chips = values.chips
+    level.mult = values.mult
+    level.l_chips = values.l_chips or 0
+    level.l_mult = values.l_mult or 0
+    level.played = values.played or 0
+    level.played_this_round = values.played_round or 0
+    level.visible = true
+  end
+end
+
+local function assign_highlighted(cards)
+  G.hand:unhighlight_all()
+  G.hand.highlighted = cards
+  for _, card in ipairs(cards) do card:highlight(true) end
+end
+
+local function selected_cards_from_indices(indices)
+  local cards = {}
+  for _, index in ipairs(indices or {}) do
+    cards[#cards + 1] = assert(G.hand.cards[index], "missing selected hand index " .. tostring(index))
+  end
+  return cards
+end
+
+local function set_case_state(spec)
+  set_case_flags(spec)
+  -- Replenish before removing the previous case's hand, so the game can never
+  -- observe both an empty hand and an empty deck during the setup transition.
+  ensure_draw_reserve()
+  clear_jokers()
+  clear_hand()
+
+  G.GAME.dollars = spec.dollars or 10
+  G.GAME.hands_played = spec.hands_played or 0
+  G.GAME.brs_halve_base_chips = spec.halve_base_chips == true
+  G.GAME.brs_halve_base_mult = spec.halve_base_mult == true
+  G.GAME.current_round.hands_left = spec.hands_left or 4
+  G.GAME.current_round.discards_left = spec.discards_left or 0
+  G.GAME.current_round.hands_played = spec.round_hands or 0
+  G.GAME.current_round.most_played_poker_hand = "High Card"
+  G.GAME.current_round.ancient_card = G.GAME.current_round.ancient_card or {}
+  G.GAME.current_round.ancient_card.suit = spec.ancient_suit or "Spades"
+  G.GAME.consumeable_usage_total = G.GAME.consumeable_usage_total or {}
+  G.GAME.consumeable_usage_total.tarot = 0
+  set_hand_levels(spec)
+
+  G.GAME.blind:set_blind(assert(G.P_BLINDS[spec.blind or "bl_small"], "missing blind " .. tostring(spec.blind)), nil, true)
+  G.GAME.blind.chips = TARGET
+
+  for _, joker_spec in ipairs(spec.jokers or {}) do add_joker(joker_spec) end
+
+  G.hand.config.card_limit = math.max(#spec.cards, 8)
+  G.hand.config.highlighted_limit = spec.play_limit or 5
+  G.GAME.starting_params = G.GAME.starting_params or {}
+  G.GAME.starting_params.play_limit = spec.play_limit or 5
+
+  local created = {}
+  for _, card_spec in ipairs(spec.cards) do created[#created + 1] = create_card(card_spec) end
+  for _, card in ipairs(created) do G.GAME.blind:debuff_card(card) end
+  for i, card_spec in ipairs(spec.cards) do created[i].debuff = card_spec.debuff == true end
+
+  -- Re-ask the active blind to debuff selected fixture cards when the case specifically
+  -- tests Reshuffled's Card:set_debuff override (Steel immunity). The first debuff pass above
+  -- is normalized to fixture state so unrelated blind timing does not leak between cases.
+  for _, index in ipairs(spec.force_blind_redebuff_indices or {}) do
+    local card = assert(created[index], "missing forced re-debuff card index " .. index)
+    G.GAME.blind:debuff_card(card)
+    if spec.expect and spec.expect.redebuff_stays_steel_safe then
+      record(card.debuff ~= true, "Steel card was debuffed by the active blind")
+    end
+  end
+
+  for _, index in ipairs(spec.secured_card_indices or {}) do
+    secured_card = assert(created[index], "missing secured card index " .. tostring(index))
+  end
+  active.watch_cards = created
+  active.sort_collisions = 0
+  local sort_ids = {}
+  for _, card in ipairs(created) do
+    if sort_ids[card.sort_id] then active.sort_collisions = active.sort_collisions + 1 end
+    sort_ids[card.sort_id] = true
+  end
+  if spec.play then assign_highlighted(selected_cards_from_indices(spec.play)) else G.hand:unhighlight_all() end
+
+  local snapshot = MQOL.snapshot.build()
+  local runtime_ids, runtime_duplicates = {}, 0
+  for _, card in ipairs(snapshot.hand) do
+    if runtime_ids[card.id] then runtime_duplicates = runtime_duplicates + 1 end
+    runtime_ids[card.id] = true
+  end
+  record(snapshot.reshuffled and snapshot.reshuffled.enabled == true, "snapshot did not detect Balatro: Reshuffled")
+  if spec.halve_base_chips ~= nil then
+    record(snapshot.reshuffled.halve_base_chips == spec.halve_base_chips, "snapshot did not capture halve_base_chips")
+  end
+  if spec.halve_base_mult ~= nil then
+    record(snapshot.reshuffled.halve_base_mult == spec.halve_base_mult, "snapshot did not capture halve_base_mult")
+  end
+  if spec.flags then
+    for key, value in pairs(spec.flags) do
+      local got = snapshot.reshuffled.effects[key]
+      record(got == value, "snapshot effect " .. key .. "=" .. tostring(got) .. " expected " .. tostring(value))
+    end
+  end
+  record(runtime_duplicates == 0, "duplicate runtime Card.ID values in snapshot: " .. runtime_duplicates)
+  if spec.require_sort_collision then record(active.sort_collisions > 0, "fixture did not produce duplicate legacy sort_id values") end
+
+  local selected_ids = MQOL.snapshot.selected_ids()
+  local selected_unique = {}
+  for _, id in ipairs(selected_ids) do selected_unique[id] = true end
+  local selected_unique_count = 0
+  for _ in pairs(selected_unique) do selected_unique_count = selected_unique_count + 1 end
+  record(#selected_ids == selected_unique_count, "selected runtime IDs are not unique")
+
+  if spec.expect and spec.expect.secured then
+    local idx = spec.secured_card_indices and spec.secured_card_indices[1]
+    record(idx and snapshot.hand[idx] and snapshot.hand[idx].secured == true, "secured card state missing from snapshot")
+  end
+  if spec.expect and spec.expect.snapshot_suit_metadata then
+    record(snapshot.blind.debuff and snapshot.blind.debuff.suit == "Spades", "snapshot did not capture The Goad suit rule")
+  end
+  if spec.expect and spec.expect.snapshot_pillar_metadata then
+    record(snapshot.blind.key == "bl_pillar", "snapshot did not capture The Pillar blind key")
+    local idx = spec.watch_index or 1
+    record(snapshot.hand[idx] and snapshot.hand[idx].played_this_ante == true, "snapshot did not capture played_this_ante for The Pillar")
+  end
+  if MQOL.live and MQOL.live._reset then MQOL.live._reset() end
+  if spec.expect and spec.expect.snapshot_face_metadata then
+    local idx = spec.watch_index or 1
+    local card = snapshot.hand[idx]
+    record(card and card.value == "King", "snapshot did not capture transformed-card value")
+    record(card and type(card.nominal) == "number", "snapshot did not capture card nominal")
+    record(card and card.played_this_ante == true, "snapshot did not capture played_this_ante")
+    record(snapshot.blind.debuff and snapshot.blind.debuff.is_face == "face", "snapshot did not capture The Plant face rule")
+  end
+
+  log(string.format(
+    "SETUP %s hand=%d selected=%d ids_unique=%d sort_collisions=%d limit=%d blind=%s",
+    spec.name, #G.hand.cards, #selected_ids, selected_unique_count, active.sort_collisions,
+    G.hand.config.highlighted_limit, spec.blind or "bl_small"
+  ))
+end
+
+local function includes(list, value)
+  for _, item in ipairs(list or {}) do if item == value then return true end end
+  return false
+end
+
+local function score_selected(spec)
+  local snapshot = MQOL.snapshot.build()
+  local ids = MQOL.snapshot.selected_ids()
+  local status, json = MQOL.bridge.score(MQOL.json.encode({ snapshot = snapshot, play = ids }))
+  record(status == 1 and json ~= nil, "native score call failed: status=" .. tostring(status) .. " result=" .. tostring(json))
+  if status ~= 1 or not json then return end
+  local prediction = MQOL.json.decode(json)
+  active.prediction = prediction
+  local expected = spec.expect or {}
+  if expected.hand then record(prediction.hand == expected.hand, "predicted hand " .. tostring(prediction.hand) .. " expected " .. expected.hand) end
+  if expected.legal ~= nil then record(prediction.legal == expected.legal, "legal=" .. tostring(prediction.legal) .. " expected " .. tostring(expected.legal)) end
+  if expected.score ~= nil then
+    local got = prediction.expected
+    record(type(got) == "number" and math.abs(got - expected.score) < 1e-7, "expected score=" .. tostring(got) .. " expected " .. tostring(expected.score))
+  end
+  if expected.floor_min then record(type(prediction.floor) == "number" and prediction.floor >= expected.floor_min, "score floor below " .. expected.floor_min) end
+  if expected.ceiling_min then record(type(prediction.ceiling) == "number" and prediction.ceiling >= expected.ceiling_min, "score ceiling below " .. expected.ceiling_min) end
+  if expected.money_floor_min then record(type(prediction.money_floor) == "number" and prediction.money_floor >= expected.money_floor_min, "money floor below " .. expected.money_floor_min) end
+  if expected.money_ceiling_min then record(type(prediction.money_ceiling) == "number" and prediction.money_ceiling >= expected.money_ceiling_min, "money ceiling below " .. expected.money_ceiling_min) end
+  if expected.has_chance ~= nil then record(prediction.has_chance == expected.has_chance, "has_chance=" .. tostring(prediction.has_chance) .. " expected " .. tostring(expected.has_chance)) end
+  if expected.approximate_tag then record(includes(prediction.approximate, expected.approximate_tag), "missing approximate tag " .. expected.approximate_tag) end
+  if expected.no_approximate_tag then record(not includes(prediction.approximate, expected.no_approximate_tag), "unexpected approximate tag " .. expected.no_approximate_tag) end
+  log(string.format(
+    "PREDICTION %s hand=%s legal=%s floor=%s expected=%s ceiling=%s money=[%s,%s] approximate=%s",
+    spec.name, tostring(prediction.hand), tostring(prediction.legal), tostring(prediction.floor),
+    tostring(prediction.expected), tostring(prediction.ceiling), tostring(prediction.money_floor),
+    tostring(prediction.money_ceiling), table.concat(prediction.approximate or {}, ",")
+  ))
+end
+
+local function validate_search_and_select(spec)
+  local state = MQOL.live.state()
+  local result = state and state.result
+  local best = result and result.best
+  if not best then
+    record(false, "search completed without a best play")
+    return false
+  end
+  local expected = spec.expect or {}
+  if expected.best_hand then record(best.hand == expected.best_hand, "best hand " .. tostring(best.hand) .. " expected " .. expected.best_hand) end
+  if expected.best_count then record(#(best.play or {}) == expected.best_count, "best play size " .. tostring(#(best.play or {})) .. " expected " .. expected.best_count) end
+  if expected.best_score then
+    record(type(best.expected) == "number" and math.abs(best.expected - expected.best_score) < 1e-7,
+      "best expected score=" .. tostring(best.expected) .. " expected " .. expected.best_score)
+  end
+  if expected.approximate_tag then record(includes(result.approximate, expected.approximate_tag), "search result missing approximate tag " .. expected.approximate_tag) end
+  if expected.no_approximate_tag then record(not includes(result.approximate, expected.no_approximate_tag), "search result included unscored-card approximation " .. expected.no_approximate_tag) end
+
+  local ok = MQOL.live.select_best()
+  record(ok == true, "MQOL.live.select_best did not select the native recommendation")
+  if not ok then return false end
+  local selected_ids = MQOL.snapshot.selected_ids()
+  local best_ids = {}
+  for _, id in ipairs(best.play or {}) do best_ids[id] = true end
+  local selected_unique = {}
+  for _, id in ipairs(selected_ids) do selected_unique[id] = true end
+  local count = 0
+  for _ in pairs(selected_unique) do count = count + 1 end
+  record(#selected_ids == #(best.play or {}) and count == #selected_ids, "recommended IDs did not resolve one-to-one")
+  for _, id in ipairs(selected_ids) do record(best_ids[id] == true, "selected runtime ID not present in best play: " .. tostring(id)) end
+  if expected.selected_ids_unique then record(count == #selected_ids, "selected runtime IDs are not unique") end
+  log(string.format("SEARCH %s hand=%s cards=%d expected=%s ids=%s tags=%s", spec.name, tostring(best.hand), #selected_ids, tostring(best.expected), table.concat(selected_ids, ","), table.concat(result.approximate or {}, ",")))
+  score_selected(spec)
+  return true
+end
+
+local function check_after_state(spec)
+  local expected = spec.expect and spec.expect.after
+  if not expected then return end
+  local card = active.watch_cards and active.watch_cards[spec.watch_index or 1]
+  if not card then record(false, "watched card no longer available"); return end
+  if expected.debuff ~= nil then record((card.debuff == true) == expected.debuff, "post-play debuff=" .. tostring(card.debuff) .. " expected " .. tostring(expected.debuff)) end
+  if expected.center then
+    local center = card.config and card.config.center and card.config.center.key
+    record(center == expected.center, "post-play center=" .. tostring(center) .. " expected " .. expected.center)
+  end
+  if expected.destroyed ~= nil then
+    local destroyed = card.removed == true or card.destroyed == true or card.shattered == true or card.getting_sliced == true
+    record(destroyed == expected.destroyed, "post-play destroyed=" .. tostring(destroyed) .. " expected " .. tostring(expected.destroyed))
+  end
+end
+
+local function finish_case()
+  check_after_state(active)
+  local after = current_counts()
+  local d = count_delta(after, counts_before)
+  if not active.prediction_only then
+    record(active.live_score ~= nil, "live verifier did not capture the actual hand score")
+    if active.balance_before_play ~= nil then
+      log("LIVE_MONEY " .. active.name .. " actual_delta=" .. tostring((G.GAME.dollars or 0) - active.balance_before_play)
+        .. " predicted_range=[" .. tostring(active.prediction and active.prediction.money_floor)
+        .. "," .. tostring(active.prediction and active.prediction.money_ceiling) .. "]")
+    end
+  end
+  record(d.mismatch == 0, "live verifier recorded " .. d.mismatch .. " exact mismatch(es)")
+  local mismatch_bytes = log_size("verify.jsonl")
+  local approximate_bytes = log_size("verify_approximate.jsonl")
+  record(mismatch_bytes == (active.verify_mismatch_bytes or 0), "an exact mismatch was written to verify.jsonl")
+  record(approximate_bytes == (active.verify_approximate_bytes or 0), "an approximate prediction fell outside its reported bounds")
+  local result = active_failed and "FAIL" or "PASS"
+  if active_failed then cases_failed = cases_failed + 1 else cases_passed = cases_passed + 1 end
+  log(string.format(
+    "%s %s match=%d mismatch=%d approximate=%d rng_changed=%s",
+    result, active.name, d.match, d.mismatch, d.approximate, tostring(rng_changed_by_case)
+  ))
+  active = nil
+  active_failed = false
+  active_flags = {}
+  secured_card = nil
+  PHASE = "setup"
+  timer, stuck = 0, 0
+  rng_changed_by_case = false
+end
+
+local function finalize(reason)
+  if completed then return end
+  completed = true
+  local counts = current_counts()
+  local passed = cases_failed == 0 and reason == "complete"
+  local summary = string.format(
+    "COMPLETE reason=%s cases=%d passed=%d failed=%d assertions_failed=%d match=%d mismatch=%d approximate=%d rng_changed_plays=%d runs=%d",
+    tostring(reason), #CASES, cases_passed, cases_failed, assertion_failures,
+    counts.match, counts.mismatch, counts.approximate, rng_changed_plays, run_count
+  )
+  log(summary)
+  love.filesystem.write(DIR .. "/complete", (passed and "PASS\n" or "FAIL\n") .. summary .. "\n")
+  restore_reshuffled_test_hooks()
+  if original_verify_write then MQOL.verify._write = original_verify_write end
+  if original_verify_after_score then MQOL.verify.after_score = original_verify_after_score end
+  if original_live_update then MQOL.live.update = original_live_update end
+  if saved_mode then MQOL.settings.set_mode(saved_mode) end
+  if saved_assist ~= nil then MQOL.settings.set_assist(saved_assist) end
+  if saved_gamespeed ~= nil and G and G.SETTINGS then G.SETTINGS.GAMESPEED = saved_gamespeed end
+  PHASE = "complete"
+end
+
+local function begin_case()
+  case_index = case_index + 1
+  active = CASES[case_index]
+  if not active then return finalize("complete") end
+  active_failed = false
+  active.prediction = nil
+  counts_before = current_counts()
+  active.verify_mismatch_bytes = log_size("verify.jsonl")
+  active.verify_approximate_bytes = log_size("verify_approximate.jsonl")
+  local ok, err = pcall(set_case_state, active)
+  if not ok then
+    record(false, "setup error: " .. tostring(err))
+    cases_failed = cases_failed + 1
+    active = nil
+    PHASE = "setup"
+    return
+  end
+  rng_changed_by_case = false
+  if active.search then
+    PHASE = "search_wait"
+    timer = 0
+  else
+    score_selected(active)
+    if active.prediction_only then
+      log("PREDICTION_ONLY " .. active.name .. " (intentionally not submitted to live-score verifier)")
+      PHASE = "prediction_done"
+    else
+      PHASE = "setup_done"
+    end
+    timer = 0
+  end
+end
+
+local function select_and_play()
+  active.balance_before_play = G.GAME.dollars or 0
+  rng_before_play = rng_state()
+  rng_check_pending = true
+  rng_saw_play_state = false
+  G.FUNCS.play_cards_from_highlighted()
+  saw_play_state = false
+  PHASE = "playing"
+  timer, stuck = 0, 0
+  log("PLAY " .. active.name)
+end
+
+local function start_run()
+  run_count = run_count + 1
+  log("RUN_START count=" .. run_count .. " seed=MQOL_FULL_REGRESSION")
+  G.FUNCS.start_run(nil, { stake = 1, seed = "MQOL_FULL_REGRESSION" })
+  PHASE = "waiting_hand"
+  timer, stuck = 0, 0
+end
+
+local function step(dt)
+  if completed then return end
+  timer, stuck = timer + dt, stuck + dt
+
+  if rng_check_pending then
+    if G.STATE == G.STATES.HAND_PLAYED then
+      rng_saw_play_state = true
+    elseif rng_saw_play_state then
+      local changed = rng_state() ~= rng_before_play
+      if changed then rng_changed_plays = rng_changed_plays + 1; rng_changed_by_case = true end
+      log("RNG_CHECK case=" .. tostring(active and active.name) .. " changed=" .. tostring(changed))
+      rng_before_play, rng_check_pending, rng_saw_play_state = nil, false, false
+    end
+  end
+
+  if G.STATE ~= last_state then
+    last_state = G.STATE
+    timer = 0
+  end
+
+  if love.filesystem.getInfo("MortemQOLPlus/hold") then return end
+  if stuck > STUCK_LIMIT then
+    log("FATAL stuck_timeout phase=" .. tostring(PHASE) .. " state=" .. tostring(G.STATE))
+    finalize("stuck_timeout")
+    return
+  end
+
+  if PHASE == "boot" then
+    if G.STATE == G.STATES.MENU and timer > 4 then
+      G.SETTINGS.profile = 3
+      G:load_profile(3)
+      reset_logs()
+      if not MQOL.bridge.available() then finalize("native_engine_unavailable"); return end
+      local ok, err = pcall(install_reshuffled_test_hooks)
+      if not ok then log("FATAL " .. tostring(err)); finalize("reshuffled_api_unavailable"); return end
+      saved_mode, saved_assist = MQOL.settings.mode(), MQOL.settings.assist()
+      saved_gamespeed = G.SETTINGS and G.SETTINGS.GAMESPEED or nil
+      MQOL.settings.set_assist(true)
+      MQOL.settings.set_mode("classic")
+      BASE_HANDS = copy_table(G.GAME and G.GAME.hands or {})
+      log("PREFLIGHT native=ready reshuffled_api=ready flags=deterministic_overlay mode=classic")
+      start_run()
+    end
+    return
+  end
+
+  if G.STATE == G.STATES.GAME_OVER then
+    log("FATAL unexpected_game_over case=" .. tostring(active and active.name)
+      .. " deck=" .. tostring(G.deck and #G.deck.cards)
+      .. " hand=" .. tostring(G.hand and #G.hand.cards)
+      .. " discard=" .. tostring(G.discard and #G.discard.cards)
+      .. " hands_left=" .. tostring(G.GAME and G.GAME.current_round and G.GAME.current_round.hands_left))
+    finalize("unexpected_game_over")
+    return
+  end
+  if G.STATE == G.STATES.SHOP then
+    if timer > 0.8 then G.FUNCS.toggle_shop(); timer = 0 end
+    return
+  end
+  if G.STATE == G.STATES.BLIND_SELECT then
+    if timer > 0.8 then
+      local opts = G.blind_select_opts
+      local box = opts and opts[string.lower(G.GAME.blind_on_deck or "small")]
+      local button = box and box:get_UIE_by_ID("select_blind_button")
+      if button then G.FUNCS.select_blind(button); timer = 0 end
+    end
+    return
+  end
+  if G.STATE ~= G.STATES.SELECTING_HAND then
+    if PHASE == "playing" then saw_play_state = true end
+    return
+  end
+
+  if PHASE == "waiting_hand" then
+    BASE_HANDS = copy_table(G.GAME.hands or {})
+    PHASE = "setup"
+  elseif PHASE == "playing" then
+    if not saw_play_state then return end
+    finish_case()
+    return
+  end
+
+  if PHASE == "setup" then
+    begin_case()
+    return
+  end
+  if PHASE == "search_wait" then
+    local state = MQOL.live.state()
+    if state.status == "ready" then
+      local selected = validate_search_and_select(active)
+      if selected then
+        active.search = false
+        PHASE = "setup_done"
+        timer = 0
+      else
+        cases_failed = cases_failed + 1
+        active = nil
+        active_failed = false
+        active_flags = {}
+        secured_card = nil
+        PHASE = "setup"
+        timer, stuck = 0, 0
+      end
+    elseif state.status == "unavailable" then
+      record(false, "live search became unavailable")
+      -- A search case cannot be played safely without its intended recommendation.
+      cases_failed = cases_failed + 1
+      active = nil
+      PHASE = "setup"
+    elseif timer > SEARCH_TIMEOUT then
+      record(false, "timed out waiting for live search result")
+      cases_failed = cases_failed + 1
+      active = nil
+      PHASE = "setup"
+    end
+    return
+  end
+  if PHASE == "prediction_done" then
+    finish_case()
+    return
+  end
+  if PHASE == "setup_done" then
+    if timer < SETUP_DELAY then return end
+    select_and_play()
+  end
+end
+
+local previous_update = love.update
+function love.update(dt)
+  previous_update(dt)
+  local ok, err = pcall(step, dt)
+  if not ok then
+    log("FATAL " .. tostring(err))
+    finalize("script_error")
+  end
+  if G and G.SETTINGS then G.SETTINGS.GAMESPEED = 16 end
+end
