@@ -45,6 +45,9 @@ local function hand_card(card)
     id = id,
     rank = card.base and card.base.id or 0,
     suit = card.base and card.base.suit or "",
+    value = card.base and card.base.value or nil,
+    nominal = number_or(card.base and card.base.nominal, 0),
+    played_this_ante = ability.played_this_ante and true or false,
     enh = center and center.set == "Enhanced" and center.key or nil,
     ed = edition_key(card),
     seal = card.seal,
@@ -225,6 +228,9 @@ function M.build()
       key = blind_config.key or "",
       disabled = blind.disabled and true or false,
       target = blind.chips or 0,
+      -- Card:set_ability rechecks the active blind after effects such as Vampire
+      -- remove an enhancement. Preserve the visible blind debuff rules for that replay.
+      debuff = sanitize(blind.debuff or {}, {}, 1),
     },
     round = {
       hands_left = round.hands_left or 0,
