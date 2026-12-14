@@ -1,0 +1,11 @@
+start cases=3 seed=MQOL_OVERNIGHT_REPLAY
+setup case_1_duplicate_sort_ids_two_pair hand=20 selected=6 selected_ids=6 runtime_id_duplicates=0 legacy_sort_id_collisions=7 limit=5 blind=bl_small
+play case_1_duplicate_sort_ids_two_pair
+result case_1_duplicate_sort_ids_two_pair match=2 mismatch=0 approximate=0 legacy_actual=95 legacy_prediction=308
+setup case_2_duplicate_sort_ids_pair_with_retriggers hand=13 selected=3 selected_ids=3 runtime_id_duplicates=0 legacy_sort_id_collisions=3 limit=5 blind=bl_small
+play case_2_duplicate_sort_ids_pair_with_retriggers
+result case_2_duplicate_sort_ids_pair_with_retriggers match=2 mismatch=0 approximate=0 legacy_actual=4715.71875 legacy_prediction=303.75
+setup case_3_plant_vampire_photograph hand=8 selected=5 selected_ids=5 runtime_id_duplicates=0 legacy_sort_id_collisions=0 limit=5 blind=bl_plant
+play case_3_plant_vampire_photograph
+result case_3_plant_vampire_photograph match=2 mismatch=0 approximate=0 legacy_actual=60.5 legacy_prediction=198
+COMPLETE cases=3 match=6 mismatch=0 approximate=0
