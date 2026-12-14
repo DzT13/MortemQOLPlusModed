@@ -49,6 +49,14 @@ pub fn flint_active(s: &Snapshot) -> bool {
 /// re-evaluates it. Vampire strips enhancements during context.before, and the
 /// game immediately calls Blind:debuff_card on each transformed card.
 pub fn debuffs_after_ability_change(s: &Snapshot, card: &Card, rules: &Rules) -> bool {
+    // Reshuffled wraps Card:set_debuff: Steel Cards ignore debuff attempts while this
+    // win bonus is active, including the re-debuff after Card:set_ability.
+    if s.reshuffled.enabled
+        && s.reshuffled.effects.steel_no_debuff
+        && card.has_enh("m_steel")
+    {
+        return false;
+    }
     if s.blind.disabled {
         return false;
     }
