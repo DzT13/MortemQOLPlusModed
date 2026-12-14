@@ -252,7 +252,11 @@ pub fn before(ctx: &mut ScoreCtx) {
             "j_midas_mask" if !copied => {
                 for &i in &det.scoring {
                     if hand::is_face(&ctx.played[i], &ctx.rules) {
-                        ctx.played[i].to_mut().enh = Some("m_gold".to_string());
+                        let card = ctx.played[i].to_mut();
+                        card.enh = Some("m_gold".to_string());
+                        if blinds::debuffs_after_ability_change(ctx.s, card, &ctx.rules) {
+                            card.debuff = true;
+                        }
                     }
                 }
             }
