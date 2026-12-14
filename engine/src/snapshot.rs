@@ -69,6 +69,9 @@ pub struct Card {
     pub ed: Option<String>,
     #[serde(default)]
     pub seal: Option<String>,
+    /// Reshuffled's protected border/seal prevents a card from being destroyed.
+    #[serde(default)]
+    pub secured: bool,
     #[serde(default)]
     pub perma: Perma,
     #[serde(default)]
@@ -297,10 +300,18 @@ pub struct ReshuffledEffects {
     pub stone_flat: f64,
     #[serde(default = "two")]
     pub glass_xmult: f64,
+    #[serde(default = "four")]
+    pub glass_odds: f64,
+    #[serde(default)]
+    pub glass_never_break: bool,
+    #[serde(default)]
+    pub destroy_dollars: f64,
     #[serde(default = "one_point_five")]
     pub steel_xmult: f64,
     #[serde(default)]
     pub steel_when_played: bool,
+    #[serde(default)]
+    pub steel_no_debuff: bool,
     #[serde(default = "one")]
     pub mult_card: f64,
     #[serde(default = "one")]
@@ -334,6 +345,9 @@ pub struct ReshuffledEffects {
 fn two() -> f64 {
     2.0
 }
+fn four() -> f64 {
+    4.0
+}
 fn one_point_five() -> f64 {
     1.5
 }
@@ -347,8 +361,12 @@ impl Default for ReshuffledEffects {
             stone_card: 2.0,
             stone_flat: 0.0,
             glass_xmult: 2.0,
+            glass_odds: 4.0,
+            glass_never_break: false,
+            destroy_dollars: 0.0,
             steel_xmult: 1.5,
             steel_when_played: false,
+            steel_no_debuff: false,
             mult_card: 1.0,
             bonus_card: 1.0,
             edition_foil_xchips: None,
