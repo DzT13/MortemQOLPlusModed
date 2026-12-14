@@ -1,5 +1,6 @@
 //! Vanilla joker effects, following Card:calculate_joker. Values come from the joker's
 //! `ability` table in the snapshot; the defaults are the game's own.
+use crate::blinds;
 use crate::hand::{self, Rules};
 use crate::score::{JState, ScoreCtx};
 use crate::snapshot::{Card, Joker, Snapshot};
@@ -259,7 +260,11 @@ pub fn before(ctx: &mut ScoreCtx) {
                 let mut count = 0.0;
                 for &i in &det.scoring {
                     if ctx.played[i].enh.is_some() && !ctx.played[i].debuff {
-                        ctx.played[i].to_mut().enh = None;
+                        let card = ctx.played[i].to_mut();
+                        card.enh = None;
+                        if blinds::debuffs_after_ability_change(ctx.s, card, &ctx.rules) {
+                            card.debuff = true;
+                        }
                         count += 1.0;
                     }
                 }
