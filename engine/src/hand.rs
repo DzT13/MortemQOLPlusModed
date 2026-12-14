@@ -138,9 +138,10 @@ fn get_straight_length(
     }
     let ranks: Vec<Option<i32>> = played.iter().map(|c| rank_of(c)).collect();
     let present = |rank: i32| {
-        ranks.iter().enumerate().any(|(i, r)| {
-            r == &Some(rank) && allowed.is_none_or(|indices| indices.contains(&i))
-        })
+        ranks
+            .iter()
+            .enumerate()
+            .any(|(i, r)| r == &Some(rank) && allowed.is_none_or(|indices| indices.contains(&i)))
     };
 
     fn grow(
@@ -153,8 +154,10 @@ fn get_straight_length(
             *best = Some(sequence.clone());
         }
         // Without wrap-around, an Ace-low run is exactly A-2-3-4-5, never a 6/7-card run.
-        if !rules.wrap_around && sequence.first() == Some(&14)
-            && sequence.get(1) == Some(&2) && sequence.len() >= 5
+        if !rules.wrap_around
+            && sequence.first() == Some(&14)
+            && sequence.get(1) == Some(&2)
+            && sequence.len() >= 5
         {
             return;
         }
@@ -372,7 +375,7 @@ fn classify(played: &[&Card], rules: &Rules) -> Classified {
             (pick.len() == 5
                 && pick.iter().filter(|i| flush_set.contains(i)).count()
                     >= if rules.four_fingers { 4 } else { 5 })
-                .then(|| merged(&pick, flush_set))
+            .then(|| merged(&pick, flush_set))
         });
         let flush_house = threes.iter().find_map(|trip| {
             let trip_id = played[trip[0]].rank;
@@ -404,7 +407,9 @@ fn classify(played: &[&Card], rules: &Rules) -> Classified {
         let seven_flush = sevens.first().filter(|g| same_suit_group(g, played, rules));
         let fuller = (threes.len() >= 2).then(|| merged(&threes[0], &threes[1]));
         let fullest = fours.first().and_then(|quad| {
-            threes.iter().find(|trip| played[trip[0]].rank != played[quad[0]].rank)
+            threes
+                .iter()
+                .find(|trip| played[trip[0]].rank != played[quad[0]].rank)
                 .map(|trip| merged(quad, trip))
         });
 

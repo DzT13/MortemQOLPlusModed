@@ -14,6 +14,45 @@ fn exact(v: &serde_json::Value, play: &[usize], want: f64) {
     assert!(!r.has_chance);
 }
 
+fn reshuffled_hand_exact(
+    codes: &str,
+    hand_name: &str,
+    max_played_cards: usize,
+    base_chips: f64,
+    base_mult: f64,
+    played_card_chips: f64,
+    expected_score: f64,
+) {
+    let mut v = snap_json(codes);
+    v["reshuffled"] = json!({
+        "enabled": true,
+        "max_played_cards": max_played_cards
+    });
+    v["levels"][hand_name] = json!({
+        "level": 1,
+        "chips": base_chips,
+        "mult": base_mult,
+        "l_chips": 0,
+        "l_mult": 0,
+        "played": 0,
+        "played_round": 0,
+        "visible": true
+    });
+
+    let snapshot = to_snapshot(&v);
+    let play: Vec<usize> = (0..snapshot.hand.len()).collect();
+    let r = score(&snapshot, &play);
+
+    assert_eq!(r.hand, hand_name);
+    assert_eq!(r.scored.len(), snapshot.hand.len());
+    close(r.floor, expected_score);
+    close(r.expected, expected_score);
+    close(r.ceiling, expected_score);
+    assert!(!r.has_chance);
+    assert!(r.approximate.is_empty());
+    close(expected_score, (base_chips + played_card_chips) * base_mult);
+}
+
 #[test]
 fn pair_of_aces_level_1() {
     let r = score(&snap("AS AH KD"), &[0, 1]);
@@ -84,6 +123,92 @@ fn holo_adds_10_mult() {
 }
 
 #[test]
+fn reshuffled_playing_polychrome_exponent_is_approximate_when_mult_differs() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({
+        "enabled": true,
+        "effects": {"edition_poly_emult": 2.0}
+    });
+    v["hand"][0]["enh"] = json!("m_mult");
+    v["hand"][0]["ed"] = json!("e_polychrome");
+    let r = score(&to_snapshot(&v), &[0]);
+    close(r.floor, 120.0);
+    close(r.expected, 120.0);
+    close(r.ceiling, 400.0);
+    assert!(r.has_chance);
+    assert!(r.approximate.contains(&"reshuffled_polychrome_runtime_mult".to_string()));
+}
+
+#[test]
+fn reshuffled_joker_polychrome_exponent_is_approximate_when_mult_differs() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({
+        "enabled": true,
+        "effects": {"edition_poly_emult": 2.0}
+    });
+    v["jokers"] = json!([{
+        "id": 100, "key": "j_joker", "rarity": 1, "sell": 2,
+        "ab": {"mult": 4}, "ed": "e_polychrome"
+    }]);
+    let r = score(&to_snapshot(&v), &[0]);
+    close(r.floor, 120.0);
+    close(r.expected, 120.0);
+    close(r.ceiling, 400.0);
+    assert!(r.has_chance);
+    assert!(r.approximate.contains(&"reshuffled_polychrome_runtime_mult".to_string()));
+}
+
+#[test]
+fn reshuffled_polychrome_exponent_only_marks_scored_editions_approximate() {
+    let mut v = snap_json("AS KH");
+    v["reshuffled"] = json!({
+        "enabled": true,
+        "effects": {"edition_poly_emult": 2.0}
+    });
+    v["hand"][1]["ed"] = json!("e_polychrome");
+    let r = score(&to_snapshot(&v), &[0]);
+    close(r.expected, 16.0);
+    assert!(!r.has_chance);
+    assert!(!r.approximate.contains(&"reshuffled_polychrome_runtime_mult".to_string()));
+}
+
+#[test]
+fn extra_enhancement_is_not_reported_as_exact() {
+    let mut v = snap_json("AS");
+    v["hand"][0]["extra_enhancement"] = json!(true);
+    let r = score(&to_snapshot(&v), &[0]);
+    assert!(r.approximate.contains(&"reshuffled_extra_enhancement".to_string()));
+}
+
+#[test]
+fn infected_border_with_dissolve_reward_marks_money_approximate() {
+    let mut v = snap_json("AS KH");
+    v["reshuffled"] = json!({
+        "enabled": true,
+        "effects": {"destroy_dollars": 8.0}
+    });
+    v["hand"][0]["border"] = json!("brs_infected");
+    let scored = score(&to_snapshot(&v), &[0]);
+    assert!(scored.approximate.contains(&"reshuffled_infected_dissolve_money".to_string()));
+    // An infected card may dissolve only after scoring, not as an automatic
+    // unconditional play payout.
+    close(scored.money_expected, 0.0);
+
+    let held = score(&to_snapshot(&v), &[1]);
+    assert!(!held.approximate.contains(&"reshuffled_infected_dissolve_money".to_string()));
+}
+
+#[test]
+fn infected_border_without_destroy_reward_does_not_affect_scoring_exactness() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({"enabled": true});
+    v["hand"][0]["border"] = json!("brs_infected");
+    let r = score(&to_snapshot(&v), &[0]);
+    assert!(!r.approximate.contains(&"reshuffled_infected_dissolve_money".to_string()));
+    close(r.expected, 16.0);
+}
+
+#[test]
 fn polychrome_x1_5() {
     let mut v = snap_json("AS");
     v["hand"][0]["ed"] = json!("e_polychrome");
@@ -135,6 +260,30 @@ fn psychic_allows_5_cards() {
     let mut v = snap_json("AS AH 2D 3D 7C");
     v["blind"]["key"] = json!("bl_psychic");
     assert!(score(&to_snapshot(&v), &[0, 1, 2, 3, 4]).legal);
+}
+
+#[test]
+fn psychic_vanilla_keeps_at_least_five_card_rule() {
+    let mut v = snap_json("AS AH 2D 3D 7C 8C");
+    v["blind"]["key"] = json!("bl_psychic");
+
+    // Without Reshuffled, vanilla's h_size_ge rule has no upper bound.
+    assert!(score(&to_snapshot(&v), &[0, 1, 2, 3, 4, 5]).legal);
+}
+
+#[test]
+fn psychic_reshuffled_requires_exactly_five_cards() {
+    let mut v = snap_json("AS AH 2D 3D 7C 8C");
+    v["blind"]["key"] = json!("bl_psychic");
+    v["reshuffled"] = json!({
+        "enabled": true,
+        "max_played_cards": 6
+    });
+
+    let snapshot = to_snapshot(&v);
+    assert!(!score(&snapshot, &[0, 1, 2, 3]).legal);
+    assert!(score(&snapshot, &[0, 1, 2, 3, 4]).legal);
+    assert!(!score(&snapshot, &[0, 1, 2, 3, 4, 5]).legal);
 }
 
 #[test]
@@ -303,6 +452,194 @@ fn ffi_score_unknown_card_id_is_error() {
 }
 
 #[test]
+fn reshuffled_wild_card_has_conservative_score_and_money_bounds() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({"enabled": true, "effects": {"wild_pick": 1}});
+    v["hand"][0]["enh"] = json!("m_wild");
+    let r = score(&to_snapshot(&v), &[0]);
+
+    // The minimum has no scoring bonus. The upper bound includes every positive
+    // Wild Card outcome, which is conservative even when the deck unlocks two picks.
+    close(r.floor, 16.0);
+    close(r.ceiling, 1815.0);
+    close(r.money_floor, 0.0);
+    close(r.money_ceiling, 3.0);
+    assert!(r.has_chance);
+    assert!(r.approximate.contains(&"reshuffled_wild_card".to_string()));
+}
+
+#[test]
+fn vanilla_wild_card_keeps_vanilla_scoring() {
+    let mut v = snap_json("AS");
+    v["hand"][0]["enh"] = json!("m_wild");
+    exact(&v, &[0], 16.0);
+}
+
+#[test]
+fn reshuffled_held_wild_card_does_not_mark_play_approximate() {
+    let mut v = snap_json("AS KH");
+    v["reshuffled"] = json!({"enabled": true});
+    v["hand"][1]["enh"] = json!("m_wild");
+    let r = score(&to_snapshot(&v), &[0]);
+
+    assert!(!r.approximate.contains(&"reshuffled_wild_card".to_string()));
+    assert!(!r.has_chance);
+    close(r.floor, 16.0);
+    close(r.expected, 16.0);
+    close(r.ceiling, 16.0);
+}
+
+#[test]
+fn reshuffled_unscored_wild_kicker_does_not_mark_play_approximate() {
+    let mut v = snap_json("AS KH");
+    v["reshuffled"] = json!({"enabled": true});
+    v["hand"][1]["enh"] = json!("m_wild");
+    let r = score(&to_snapshot(&v), &[0, 1]);
+
+    // The Ace is the High Card; the King kicker does not enter the scoring subset.
+    assert!(!r.approximate.contains(&"reshuffled_wild_card".to_string()));
+    assert!(!r.has_chance);
+    close(r.floor, 16.0);
+    close(r.expected, 16.0);
+    close(r.ceiling, 16.0);
+}
+
+#[test]
+fn debuffed_gold_sticker_joker_does_not_mark_play_approximate() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({"enabled": true});
+    v["jokers"] = json!([{
+        "id": 100, "key": "j_joker", "rarity": 1, "sell": 2,
+        "ab": {"mult": 4}, "stake": "gold", "debuff": true
+    }]);
+    let r = score(&to_snapshot(&v), &[0]);
+
+    assert!(!r.approximate.contains(&"reshuffled_gold_sticker".to_string()));
+}
+
+#[test]
+fn vampire_reapplies_plant_face_debuff_after_stripping_stone_card() {
+    let mut v = snap_json("KD JC 5H 3H 2D");
+    v["reshuffled"] = json!({"enabled": true});
+    v["blind"] = json!({
+        "key": "bl_plant",
+        "disabled": false,
+        "target": 1e300,
+        "debuff": {"is_face": "face"}
+    });
+    v["hand"][0]["enh"] = json!("m_stone");
+    v["hand"][0]["value"] = json!("King");
+    v["hand"][0]["nominal"] = json!(10);
+    v["hand"][1]["debuff"] = json!(true);
+    v["hand"][1]["value"] = json!("Jack");
+    v["hand"][1]["nominal"] = json!(10);
+    v["jokers"] = json!([
+        {"id": 100, "key": "j_vampire", "rarity": 2, "ab": {"extra": 0.1, "x_mult": 1}},
+        {"id": 101, "key": "j_photograph", "rarity": 1, "ed": "e_holo", "ab": {"extra": 2}},
+        {"id": 102, "key": "j_matador", "rarity": 2, "ab": {"extra": 8, "mult": 1}},
+        {"id": 103, "key": "j_fibonacci", "rarity": 2, "ab": {"extra": 8, "mult": 10}},
+        {"id": 104, "key": "j_green_joker", "rarity": 1, "ab": {"extra": {"hand_add": 1, "discard_sub": 1}, "mult": 0}}
+    ]);
+
+    let r = score(&to_snapshot(&v), &[0, 1, 2, 3, 4]);
+    assert_eq!(r.hand, "High Card");
+    assert_eq!(r.scored, vec![1, 2]);
+    close(r.floor, 60.5);
+    close(r.expected, 60.5);
+    close(r.ceiling, 60.5);
+    close(r.money_floor, 8.0);
+    close(r.money_expected, 8.0);
+    close(r.money_ceiling, 8.0);
+    assert!(!r.has_chance);
+}
+
+#[test]
+fn vampire_stripping_reshuffled_wild_avoids_false_approximation() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({"enabled": true, "effects": {"wild_pick": 1}});
+    v["hand"][0]["enh"] = json!("m_wild");
+    v["jokers"] = json!([{
+        "id": 100, "key": "j_vampire", "rarity": 3, "sell": 4,
+        "ab": {"extra": 0.1}
+    }]);
+    let r = score(&to_snapshot(&v), &[0]);
+
+    // Vampire strips the played enhancement in context.before, before Wild Card
+    // can return its random scoring bonus.
+    assert!(!r.approximate.contains(&"reshuffled_wild_card".to_string()));
+    assert!(!r.has_chance);
+    close(r.floor, 17.6);
+    close(r.expected, 17.6);
+    close(r.ceiling, 17.6);
+}
+
+#[test]
+fn reshuffled_wild_card_dollar_upper_bound_reaches_bull() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({"enabled": true, "effects": {"wild_pick": 1}});
+    v["hand"][0]["enh"] = json!("m_wild");
+    v["jokers"] = json!([{
+        "id": 100, "key": "j_bull", "rarity": 2, "sell": 2,
+        "ab": {"extra": 2}
+    }]);
+    let r = score(&to_snapshot(&v), &[0]);
+
+    // Baseline Bull uses $4: 5 base + 11 rank + 8 Bull chips = 24.
+    // The Wild Card's +$3 outcome raises Bull to +14 chips. Its max score
+    // also includes +50 chips and (+10 mult then X2.5 mult).
+    close(r.floor, 24.0);
+    close(r.ceiling, 2200.0);
+    close(r.money_floor, 0.0);
+    close(r.money_ceiling, 3.0);
+    assert!(r.has_chance);
+}
+
+#[test]
+fn reshuffled_three_pair_uses_its_base_values() {
+    reshuffled_hand_exact("AS AH KS KH QS QH", "Three Pair", 6, 35.0, 3.0, 62.0, 291.0);
+}
+
+#[test]
+fn reshuffled_fuller_house_uses_its_base_values() {
+    reshuffled_hand_exact("AS AH AD KS KH KD", "Fuller House", 6, 200.0, 20.0, 63.0, 5260.0);
+}
+
+#[test]
+fn reshuffled_fullest_house_uses_its_base_values() {
+    reshuffled_hand_exact("AS AH AD AC KS KH KD", "Fullest House", 7, 250.0, 25.0, 74.0, 8100.0);
+}
+
+#[test]
+fn reshuffled_six_of_a_kind_uses_its_base_values() {
+    reshuffled_hand_exact("AS AH AD AC AS AH", "Six of a Kind", 6, 220.0, 23.0, 66.0, 6578.0);
+}
+
+#[test]
+fn reshuffled_straighter_uses_its_base_values() {
+    reshuffled_hand_exact("9S 10H JC QD KH AC", "Straighter", 6, 275.0, 28.0, 60.0, 9380.0);
+}
+
+#[test]
+fn reshuffled_seven_of_a_kind_uses_its_base_values() {
+    reshuffled_hand_exact("AS AH AD AC AS AH AD", "Seven of a Kind", 7, 290.0, 30.0, 77.0, 11010.0);
+}
+
+#[test]
+fn reshuffled_flush_six_uses_its_base_values() {
+    reshuffled_hand_exact("AS AS AS AS AS AS", "Flush Six", 6, 275.0, 28.0, 66.0, 9548.0);
+}
+
+#[test]
+fn reshuffled_flush_seven_uses_its_base_values() {
+    reshuffled_hand_exact("AS AS AS AS AS AS AS", "Flush Seven", 7, 350.0, 35.0, 77.0, 14945.0);
+}
+
+#[test]
+fn reshuffled_straightest_uses_its_base_values() {
+    reshuffled_hand_exact("8S 9H 10C JD QH KC AS", "Straightest", 7, 400.0, 40.0, 68.0, 18720.0);
+}
+
+#[test]
 fn reshuffled_stone_card_uses_x_chips_instead_of_vanilla_flat_chips() {
     let mut v = snap_json("AS");
     v["reshuffled"] = json!({"enabled": true});
@@ -372,4 +709,144 @@ fn reshuffled_stone_permanent_x_chips_stack_multiplicatively() {
     v["hand"][0]["enh"] = json!("m_stone");
     v["hand"][0]["perma"] = json!({"x_chips": 0.5});
     exact(&v, &[0], 15.0);
+}
+
+#[test]
+fn reshuffled_glass_shatter_does_not_pay_dissolve_reward() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({
+        "enabled": true,
+        "effects": {
+            "glass_xmult": 2.0,
+            "glass_odds": 4.0,
+            "destroy_dollars": 8.0
+        }
+    });
+    v["hand"][0]["enh"] = json!("m_glass");
+
+    let r = score(&to_snapshot(&v), &[0]);
+    close(r.floor, 32.0);
+    close(r.expected, 32.0);
+    close(r.ceiling, 32.0);
+    close(r.money_floor, 0.0);
+    close(r.money_expected, 0.0);
+    close(r.money_ceiling, 0.0);
+    assert!(!r.has_chance);
+}
+
+#[test]
+fn reshuffled_glass_never_break_does_not_pay_dissolve_reward() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({
+        "enabled": true,
+        "effects": {
+            "glass_xmult": 2.0,
+            "glass_odds": 4.0,
+            "glass_never_break": true,
+            "destroy_dollars": 8.0
+        }
+    });
+    v["hand"][0]["enh"] = json!("m_glass");
+
+    let r = score(&to_snapshot(&v), &[0]);
+    close(r.floor, 32.0);
+    close(r.expected, 32.0);
+    close(r.ceiling, 32.0);
+    close(r.money_floor, 0.0);
+    close(r.money_expected, 0.0);
+    close(r.money_ceiling, 0.0);
+    assert!(!r.has_chance);
+}
+
+#[test]
+fn reshuffled_secured_glass_does_not_pay_dissolve_reward() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({
+        "enabled": true,
+        "effects": {
+            "glass_xmult": 2.0,
+            "glass_odds": 4.0,
+            "destroy_dollars": 8.0
+        }
+    });
+    v["hand"][0]["enh"] = json!("m_glass");
+    v["hand"][0]["secured"] = json!(true);
+
+    let r = score(&to_snapshot(&v), &[0]);
+    close(r.money_floor, 0.0);
+    close(r.money_expected, 0.0);
+    close(r.money_ceiling, 0.0);
+    assert!(!r.has_chance);
+}
+
+#[test]
+fn reshuffled_glass_shatter_with_oops_all_6s_has_no_dissolve_reward() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({
+        "enabled": true,
+        "effects": {
+            "glass_xmult": 2.0,
+            "glass_odds": 4.0,
+            "destroy_dollars": 8.0
+        }
+    });
+    v["hand"][0]["enh"] = json!("m_glass");
+    v["jokers"] = json!([
+        { "id": 100, "key": "j_oops", "ab": {}, "sell": 2, "rarity": 1 }
+    ]);
+
+    let r = score(&to_snapshot(&v), &[0]);
+    close(r.money_floor, 0.0);
+    close(r.money_expected, 0.0);
+    close(r.money_ceiling, 0.0);
+    assert!(!r.has_chance);
+}
+
+#[test]
+fn reshuffled_glass_shatter_retriggers_do_not_pay_dissolve_reward() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({
+        "enabled": true,
+        "effects": {
+            "glass_xmult": 2.0,
+            "glass_odds": 4.0,
+            "destroy_dollars": 8.0,
+            "retrigger_glass": true
+        }
+    });
+    v["hand"][0]["enh"] = json!("m_glass");
+
+    let r = score(&to_snapshot(&v), &[0]);
+    close(r.money_floor, 0.0);
+    close(r.money_expected, 0.0);
+    close(r.money_ceiling, 0.0);
+    assert!(!r.has_chance);
+}
+
+#[test]
+fn reshuffled_steel_no_debuff_blocks_blind_reapplication() {
+    let mut v = snap_json("KS");
+    v["reshuffled"] = json!({
+        "enabled": true,
+        "effects": { "steel_no_debuff": true }
+    });
+    v["blind"] = json!({
+        "key": "bl_plant",
+        "disabled": false,
+        "debuff": { "is_face": "face" }
+    });
+    v["hand"][0]["enh"] = json!("m_steel");
+    v["hand"][0]["value"] = json!("King");
+    v["hand"][0]["nominal"] = json!(10.0);
+
+    let snapshot = to_snapshot(&v);
+    let card = snapshot.hand[0].clone();
+    let rules = mortemqol_engine::jokers::rules(&snapshot);
+    assert!(!mortemqol_engine::blinds::debuffs_after_ability_change(&snapshot, &card, &rules));
+
+    v["reshuffled"]["effects"]["steel_no_debuff"] = json!(false);
+    let snapshot = to_snapshot(&v);
+    let card = snapshot.hand[0].clone();
+    let rules = mortemqol_engine::jokers::rules(&snapshot);
+    assert!(mortemqol_engine::blinds::debuffs_after_ability_change(&snapshot, &card, &rules));
 }

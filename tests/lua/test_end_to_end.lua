@@ -15,10 +15,8 @@ MQOL.discard = dofile("src/discard.lua")
 MQOL.consumables = dofile("src/consumables.lua")
 MQOL.live = dofile("src/live.lua")
 
-local tmp = os.tmpname(); os.remove(tmp)
-local sub = ffi.os == "OSX" and "macos" or "windows"
-local name = ffi.os == "OSX" and "libmortemqol_engine.dylib" or "mortemqol_engine.dll"
-assert(os.execute(('mkdir -p "%s/native/%s" && cp "%s/%s" "%s/native/%s/"'):format(tmp, sub, arg[1], name, tmp, sub)) == 0)
+local native_test = dofile("tests/lua/native_test.lua")
+local tmp = native_test.stage(assert(arg[1], "library directory required"))
 assert(MQOL.bridge.load(tmp))
 
 G.GAME.hands["High Card"] = { level = 1, chips = 5, mult = 1, l_chips = 10, l_mult = 1, played = 0, played_this_round = 0, visible = true }
@@ -35,5 +33,5 @@ MQOL.live.update(1)
 assert(MQOL.live.state().selection.expected == 8, "3 of clubs scores (5+3)*1")
 assert(MQOL.live.select_best())
 assert(#G.hand.highlighted == 2 and G.hand.highlighted[1].sort_id == 1)
-os.execute(('rm -rf "%s"'):format(tmp))
+native_test.cleanup(tmp)
 print("test_end_to_end: ok")

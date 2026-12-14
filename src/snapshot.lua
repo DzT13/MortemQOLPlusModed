@@ -31,21 +31,39 @@ local function edition_key(card)
   return card.edition and card.edition.key or nil
 end
 
+-- Reshuffled can protect individual cards from destruction with a secured border/seal.
+local function is_secured(card)
+  local brs = rawget(_G, "BRS")
+  if type(brs) ~= "table" or type(brs.is_secured) ~= "function" then return false end
+  local ok, secured = pcall(brs.is_secured, card)
+  return ok and secured == true
+end
+
 local function hand_card(card)
+  -- Card.ID is unique; sort_id is a sort key and can collide on copied cards.
+  local id = card.ID or card.sort_id
   if card.facing == "back" then
-    return { id = card.sort_id, hidden = true }
+    return { id = id, hidden = true }
   end
   local center = card.config and card.config.center
   local ability = card.ability or {}
   local perma_x = number_or(ability.perma_x_mult, 0)
   local perma_x_chips = not ability.extra_enhancement and number_or(ability.perma_x_chips, 0) or 0
   return {
-    id = card.sort_id,
+    id = id,
     rank = card.base and card.base.id or 0,
     suit = card.base and card.base.suit or "",
+    value = card.base and card.base.value or nil,
+    nominal = number_or(card.base and card.base.nominal, 0),
+    played_this_ante = ability.played_this_ante and true or false,
     enh = center and center.set == "Enhanced" and center.key or nil,
+    -- Additional Steamodded enhancements are not captured by the primary 'enh'.
+    extra_enhancement = ability.extra_enhancement ~= nil and ability.extra_enhancement ~= false,
+    -- Infected borders can dissolve after scoring and trigger destroy_dollars.
+    border = type(ability.brs_border) == "string" and ability.brs_border or nil,
     ed = edition_key(card),
     seal = card.seal,
+    secured = is_secured(card),
     perma = {
       bonus = number_or(ability.perma_bonus, 0),
       mult = number_or(ability.perma_mult, 0),
@@ -183,8 +201,12 @@ local function reshuffled_data(game)
       stone_card = number_or(flags.stone_card, 2),
       stone_flat = number_or(flags.stone_flat, 0),
       glass_xmult = number_or(flags.glass_xmult, 2),
+      glass_odds = number_or(flags.glass_odds, 4),
+      glass_never_break = flags.glass_never_break == true,
+      destroy_dollars = number_or(flags.destroy_dollars, 0),
       steel_xmult = number_or(flags.steel_xmult, 1.5),
       steel_when_played = flags.steel_when_played == true,
+      steel_no_debuff = flags.steel_no_debuff == true,
       mult_card = number_or(flags.mult_card, 1),
       bonus_card = number_or(flags.bonus_card, 1),
       edition_foil_xchips = flags.edition_foil_xchips,
@@ -223,6 +245,9 @@ function M.build()
       key = blind_config.key or "",
       disabled = blind.disabled and true or false,
       target = blind.chips or 0,
+      -- Card:set_ability rechecks the active blind after effects such as Vampire
+      -- remove an enhancement. Preserve the visible blind debuff rules for that replay.
+      debuff = sanitize(blind.debuff or {}, {}, 1),
     },
     round = {
       hands_left = round.hands_left or 0,
@@ -263,7 +288,7 @@ function M.selected_ids()
   for _, card in ipairs(G.hand and G.hand.highlighted or {}) do chosen[card] = true end
   local ids = {}
   for _, card in ipairs(G.hand and G.hand.cards or {}) do
-    if chosen[card] then ids[#ids + 1] = card.sort_id end
+    if chosen[card] then ids[#ids + 1] = card.ID or card.sort_id end
   end
   return ids
 end

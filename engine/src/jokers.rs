@@ -1,5 +1,6 @@
 //! Vanilla joker effects, following Card:calculate_joker. Values come from the joker's
 //! `ability` table in the snapshot; the defaults are the game's own.
+use crate::blinds;
 use crate::hand::{self, Rules};
 use crate::score::{JState, ScoreCtx};
 use crate::snapshot::{Card, Joker, Snapshot};
@@ -251,7 +252,11 @@ pub fn before(ctx: &mut ScoreCtx) {
             "j_midas_mask" if !copied => {
                 for &i in &det.scoring {
                     if hand::is_face(&ctx.played[i], &ctx.rules) {
-                        ctx.played[i].to_mut().enh = Some("m_gold".to_string());
+                        let card = ctx.played[i].to_mut();
+                        card.enh = Some("m_gold".to_string());
+                        if blinds::debuffs_after_ability_change(ctx.s, card, &ctx.rules) {
+                            card.debuff = true;
+                        }
                     }
                 }
             }
@@ -259,7 +264,11 @@ pub fn before(ctx: &mut ScoreCtx) {
                 let mut count = 0.0;
                 for &i in &det.scoring {
                     if ctx.played[i].enh.is_some() && !ctx.played[i].debuff {
-                        ctx.played[i].to_mut().enh = None;
+                        let card = ctx.played[i].to_mut();
+                        card.enh = None;
+                        if blinds::debuffs_after_ability_change(ctx.s, card, &ctx.rules) {
+                            card.debuff = true;
+                        }
                         count += 1.0;
                     }
                 }
@@ -619,9 +628,7 @@ fn apply_joker_edition(ctx: &mut ScoreCtx, ed: Option<&str>, pre: bool) {
         (Some("e_holo"), true) => ctx.mult += 10.0,
         (Some("e_polychrome"), false) if enabled => {
             if let Some(power) = poly_emult {
-                if ctx.mult > 0.0 {
-                    ctx.mult = ctx.mult.powf(power);
-                }
+                ctx.reshuffled_polychrome(power);
             } else {
                 ctx.mult *= 1.5;
             }

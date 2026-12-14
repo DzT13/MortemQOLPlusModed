@@ -28,6 +28,47 @@ fn with_jokers(hand: &str, jokers: Vec<Value>) -> Value {
 }
 
 #[test]
+fn vanilla_search_keeps_the_five_card_play_limit() {
+    let best = last(&to_snapshot(&snap_json("8S 9H 10C JD QH KC AS"))).best.unwrap();
+    assert_eq!(best.hand, "Straight");
+    assert_eq!(best.play.len(), 5);
+}
+
+#[test]
+fn reshuffled_search_can_select_six_card_straighter() {
+    let mut v = snap_json("9S 10H JC QD KH AC");
+    v["reshuffled"] = json!({"enabled": true, "max_played_cards": 6});
+    v["levels"]["Straighter"] = json!({
+        "level": 1, "chips": 275, "mult": 28,
+        "l_chips": 48, "l_mult": 5, "played": 0, "played_round": 0, "visible": true
+    });
+    let r = last(&to_snapshot(&v));
+    let best = r.best.unwrap();
+    assert_eq!(best.hand, "Straighter");
+    assert_eq!(best.play.len(), 6);
+    close(best.expected, 9380.0);
+}
+
+#[test]
+fn reshuffled_search_can_select_seven_card_straightest() {
+    let mut v = snap_json("8S 9H 10C JD QH KC AS");
+    v["reshuffled"] = json!({"enabled": true, "max_played_cards": 7});
+    v["levels"]["Straighter"] = json!({
+        "level": 1, "chips": 275, "mult": 28,
+        "l_chips": 48, "l_mult": 5, "played": 0, "played_round": 0, "visible": true
+    });
+    v["levels"]["Straightest"] = json!({
+        "level": 1, "chips": 400, "mult": 40,
+        "l_chips": 85, "l_mult": 7, "played": 0, "played_round": 0, "visible": true
+    });
+    let r = last(&to_snapshot(&v));
+    let best = r.best.unwrap();
+    assert_eq!(best.hand, "Straightest");
+    assert_eq!(best.play.len(), 7);
+    close(best.expected, 18720.0);
+}
+
+#[test]
 fn picks_pair_over_high_card() {
     let r = last(&to_snapshot(&snap_json("AS AH 3D")));
     let best = r.best.unwrap();

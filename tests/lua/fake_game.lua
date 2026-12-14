@@ -3,6 +3,7 @@ local M = {}
 
 function M.card(id, rank, suit, extra)
   local c = {
+    ID = id,
     sort_id = id,
     base = { id = rank, suit = suit },
     config = { center = { key = "c_base", set = "Default" } },

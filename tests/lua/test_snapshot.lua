@@ -106,6 +106,20 @@ function tests.fields_map_from_game_state()
   assert(s.deck.back == "b_red" and s.lobby == false)
 end
 
+function tests.snapshot_captures_blind_reapplication_inputs()
+  G = fake.new()
+  local c = G.hand.cards[1]
+  c.base.value = "King"
+  c.base.nominal = 10
+  c.ability.played_this_ante = true
+  G.GAME.blind.debuff = { is_face = "face" }
+
+  local s = MQOL.snapshot.build()
+  assert(s.hand[1].value == "King" and s.hand[1].nominal == 10)
+  assert(s.hand[1].played_this_ante == true)
+  assert(s.blind.debuff.is_face == "face")
+end
+
 function tests.enhancement_edition_seal_and_perma()
   G = fake.new()
   local c = G.hand.cards[1]
@@ -120,6 +134,20 @@ function tests.enhancement_edition_seal_and_perma()
   assert(h.enh == "m_glass" and h.ed == "e_holo" and h.seal == "Red")
   assert(h.perma.bonus == 5 and h.perma.mult == 2 and h.perma.x_mult == 1)
   assert(h.forced == true)
+end
+
+function tests.additional_enhancements_and_borders_are_visible_to_approximations()
+  G = fake.new()
+  local c = G.hand.cards[1]
+  c.ability.extra_enhancement = { m_mult = true }
+  c.ability.brs_border = "brs_infected"
+  local h = MQOL.snapshot.build().hand[1]
+  assert(h.extra_enhancement == true)
+  assert(h.border == "brs_infected")
+  c.ability.extra_enhancement = nil
+  c.ability.brs_border = nil
+  h = MQOL.snapshot.build().hand[1]
+  assert(h.extra_enhancement == false and h.border == nil)
 end
 
 function tests.unenhanced_card_has_no_enh()
@@ -212,6 +240,19 @@ function tests.lobby_is_read_from_pvp()
   PVP = nil
 end
 
+function tests.runtime_ids_distinguish_cards_with_duplicate_sort_ids()
+  G = fake.new()
+  local first, second = G.hand.cards[1], G.hand.cards[2]
+  first.sort_id, second.sort_id = 77, 77
+  first.ID, second.ID = 801, 802
+  G.hand.highlighted = { second }
+
+  local snapshot = MQOL.snapshot.build()
+  assert(snapshot.hand[1].id == 801 and snapshot.hand[2].id == 802)
+  local ids = MQOL.snapshot.selected_ids()
+  assert(#ids == 1 and ids[1] == 802)
+end
+
 function tests.selected_ids_follow_hand_position()
   G = fake.new()
   G.hand.highlighted = { G.hand.cards[3], G.hand.cards[1] }
@@ -250,6 +291,35 @@ end
 function tests.json_large_integers_keep_precision()
   assert(MQOL.json.encode({ 123456789012 }) == "[123456789012]")
   assert(MQOL.json.decode(MQOL.json.encode({ 0.1 }))[1] == 0.1)
+end
+
+function tests.snapshot_captures_reshuffled_destruction_and_debuff_flags()
+  G = fake.new()
+  local glass = G.hand.cards[1]
+  glass.config.center = { key = "m_glass", set = "Enhanced" }
+  glass.ability.set = "Enhanced"
+
+  BRS = {
+    get_unlocked_effect_flags = function()
+      return {
+        glass_odds = 6,
+        glass_never_break = false,
+        destroy_dollars = 7,
+        steel_no_debuff = true,
+      }
+    end,
+    is_secured = function(card) return card == glass end,
+  }
+
+  local s = MQOL.snapshot.build()
+  assert(s.hand[1].secured == true)
+  assert(s.hand[2].secured == false)
+  assert(s.reshuffled.enabled == true)
+  assert(s.reshuffled.effects.glass_odds == 6)
+  assert(s.reshuffled.effects.glass_never_break == false)
+  assert(s.reshuffled.effects.destroy_dollars == 7)
+  assert(s.reshuffled.effects.steel_no_debuff == true)
+  BRS = nil
 end
 
 local failed = 0

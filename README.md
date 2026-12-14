@@ -76,7 +76,9 @@ Hover over the label for the reason. It appears when the result cannot be exact:
 
 The calculator automatically detects Balatro: Reshuffled through its BRS runtime API. No profile toggle is required: without Reshuffled, the engine uses the original Vanilla rules. In Reshuffled runs it reads the live poker-hand levels and current run modifiers, evaluates the nine added poker hands (including six- and seven-card hands), and applies supported changes to Stone, Glass, Steel, Bonus and Mult cards, Stone Joker, card/Joker editions, enhancement retriggers, and stake stickers.
 
-Two effects are explicitly approximate: Reshuffled Wild Cards choose a seeded random scoring bonus that is not included in the snapshot, and Gold stake stickers retrigger a Joker calculation whose full ordering is not currently reproduced. Other unsupported custom content continues to be reported through the normal Approximate warning.
+The play calculator models Glass Card scoring multipliers, break-protection rules, and Steel Card debuff immunity. **Glass shattering does not pay Reshuffled's destroy-dollar bonus:** that reward is attached to `Card:start_dissolve`, not to the Glass `Card:shatter` path. Separate discard, dissolve, and end-of-round rewards are not included in the immediate play-money forecast.
+
+Reshuffled Wild Cards (seeded bonuses), Gold Joker stake stickers (retrigger ordering), and upgraded Polychrome editions (the upstream callback reads runtime Mult) are explicitly Approximate. Extra Steamodded enhancements and a possible Infected-border dissolve reward are also flagged rather than claimed exact. See [the source-to-engine audit](docs/RESHUFFLED_SOURCE_AUDIT.md) for the supported, approximate, and out-of-scope mechanics. Other unsupported custom content continues to use the normal Approximate warning.
 
 ### Limits
 
@@ -176,7 +178,9 @@ Pasa el cursor por la etiqueta para ver el motivo. Aparece cuando el resultado n
 
 La calculadora detecta automáticamente Balatro: Reshuffled mediante su API BRS. Sin Reshuffled, conserva las reglas originales de Vanilla. En las partidas con Reshuffled, lee los niveles de póker y modificadores activos, reconoce las nueve manos añadidas (incluidas las de seis y siete cartas) y aplica los cambios compatibles a las cartas Piedra, Cristal, Acero, Bonus y Mult, al Joker Piedra, a las ediciones de cartas y jokers, a las repeticiones de mejoras y a las pegatinas de apuesta.
 
-Dos efectos se muestran como aproximados: las cartas Wild de Reshuffled eligen una bonificación aleatoria basada en la semilla de la partida que no está incluida en la captura, y las pegatinas doradas repiten el cálculo de un joker con un orden que aún no se reproduce por completo. El contenido personalizado no compatible sigue apareciendo en el aviso de aproximación.
+El cálculo de la jugada respeta el multiplicador de Cristal y la inmunidad a penalizaciones de las cartas Acero. **Romper una carta Cristal no concede la recompensa por destrucción de Reshuffled:** dicha recompensa se ejecuta al disolver una carta, no al romperla. Los pagos por descartes, disoluciones independientes y fin de ronda quedan fuera del cálculo inmediato.
+
+Se muestran como aproximados las cartas Wild, las pegatinas doradas que repiten jokers y las ediciones Policromas con exponente, porque dependen de resultados o estados de ejecución no incluidos en la captura. También se señalan las mejoras adicionales y el posible pago tras disolver un borde Infectado. Consulta la [auditoría de compatibilidad](docs/RESHUFFLED_SOURCE_AUDIT.md). El contenido personalizado no compatible sigue apareciendo en el aviso de aproximación.
 
 ### Límites
 

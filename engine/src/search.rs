@@ -152,11 +152,8 @@ fn selections(s: &Snapshot) -> Vec<Vec<usize>> {
     let free: Vec<usize> =
         (0..s.hand.len()).filter(|&i| !s.hand[i].forced && !s.hand[i].hidden).collect();
     let mut out = Vec::new();
-    let max_cards = if s.reshuffled.enabled {
-        s.reshuffled.max_played_cards.clamp(1, 7)
-    } else {
-        5
-    };
+    let max_cards =
+        if s.reshuffled.enabled { s.reshuffled.max_played_cards.clamp(1, 7) } else { 5 };
     let room = max_cards.saturating_sub(forced.len());
     fn walk(
         free: &[usize],
@@ -330,6 +327,7 @@ impl Progress<'_> {
             };
         };
         let scored = score_play(s, &c.play, &c.order);
+        let approximate = scored.approximate.clone();
         // What the joker order alone buys, for the same cards in the same order.
         let identity: Vec<usize> = (0..s.jokers.len()).collect();
         let (gain, gain_money) = if c.order == identity {
@@ -370,7 +368,7 @@ impl Progress<'_> {
             blind_warning,
             order_exact: self.order_exact,
             card_order_matters: self.card_order_matters,
-            approximate: self.tags.clone(),
+            approximate,
         }
     }
 }
@@ -385,7 +383,7 @@ pub fn run(s: &Snapshot, cancel: &dyn Fn() -> bool, publish: &mut dyn FnMut(Sear
         current_order_expected: 0.0,
         order_exact: s.jokers.len() <= MAX_EXACT_JOKERS,
         card_order_matters: false,
-        tags: approximate_tags(s),
+        tags: approximate_tags(s, None),
     };
 
     // Stage 1: every play with the current joker order.
