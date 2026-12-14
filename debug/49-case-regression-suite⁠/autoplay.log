@@ -1,0 +1,410 @@
+START suite=full-regression cases=49 seed=MQOL_FULL_REGRESSION
+PREFLIGHT native=ready reshuffled_api=ready flags=deterministic_overlay mode=classic
+RUN_START count=1 seed=MQOL_FULL_REGRESSION
+SETUP case_1_duplicate_sort_ids_two_pair hand=20 selected=6 ids_unique=6 sort_collisions=7 limit=5 blind=bl_small
+PREDICTION case_1_duplicate_sort_ids_two_pair hand=Two Pair legal=true floor=308 expected=308 ceiling=308 money=[0,0] approximate=
+PLAY case_1_duplicate_sort_ids_two_pair
+LIVE_SCORE case_1_duplicate_sort_ids_two_pair actual=308
+RNG_CHECK case=case_1_duplicate_sort_ids_two_pair changed=false
+LIVE_MONEY case_1_duplicate_sort_ids_two_pair actual_delta=0 predicted_range=[0,0]
+PASS case_1_duplicate_sort_ids_two_pair match=2 mismatch=0 approximate=0 rng_changed=false
+SETUP case_2_duplicate_sort_ids_pair_with_retriggers hand=13 selected=3 ids_unique=3 sort_collisions=3 limit=5 blind=bl_small
+PREDICTION case_2_duplicate_sort_ids_pair_with_retriggers hand=Pair legal=true floor=202.5 expected=202.5 ceiling=202.5 money=[0,0] approximate=
+PLAY case_2_duplicate_sort_ids_pair_with_retriggers
+LIVE_SCORE case_2_duplicate_sort_ids_pair_with_retriggers actual=202.5
+RNG_CHECK case=case_2_duplicate_sort_ids_pair_with_retriggers changed=false
+LIVE_MONEY case_2_duplicate_sort_ids_pair_with_retriggers actual_delta=0 predicted_range=[0,0]
+PASS case_2_duplicate_sort_ids_pair_with_retriggers match=2 mismatch=0 approximate=0 rng_changed=false
+SETUP case_3_plant_vampire_photograph hand=8 selected=5 ids_unique=5 sort_collisions=0 limit=5 blind=bl_plant
+PREDICTION case_3_plant_vampire_photograph hand=High Card legal=true floor=60.5 expected=60.5 ceiling=60.5 money=[8,8] approximate=
+PLAY case_3_plant_vampire_photograph
+LIVE_SCORE case_3_plant_vampire_photograph actual=60.5
+RNG_CHECK case=case_3_plant_vampire_photograph changed=false
+LIVE_MONEY case_3_plant_vampire_photograph actual_delta=8 predicted_range=[8,8]
+PASS case_3_plant_vampire_photograph match=2 mismatch=0 approximate=0 rng_changed=false
+SETUP hand_three_pair_base_value hand=6 selected=6 ids_unique=6 sort_collisions=0 limit=6 blind=bl_small
+PREDICTION hand_three_pair_base_value hand=Three Pair legal=true floor=291 expected=291 ceiling=291 money=[0,0] approximate=
+PLAY hand_three_pair_base_value
+LIVE_SCORE hand_three_pair_base_value actual=291
+RNG_CHECK case=hand_three_pair_base_value changed=false
+LIVE_MONEY hand_three_pair_base_value actual_delta=0 predicted_range=[0,0]
+PASS hand_three_pair_base_value match=2 mismatch=0 approximate=0 rng_changed=false
+SETUP hand_fuller_house_base_value hand=6 selected=6 ids_unique=6 sort_collisions=0 limit=6 blind=bl_small
+PREDICTION hand_fuller_house_base_value hand=Fuller House legal=true floor=5260 expected=5260 ceiling=5260 money=[0,0] approximate=
+PLAY hand_fuller_house_base_value
+LIVE_SCORE hand_fuller_house_base_value actual=5260
+RNG_CHECK case=hand_fuller_house_base_value changed=false
+LIVE_MONEY hand_fuller_house_base_value actual_delta=0 predicted_range=[0,0]
+PASS hand_fuller_house_base_value match=2 mismatch=0 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=2 deck=16
+SETUP hand_fullest_house_base_value hand=7 selected=7 ids_unique=7 sort_collisions=0 limit=7 blind=bl_small
+PREDICTION hand_fullest_house_base_value hand=Fullest House legal=true floor=8100 expected=8100 ceiling=8100 money=[0,0] approximate=
+PLAY hand_fullest_house_base_value
+LIVE_SCORE hand_fullest_house_base_value actual=8100
+RNG_CHECK case=hand_fullest_house_base_value changed=false
+LIVE_MONEY hand_fullest_house_base_value actual_delta=0 predicted_range=[0,0]
+PASS hand_fullest_house_base_value match=2 mismatch=0 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=8 deck=16
+SETUP hand_six_of_a_kind_base_value hand=6 selected=6 ids_unique=6 sort_collisions=0 limit=6 blind=bl_small
+PREDICTION hand_six_of_a_kind_base_value hand=Six of a Kind legal=true floor=6578 expected=6578 ceiling=6578 money=[0,0] approximate=
+PLAY hand_six_of_a_kind_base_value
+LIVE_SCORE hand_six_of_a_kind_base_value actual=6578
+RNG_CHECK case=hand_six_of_a_kind_base_value changed=false
+LIVE_MONEY hand_six_of_a_kind_base_value actual_delta=0 predicted_range=[0,0]
+PASS hand_six_of_a_kind_base_value match=2 mismatch=0 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=8 deck=16
+SETUP hand_straighter_base_value hand=6 selected=6 ids_unique=6 sort_collisions=0 limit=6 blind=bl_small
+PREDICTION hand_straighter_base_value hand=Straighter legal=true floor=9380 expected=9380 ceiling=9380 money=[0,0] approximate=
+PLAY hand_straighter_base_value
+LIVE_SCORE hand_straighter_base_value actual=9380
+RNG_CHECK case=hand_straighter_base_value changed=false
+LIVE_MONEY hand_straighter_base_value actual_delta=0 predicted_range=[0,0]
+PASS hand_straighter_base_value match=2 mismatch=0 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=8 deck=16
+SETUP hand_seven_of_a_kind_base_value hand=7 selected=7 ids_unique=7 sort_collisions=0 limit=7 blind=bl_small
+PREDICTION hand_seven_of_a_kind_base_value hand=Seven of a Kind legal=true floor=11010 expected=11010 ceiling=11010 money=[0,0] approximate=
+PLAY hand_seven_of_a_kind_base_value
+LIVE_SCORE hand_seven_of_a_kind_base_value actual=11010
+RNG_CHECK case=hand_seven_of_a_kind_base_value changed=false
+LIVE_MONEY hand_seven_of_a_kind_base_value actual_delta=0 predicted_range=[0,0]
+PASS hand_seven_of_a_kind_base_value match=2 mismatch=0 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=8 deck=16
+SETUP hand_flush_six_base_value hand=6 selected=6 ids_unique=6 sort_collisions=0 limit=6 blind=bl_small
+PREDICTION hand_flush_six_base_value hand=Flush Six legal=true floor=9548 expected=9548 ceiling=9548 money=[0,0] approximate=
+PLAY hand_flush_six_base_value
+LIVE_SCORE hand_flush_six_base_value actual=9548
+RNG_CHECK case=hand_flush_six_base_value changed=false
+LIVE_MONEY hand_flush_six_base_value actual_delta=0 predicted_range=[0,0]
+PASS hand_flush_six_base_value match=2 mismatch=0 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=8 deck=16
+SETUP hand_flush_seven_base_value hand=7 selected=7 ids_unique=7 sort_collisions=0 limit=7 blind=bl_small
+PREDICTION hand_flush_seven_base_value hand=Flush Seven legal=true floor=14945 expected=14945 ceiling=14945 money=[0,0] approximate=
+PLAY hand_flush_seven_base_value
+LIVE_SCORE hand_flush_seven_base_value actual=14945
+RNG_CHECK case=hand_flush_seven_base_value changed=false
+LIVE_MONEY hand_flush_seven_base_value actual_delta=0 predicted_range=[0,0]
+PASS hand_flush_seven_base_value match=2 mismatch=0 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=8 deck=16
+SETUP hand_straightest_base_value hand=7 selected=7 ids_unique=7 sort_collisions=0 limit=7 blind=bl_small
+PREDICTION hand_straightest_base_value hand=Straightest legal=true floor=18720 expected=18720 ceiling=18720 money=[0,0] approximate=
+PLAY hand_straightest_base_value
+LIVE_SCORE hand_straightest_base_value actual=18720
+RNG_CHECK case=hand_straightest_base_value changed=false
+LIVE_MONEY hand_straightest_base_value actual_delta=0 predicted_range=[0,0]
+PASS hand_straightest_base_value match=2 mismatch=0 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=8 deck=16
+SETUP wild_card_scoring_bounds hand=1 selected=1 ids_unique=1 sort_collisions=0 limit=5 blind=bl_small
+PREDICTION wild_card_scoring_bounds hand=High Card legal=true floor=16 expected=16 ceiling=1815 money=[0,3] approximate=reshuffled_wild_card
+PLAY wild_card_scoring_bounds
+LIVE_SCORE wild_card_scoring_bounds actual=40
+RNG_CHECK case=wild_card_scoring_bounds changed=true
+LIVE_MONEY wild_card_scoring_bounds actual_delta=0 predicted_range=[0,3]
+PASS wild_card_scoring_bounds match=0 mismatch=0 approximate=2 rng_changed=true
+DRAW_RESERVE replenished=8 deck=16
+SETUP wild_card_money_bound_reaches_bull hand=1 selected=1 ids_unique=1 sort_collisions=0 limit=5 blind=bl_small
+ASSERT_FAIL case=wild_card_money_bound_reaches_bull expected score=36 expected 24
+PREDICTION wild_card_money_bound_reaches_bull hand=High Card legal=true floor=36 expected=36 ceiling=2530 money=[0,3] approximate=reshuffled_wild_card
+PLAY wild_card_money_bound_reaches_bull
+LIVE_SCORE wild_card_money_bound_reaches_bull actual=36
+RNG_CHECK case=wild_card_money_bound_reaches_bull changed=true
+LIVE_MONEY wild_card_money_bound_reaches_bull actual_delta=3 predicted_range=[0,3]
+FAIL wild_card_money_bound_reaches_bull match=0 mismatch=0 approximate=2 rng_changed=true
+DRAW_RESERVE replenished=8 deck=16
+SETUP held_wild_card_is_not_approximate hand=2 selected=1 ids_unique=1 sort_collisions=0 limit=5 blind=bl_small
+PREDICTION held_wild_card_is_not_approximate hand=High Card legal=true floor=16 expected=16 ceiling=16 money=[0,0] approximate=
+PLAY held_wild_card_is_not_approximate
+LIVE_SCORE held_wild_card_is_not_approximate actual=16
+RNG_CHECK case=held_wild_card_is_not_approximate changed=false
+LIVE_MONEY held_wild_card_is_not_approximate actual_delta=0 predicted_range=[0,0]
+PASS held_wild_card_is_not_approximate match=2 mismatch=0 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=7 deck=16
+SETUP unscored_wild_kicker_is_not_approximate hand=2 selected=2 ids_unique=2 sort_collisions=0 limit=5 blind=bl_small
+PREDICTION unscored_wild_kicker_is_not_approximate hand=High Card legal=true floor=16 expected=16 ceiling=16 money=[0,0] approximate=
+PLAY unscored_wild_kicker_is_not_approximate
+LIVE_SCORE unscored_wild_kicker_is_not_approximate actual=16
+RNG_CHECK case=unscored_wild_kicker_is_not_approximate changed=false
+LIVE_MONEY unscored_wild_kicker_is_not_approximate actual_delta=0 predicted_range=[0,0]
+PASS unscored_wild_kicker_is_not_approximate match=2 mismatch=0 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=8 deck=16
+SETUP vampire_strips_wild_before_scoring hand=1 selected=1 ids_unique=1 sort_collisions=0 limit=5 blind=bl_small
+PREDICTION vampire_strips_wild_before_scoring hand=High Card legal=true floor=17.6 expected=17.6 ceiling=17.6 money=[0,0] approximate=
+PLAY vampire_strips_wild_before_scoring
+LIVE_SCORE vampire_strips_wild_before_scoring actual=17.6
+RNG_CHECK case=vampire_strips_wild_before_scoring changed=false
+LIVE_MONEY vampire_strips_wild_before_scoring actual_delta=0 predicted_range=[0,0]
+PASS vampire_strips_wild_before_scoring match=2 mismatch=0 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=8 deck=16
+SETUP active_gold_sticker_is_approximate hand=1 selected=1 ids_unique=1 sort_collisions=0 limit=5 blind=bl_small
+PREDICTION active_gold_sticker_is_approximate hand=High Card legal=true floor=80 expected=80 ceiling=80 money=[0,0] approximate=reshuffled_gold_sticker
+PREDICTION_ONLY active_gold_sticker_is_approximate (intentionally not submitted to live-score verifier)
+PASS active_gold_sticker_is_approximate match=0 mismatch=0 approximate=0 rng_changed=false
+SETUP debuffed_gold_sticker_is_not_approximate hand=1 selected=1 ids_unique=1 sort_collisions=0 limit=5 blind=bl_small
+PREDICTION debuffed_gold_sticker_is_not_approximate hand=High Card legal=true floor=16 expected=16 ceiling=16 money=[0,0] approximate=
+PLAY debuffed_gold_sticker_is_not_approximate
+LIVE_SCORE debuffed_gold_sticker_is_not_approximate actual=16
+RNG_CHECK case=debuffed_gold_sticker_is_not_approximate changed=false
+LIVE_MONEY debuffed_gold_sticker_is_not_approximate actual_delta=0 predicted_range=[0,0]
+PASS debuffed_gold_sticker_is_not_approximate match=2 mismatch=0 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=8 deck=16
+SETUP hidden_gold_sticker_is_not_approximate hand=1 selected=1 ids_unique=1 sort_collisions=0 limit=5 blind=bl_small
+PREDICTION hidden_gold_sticker_is_not_approximate hand=High Card legal=true floor=16 expected=16 ceiling=16 money=[0,0] approximate=hidden_joker
+PLAY hidden_gold_sticker_is_not_approximate
+LIVE_SCORE hidden_gold_sticker_is_not_approximate actual=144
+RNG_CHECK case=hidden_gold_sticker_is_not_approximate changed=false
+LIVE_MONEY hidden_gold_sticker_is_not_approximate actual_delta=0 predicted_range=[0,0]
+ASSERT_FAIL case=hidden_gold_sticker_is_not_approximate an approximate prediction fell outside its reported bounds
+FAIL hidden_gold_sticker_is_not_approximate match=0 mismatch=0 approximate=2 rng_changed=false
+DRAW_RESERVE replenished=8 deck=16
+SETUP glass_destroy_reward hand=1 selected=1 ids_unique=1 sort_collisions=0 limit=5 blind=bl_small
+PREDICTION glass_destroy_reward hand=High Card legal=true floor=32 expected=32 ceiling=32 money=[8,8] approximate=
+PLAY glass_destroy_reward
+LIVE_SCORE glass_destroy_reward actual=32
+RNG_CHECK case=glass_destroy_reward changed=true
+LIVE_MONEY glass_destroy_reward actual_delta=0 predicted_range=[8,8]
+ASSERT_FAIL case=glass_destroy_reward live verifier recorded 1 exact mismatch(es)
+ASSERT_FAIL case=glass_destroy_reward an exact mismatch was written to verify.jsonl
+FAIL glass_destroy_reward match=1 mismatch=1 approximate=0 rng_changed=true
+DRAW_RESERVE replenished=8 deck=16
+SETUP glass_destroy_reward_with_oops_all_6s hand=1 selected=1 ids_unique=1 sort_collisions=0 limit=5 blind=bl_small
+PREDICTION glass_destroy_reward_with_oops_all_6s hand=High Card legal=true floor=32 expected=32 ceiling=32 money=[8,8] approximate=
+PLAY glass_destroy_reward_with_oops_all_6s
+LIVE_SCORE glass_destroy_reward_with_oops_all_6s actual=32
+RNG_CHECK case=glass_destroy_reward_with_oops_all_6s changed=true
+LIVE_MONEY glass_destroy_reward_with_oops_all_6s actual_delta=0 predicted_range=[8,8]
+ASSERT_FAIL case=glass_destroy_reward_with_oops_all_6s live verifier recorded 1 exact mismatch(es)
+ASSERT_FAIL case=glass_destroy_reward_with_oops_all_6s an exact mismatch was written to verify.jsonl
+FAIL glass_destroy_reward_with_oops_all_6s match=1 mismatch=1 approximate=0 rng_changed=true
+DRAW_RESERVE replenished=8 deck=16
+SETUP glass_never_break_blocks_reward hand=1 selected=1 ids_unique=1 sort_collisions=0 limit=5 blind=bl_small
+PREDICTION glass_never_break_blocks_reward hand=High Card legal=true floor=32 expected=32 ceiling=32 money=[0,0] approximate=
+PLAY glass_never_break_blocks_reward
+LIVE_SCORE glass_never_break_blocks_reward actual=32
+RNG_CHECK case=glass_never_break_blocks_reward changed=false
+LIVE_MONEY glass_never_break_blocks_reward actual_delta=0 predicted_range=[0,0]
+PASS glass_never_break_blocks_reward match=2 mismatch=0 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=8 deck=16
+SETUP secured_glass_blocks_reward hand=1 selected=1 ids_unique=1 sort_collisions=0 limit=5 blind=bl_small
+PREDICTION secured_glass_blocks_reward hand=High Card legal=true floor=32 expected=32 ceiling=32 money=[0,0] approximate=
+PLAY secured_glass_blocks_reward
+LIVE_SCORE secured_glass_blocks_reward actual=32
+RNG_CHECK case=secured_glass_blocks_reward changed=false
+LIVE_MONEY secured_glass_blocks_reward actual_delta=0 predicted_range=[0,0]
+PASS secured_glass_blocks_reward match=2 mismatch=0 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=8 deck=16
+SETUP glass_reward_only_once_with_retriggers hand=1 selected=1 ids_unique=1 sort_collisions=0 limit=5 blind=bl_small
+ASSERT_FAIL case=glass_reward_only_once_with_retriggers expected score=304 expected 128
+PREDICTION glass_reward_only_once_with_retriggers hand=High Card legal=true floor=304 expected=304 ceiling=304 money=[8,8] approximate=
+PLAY glass_reward_only_once_with_retriggers
+LIVE_SCORE glass_reward_only_once_with_retriggers actual=304
+RNG_CHECK case=glass_reward_only_once_with_retriggers changed=true
+LIVE_MONEY glass_reward_only_once_with_retriggers actual_delta=0 predicted_range=[8,8]
+ASSERT_FAIL case=glass_reward_only_once_with_retriggers live verifier recorded 1 exact mismatch(es)
+ASSERT_FAIL case=glass_reward_only_once_with_retriggers an exact mismatch was written to verify.jsonl
+FAIL glass_reward_only_once_with_retriggers match=1 mismatch=1 approximate=0 rng_changed=true
+DRAW_RESERVE replenished=8 deck=16
+SETUP reshuffled_bonus_card_multiplier hand=1 selected=1 ids_unique=1 sort_collisions=0 limit=5 blind=bl_small
+PREDICTION reshuffled_bonus_card_multiplier hand=High Card legal=true floor=76 expected=76 ceiling=76 money=[0,0] approximate=
+PLAY reshuffled_bonus_card_multiplier
+LIVE_SCORE reshuffled_bonus_card_multiplier actual=76
+RNG_CHECK case=reshuffled_bonus_card_multiplier changed=false
+LIVE_MONEY reshuffled_bonus_card_multiplier actual_delta=0 predicted_range=[0,0]
+PASS reshuffled_bonus_card_multiplier match=2 mismatch=0 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=8 deck=16
+SETUP reshuffled_mult_card_multiplier hand=1 selected=1 ids_unique=1 sort_collisions=0 limit=5 blind=bl_small
+PREDICTION reshuffled_mult_card_multiplier hand=High Card legal=true floor=144 expected=144 ceiling=144 money=[0,0] approximate=
+PLAY reshuffled_mult_card_multiplier
+LIVE_SCORE reshuffled_mult_card_multiplier actual=144
+RNG_CHECK case=reshuffled_mult_card_multiplier changed=false
+LIVE_MONEY reshuffled_mult_card_multiplier actual_delta=0 predicted_range=[0,0]
+PASS reshuffled_mult_card_multiplier match=2 mismatch=0 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=8 deck=16
+SETUP reshuffled_foil_xchips hand=1 selected=1 ids_unique=1 sort_collisions=0 limit=5 blind=bl_small
+PREDICTION reshuffled_foil_xchips hand=High Card legal=true floor=32 expected=32 ceiling=32 money=[0,0] approximate=
+PLAY reshuffled_foil_xchips
+LIVE_SCORE reshuffled_foil_xchips actual=32
+RNG_CHECK case=reshuffled_foil_xchips changed=false
+LIVE_MONEY reshuffled_foil_xchips actual_delta=0 predicted_range=[0,0]
+PASS reshuffled_foil_xchips match=2 mismatch=0 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=8 deck=16
+SETUP reshuffled_holo_xmult hand=1 selected=1 ids_unique=1 sort_collisions=0 limit=5 blind=bl_small
+PREDICTION reshuffled_holo_xmult hand=High Card legal=true floor=32 expected=32 ceiling=32 money=[0,0] approximate=
+PLAY reshuffled_holo_xmult
+LIVE_SCORE reshuffled_holo_xmult actual=32
+RNG_CHECK case=reshuffled_holo_xmult changed=false
+LIVE_MONEY reshuffled_holo_xmult actual_delta=0 predicted_range=[0,0]
+PASS reshuffled_holo_xmult match=2 mismatch=0 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=8 deck=16
+SETUP reshuffled_polychrome_emult hand=1 selected=1 ids_unique=1 sort_collisions=0 limit=5 blind=bl_small
+PREDICTION reshuffled_polychrome_emult hand=High Card legal=true floor=400 expected=400 ceiling=400 money=[0,0] approximate=
+PLAY reshuffled_polychrome_emult
+LIVE_SCORE reshuffled_polychrome_emult actual=120
+RNG_CHECK case=reshuffled_polychrome_emult changed=false
+LIVE_MONEY reshuffled_polychrome_emult actual_delta=0 predicted_range=[0,0]
+ASSERT_FAIL case=reshuffled_polychrome_emult live verifier recorded 1 exact mismatch(es)
+ASSERT_FAIL case=reshuffled_polychrome_emult an exact mismatch was written to verify.jsonl
+FAIL reshuffled_polychrome_emult match=1 mismatch=1 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=8 deck=16
+SETUP reshuffled_base_deck_halves_chips hand=2 selected=2 ids_unique=2 sort_collisions=0 limit=5 blind=bl_small
+PREDICTION reshuffled_base_deck_halves_chips hand=Pair legal=true floor=54 expected=54 ceiling=54 money=[0,0] approximate=
+PLAY reshuffled_base_deck_halves_chips
+LIVE_SCORE reshuffled_base_deck_halves_chips actual=54
+RNG_CHECK case=reshuffled_base_deck_halves_chips changed=false
+LIVE_MONEY reshuffled_base_deck_halves_chips actual_delta=0 predicted_range=[0,0]
+PASS reshuffled_base_deck_halves_chips match=2 mismatch=0 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=8 deck=16
+SETUP reshuffled_white_sticker_applies_to_joker hand=1 selected=1 ids_unique=1 sort_collisions=0 limit=5 blind=bl_small
+PREDICTION reshuffled_white_sticker_applies_to_joker hand=High Card legal=true floor=21 expected=21 ceiling=21 money=[0,0] approximate=
+PLAY reshuffled_white_sticker_applies_to_joker
+LIVE_SCORE reshuffled_white_sticker_applies_to_joker actual=21
+RNG_CHECK case=reshuffled_white_sticker_applies_to_joker changed=false
+LIVE_MONEY reshuffled_white_sticker_applies_to_joker actual_delta=0 predicted_range=[0,0]
+PASS reshuffled_white_sticker_applies_to_joker match=2 mismatch=0 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=8 deck=16
+SETUP reshuffled_stone_permanent_xchips_stack hand=1 selected=1 ids_unique=1 sort_collisions=0 limit=5 blind=bl_small
+PREDICTION reshuffled_stone_permanent_xchips_stack hand=High Card legal=true floor=15 expected=15 ceiling=15 money=[0,0] approximate=
+PLAY reshuffled_stone_permanent_xchips_stack
+LIVE_SCORE reshuffled_stone_permanent_xchips_stack actual=15
+RNG_CHECK case=reshuffled_stone_permanent_xchips_stack changed=false
+LIVE_MONEY reshuffled_stone_permanent_xchips_stack actual_delta=0 predicted_range=[0,0]
+PASS reshuffled_stone_permanent_xchips_stack match=2 mismatch=0 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=8 deck=16
+SETUP reshuffled_stone_joker_multiplies_chips hand=1 selected=1 ids_unique=1 sort_collisions=0 limit=5 blind=bl_small
+PREDICTION reshuffled_stone_joker_multiplies_chips hand=High Card legal=true floor=20 expected=20 ceiling=20 money=[0,0] approximate=
+PLAY reshuffled_stone_joker_multiplies_chips
+LIVE_SCORE reshuffled_stone_joker_multiplies_chips actual=12
+RNG_CHECK case=reshuffled_stone_joker_multiplies_chips changed=false
+LIVE_MONEY reshuffled_stone_joker_multiplies_chips actual_delta=0 predicted_range=[0,0]
+PASS reshuffled_stone_joker_multiplies_chips match=2 mismatch=0 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=8 deck=16
+SETUP steel_custom_held_xmult hand=2 selected=1 ids_unique=1 sort_collisions=0 limit=5 blind=bl_small
+PREDICTION steel_custom_held_xmult hand=High Card legal=true floor=32 expected=32 ceiling=32 money=[0,0] approximate=
+PLAY steel_custom_held_xmult
+LIVE_SCORE steel_custom_held_xmult actual=32
+RNG_CHECK case=steel_custom_held_xmult changed=false
+LIVE_MONEY steel_custom_held_xmult actual_delta=0 predicted_range=[0,0]
+PASS steel_custom_held_xmult match=2 mismatch=0 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=7 deck=16
+SETUP steel_custom_xmult_when_played hand=1 selected=1 ids_unique=1 sort_collisions=0 limit=5 blind=bl_small
+PREDICTION steel_custom_xmult_when_played hand=High Card legal=true floor=32 expected=32 ceiling=32 money=[0,0] approximate=
+PLAY steel_custom_xmult_when_played
+LIVE_SCORE steel_custom_xmult_when_played actual=32
+RNG_CHECK case=steel_custom_xmult_when_played changed=false
+LIVE_MONEY steel_custom_xmult_when_played actual_delta=0 predicted_range=[0,0]
+PASS steel_custom_xmult_when_played match=2 mismatch=0 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=8 deck=16
+SETUP steel_no_debuff_blocks_plant_reapplication hand=1 selected=1 ids_unique=1 sort_collisions=0 limit=5 blind=bl_plant
+PREDICTION steel_no_debuff_blocks_plant_reapplication hand=High Card legal=true floor=15 expected=15 ceiling=15 money=[0,0] approximate=
+PLAY steel_no_debuff_blocks_plant_reapplication
+LIVE_SCORE steel_no_debuff_blocks_plant_reapplication actual=15
+RNG_CHECK case=steel_no_debuff_blocks_plant_reapplication changed=false
+LIVE_MONEY steel_no_debuff_blocks_plant_reapplication actual_delta=0 predicted_range=[0,0]
+PASS steel_no_debuff_blocks_plant_reapplication match=2 mismatch=0 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=8 deck=16
+SETUP psychic_rejects_four_cards hand=6 selected=4 ids_unique=4 sort_collisions=0 limit=6 blind=bl_psychic
+PREDICTION psychic_rejects_four_cards hand=Pair legal=false floor=0 expected=0 ceiling=0 money=[-0,-0] approximate=
+PLAY psychic_rejects_four_cards
+LIVE_SCORE psychic_rejects_four_cards actual=0
+RNG_CHECK case=psychic_rejects_four_cards changed=false
+LIVE_MONEY psychic_rejects_four_cards actual_delta=0 predicted_range=[-0,-0]
+PASS psychic_rejects_four_cards match=2 mismatch=0 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=6 deck=16
+SETUP psychic_allows_exactly_five_cards hand=6 selected=5 ids_unique=5 sort_collisions=0 limit=6 blind=bl_psychic
+PREDICTION psychic_allows_exactly_five_cards hand=Pair legal=true floor=64 expected=64 ceiling=64 money=[0,0] approximate=
+PLAY psychic_allows_exactly_five_cards
+LIVE_SCORE psychic_allows_exactly_five_cards actual=64
+RNG_CHECK case=psychic_allows_exactly_five_cards changed=false
+LIVE_MONEY psychic_allows_exactly_five_cards actual_delta=0 predicted_range=[0,0]
+PASS psychic_allows_exactly_five_cards match=2 mismatch=0 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=7 deck=16
+SETUP psychic_rejects_six_cards_in_reshuffled hand=6 selected=6 ids_unique=6 sort_collisions=0 limit=6 blind=bl_psychic
+PREDICTION psychic_rejects_six_cards_in_reshuffled hand=Pair legal=false floor=0 expected=0 ceiling=0 money=[-0,-0] approximate=
+PLAY psychic_rejects_six_cards_in_reshuffled
+LIVE_SCORE psychic_rejects_six_cards_in_reshuffled actual=0
+RNG_CHECK case=psychic_rejects_six_cards_in_reshuffled changed=false
+LIVE_MONEY psychic_rejects_six_cards_in_reshuffled actual_delta=0 predicted_range=[-0,-0]
+PASS psychic_rejects_six_cards_in_reshuffled match=2 mismatch=0 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=8 deck=16
+SETUP vampire_reapplies_suit_blind_after_transformation hand=1 selected=1 ids_unique=1 sort_collisions=0 limit=5 blind=bl_goad
+ASSERT_FAIL case=vampire_reapplies_suit_blind_after_transformation expected score=5.5 expected 5
+PREDICTION vampire_reapplies_suit_blind_after_transformation hand=High Card legal=true floor=5.5 expected=5.5 ceiling=5.5 money=[0,0] approximate=
+PLAY vampire_reapplies_suit_blind_after_transformation
+LIVE_SCORE vampire_reapplies_suit_blind_after_transformation actual=5
+RNG_CHECK case=vampire_reapplies_suit_blind_after_transformation changed=false
+ASSERT_FAIL case=vampire_reapplies_suit_blind_after_transformation post-play center=m_bonus expected c_base
+LIVE_MONEY vampire_reapplies_suit_blind_after_transformation actual_delta=0 predicted_range=[0,0]
+FAIL vampire_reapplies_suit_blind_after_transformation match=2 mismatch=0 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=8 deck=16
+SETUP vampire_reapplies_pillar_after_transformation hand=1 selected=1 ids_unique=1 sort_collisions=0 limit=5 blind=bl_pillar
+ASSERT_FAIL case=vampire_reapplies_pillar_after_transformation expected score=5.5 expected 5
+PREDICTION vampire_reapplies_pillar_after_transformation hand=High Card legal=true floor=5.5 expected=5.5 ceiling=5.5 money=[0,0] approximate=
+PLAY vampire_reapplies_pillar_after_transformation
+LIVE_SCORE vampire_reapplies_pillar_after_transformation actual=5
+RNG_CHECK case=vampire_reapplies_pillar_after_transformation changed=false
+ASSERT_FAIL case=vampire_reapplies_pillar_after_transformation post-play center=m_bonus expected c_base
+LIVE_MONEY vampire_reapplies_pillar_after_transformation actual_delta=0 predicted_range=[0,0]
+FAIL vampire_reapplies_pillar_after_transformation match=2 mismatch=0 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=8 deck=16
+SETUP vampire_reapplies_final_leaf_after_transformation hand=1 selected=1 ids_unique=1 sort_collisions=0 limit=5 blind=bl_final_leaf
+ASSERT_FAIL case=vampire_reapplies_final_leaf_after_transformation expected score=5.5 expected 5
+PREDICTION vampire_reapplies_final_leaf_after_transformation hand=High Card legal=true floor=5.5 expected=5.5 ceiling=5.5 money=[0,0] approximate=
+PLAY vampire_reapplies_final_leaf_after_transformation
+LIVE_SCORE vampire_reapplies_final_leaf_after_transformation actual=5
+RNG_CHECK case=vampire_reapplies_final_leaf_after_transformation changed=false
+ASSERT_FAIL case=vampire_reapplies_final_leaf_after_transformation post-play center=m_bonus expected c_base
+LIVE_MONEY vampire_reapplies_final_leaf_after_transformation actual_delta=0 predicted_range=[0,0]
+FAIL vampire_reapplies_final_leaf_after_transformation match=2 mismatch=0 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=8 deck=16
+SETUP vampire_strips_stone_king_then_plant_redebuffs hand=1 selected=1 ids_unique=1 sort_collisions=0 limit=5 blind=bl_plant
+ASSERT_FAIL case=vampire_strips_stone_king_then_plant_redebuffs expected score=5.5 expected 5
+PREDICTION vampire_strips_stone_king_then_plant_redebuffs hand=High Card legal=true floor=5.5 expected=5.5 ceiling=5.5 money=[0,0] approximate=
+PLAY vampire_strips_stone_king_then_plant_redebuffs
+LIVE_SCORE vampire_strips_stone_king_then_plant_redebuffs actual=5.5
+RNG_CHECK case=vampire_strips_stone_king_then_plant_redebuffs changed=false
+LIVE_MONEY vampire_strips_stone_king_then_plant_redebuffs actual_delta=0 predicted_range=[0,0]
+FAIL vampire_strips_stone_king_then_plant_redebuffs match=2 mismatch=0 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=8 deck=16
+SETUP midas_mask_transformation_reapplies_plant hand=1 selected=1 ids_unique=1 sort_collisions=0 limit=5 blind=bl_plant
+PREDICTION midas_mask_transformation_reapplies_plant hand=High Card legal=true floor=5 expected=5 ceiling=5 money=[0,0] approximate=
+PLAY midas_mask_transformation_reapplies_plant
+LIVE_SCORE midas_mask_transformation_reapplies_plant actual=5
+RNG_CHECK case=midas_mask_transformation_reapplies_plant changed=false
+ASSERT_FAIL case=midas_mask_transformation_reapplies_plant post-play center=c_base expected m_gold
+LIVE_MONEY midas_mask_transformation_reapplies_plant actual_delta=0 predicted_range=[0,0]
+FAIL midas_mask_transformation_reapplies_plant match=2 mismatch=0 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=8 deck=16
+SETUP search_selects_six_card_straighter hand=6 selected=0 ids_unique=0 sort_collisions=0 limit=6 blind=bl_small
+SEARCH search_selects_six_card_straighter hand=Straighter cards=6 expected=9380 ids=5630,5635,5640,5645,5650,5655 tags=
+PREDICTION search_selects_six_card_straighter hand=Straighter legal=true floor=9380 expected=9380 ceiling=9380 money=[0,0] approximate=
+PLAY search_selects_six_card_straighter
+LIVE_SCORE search_selects_six_card_straighter actual=9380
+RNG_CHECK case=search_selects_six_card_straighter changed=false
+LIVE_MONEY search_selects_six_card_straighter actual_delta=0 predicted_range=[0,0]
+PASS search_selects_six_card_straighter match=2 mismatch=0 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=8 deck=16
+SETUP search_selects_seven_card_straightest hand=7 selected=0 ids_unique=0 sort_collisions=0 limit=7 blind=bl_small
+SEARCH search_selects_seven_card_straightest hand=Straightest cards=7 expected=18720 ids=5815,5820,5825,5830,5835,5840,5845 tags=
+PREDICTION search_selects_seven_card_straightest hand=Straightest legal=true floor=18720 expected=18720 ceiling=18720 money=[0,0] approximate=
+PLAY search_selects_seven_card_straightest
+LIVE_SCORE search_selects_seven_card_straightest actual=18720
+RNG_CHECK case=search_selects_seven_card_straightest changed=false
+LIVE_MONEY search_selects_seven_card_straightest actual_delta=0 predicted_range=[0,0]
+PASS search_selects_seven_card_straightest match=2 mismatch=0 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=8 deck=16
+SETUP search_resolves_duplicate_sort_ids_by_runtime_id hand=3 selected=0 ids_unique=0 sort_collisions=1 limit=5 blind=bl_small
+SEARCH search_resolves_duplicate_sort_ids_by_runtime_id hand=Pair cards=2 expected=64 ids=5981,5986 tags=
+PREDICTION search_resolves_duplicate_sort_ids_by_runtime_id hand=Pair legal=true floor=64 expected=64 ceiling=64 money=[0,0] approximate=
+PLAY search_resolves_duplicate_sort_ids_by_runtime_id
+LIVE_SCORE search_resolves_duplicate_sort_ids_by_runtime_id actual=64
+RNG_CHECK case=search_resolves_duplicate_sort_ids_by_runtime_id changed=false
+LIVE_MONEY search_resolves_duplicate_sort_ids_by_runtime_id actual_delta=0 predicted_range=[0,0]
+PASS search_resolves_duplicate_sort_ids_by_runtime_id match=2 mismatch=0 approximate=0 rng_changed=false
+DRAW_RESERVE replenished=7 deck=16
+SETUP search_scopes_wild_approximation_to_scored_cards hand=3 selected=0 ids_unique=0 sort_collisions=0 limit=5 blind=bl_small
+SEARCH search_scopes_wild_approximation_to_scored_cards hand=Pair cards=2 expected=64 ids=6097,6102 tags=
+PREDICTION search_scopes_wild_approximation_to_scored_cards hand=Pair legal=true floor=64 expected=64 ceiling=64 money=[0,0] approximate=
+PLAY search_scopes_wild_approximation_to_scored_cards
+LIVE_SCORE search_scopes_wild_approximation_to_scored_cards actual=64
+RNG_CHECK case=search_scopes_wild_approximation_to_scored_cards changed=false
+LIVE_MONEY search_scopes_wild_approximation_to_scored_cards actual_delta=0 predicted_range=[0,0]
+PASS search_scopes_wild_approximation_to_scored_cards match=2 mismatch=0 approximate=0 rng_changed=false
+COMPLETE reason=complete cases=49 passed=38 failed=11 assertions_failed=19 match=86 mismatch=4 approximate=6 rng_changed_plays=5 runs=1
