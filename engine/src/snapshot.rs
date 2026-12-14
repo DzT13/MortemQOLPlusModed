@@ -270,7 +270,6 @@ pub struct Consumable {
     pub key: String,
 }
 
-
 /// Optional Balatro: Reshuffled run data. Absent in Vanilla snapshots.
 #[derive(Debug, Clone, Deserialize, Default)]
 pub struct Reshuffled {

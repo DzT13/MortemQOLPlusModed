@@ -152,11 +152,8 @@ fn selections(s: &Snapshot) -> Vec<Vec<usize>> {
     let free: Vec<usize> =
         (0..s.hand.len()).filter(|&i| !s.hand[i].forced && !s.hand[i].hidden).collect();
     let mut out = Vec::new();
-    let max_cards = if s.reshuffled.enabled {
-        s.reshuffled.max_played_cards.clamp(1, 7)
-    } else {
-        5
-    };
+    let max_cards =
+        if s.reshuffled.enabled { s.reshuffled.max_played_cards.clamp(1, 7) } else { 5 };
     let room = max_cards.saturating_sub(forced.len());
     fn walk(
         free: &[usize],

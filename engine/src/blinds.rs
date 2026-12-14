@@ -11,11 +11,7 @@ pub fn debuffs_hand(s: &Snapshot, hand: &str, played_count: usize) -> bool {
     if active(s, "bl_psychic") {
         // Vanilla's h_size_ge = 5 is a lower bound. Reshuffled also sets
         // h_size_le = 5, so its Psychic blind requires exactly five cards.
-        let invalid_size = if s.reshuffled.enabled {
-            played_count != 5
-        } else {
-            played_count < 5
-        };
+        let invalid_size = if s.reshuffled.enabled { played_count != 5 } else { played_count < 5 };
         if invalid_size {
             return true;
         }
@@ -53,17 +49,13 @@ pub fn flint_active(s: &Snapshot) -> bool {
     active(s, "bl_flint")
 }
 
-
 /// Whether the active blind would debuff a playing card after Card:set_ability
 /// re-evaluates it. Vampire strips enhancements during context.before, and the
 /// game immediately calls Blind:debuff_card on each transformed card.
 pub fn debuffs_after_ability_change(s: &Snapshot, card: &Card, rules: &Rules) -> bool {
     // Reshuffled wraps Card:set_debuff: Steel Cards ignore debuff attempts while this
     // win bonus is active, including the re-debuff after Card:set_ability.
-    if s.reshuffled.enabled
-        && s.reshuffled.effects.steel_no_debuff
-        && card.has_enh("m_steel")
-    {
+    if s.reshuffled.enabled && s.reshuffled.effects.steel_no_debuff && card.has_enh("m_steel") {
         return false;
     }
     if s.blind.disabled {

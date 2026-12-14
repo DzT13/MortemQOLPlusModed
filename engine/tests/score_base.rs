@@ -53,7 +53,6 @@ fn reshuffled_hand_exact(
     close(expected_score, (base_chips + played_card_chips) * base_mult);
 }
 
-
 #[test]
 fn pair_of_aces_level_1() {
     let r = score(&snap("AS AH KD"), &[0, 1]);
@@ -712,7 +711,6 @@ fn reshuffled_stone_permanent_x_chips_stack_multiplicatively() {
     exact(&v, &[0], 15.0);
 }
 
-
 #[test]
 fn reshuffled_glass_shatter_does_not_pay_dissolve_reward() {
     let mut v = snap_json("AS");
@@ -844,15 +842,11 @@ fn reshuffled_steel_no_debuff_blocks_blind_reapplication() {
     let snapshot = to_snapshot(&v);
     let card = snapshot.hand[0].clone();
     let rules = mortemqol_engine::jokers::rules(&snapshot);
-    assert!(!mortemqol_engine::blinds::debuffs_after_ability_change(
-        &snapshot, &card, &rules
-    ));
+    assert!(!mortemqol_engine::blinds::debuffs_after_ability_change(&snapshot, &card, &rules));
 
     v["reshuffled"]["effects"]["steel_no_debuff"] = json!(false);
     let snapshot = to_snapshot(&v);
     let card = snapshot.hand[0].clone();
     let rules = mortemqol_engine::jokers::rules(&snapshot);
-    assert!(mortemqol_engine::blinds::debuffs_after_ability_change(
-        &snapshot, &card, &rules
-    ));
+    assert!(mortemqol_engine::blinds::debuffs_after_ability_change(&snapshot, &card, &rules));
 }

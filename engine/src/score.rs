@@ -122,7 +122,11 @@ impl Chance for ModeChance {
         let ordinary = *mult * 1.5;
         let powered = if *mult > 0.0 {
             let raised = mult.powf(power);
-            if raised == *mult { ordinary } else { raised }
+            if raised == *mult {
+                ordinary
+            } else {
+                raised
+            }
         } else {
             ordinary
         };
@@ -327,9 +331,10 @@ pub fn approximate_tags(s: &Snapshot, scored_wild: Option<bool>) -> Vec<String> 
             // Reshuffled's Wild Card rolls a per-card bonus; its seed is not in the snapshot.
             push_unique(&mut tags, "reshuffled_wild_card".to_string());
         }
-        if s.jokers.iter().any(|joker| {
-            !joker.debuff && !joker.hidden && joker.stake.as_deref() == Some("gold")
-        }) {
+        if s.jokers
+            .iter()
+            .any(|joker| !joker.debuff && !joker.hidden && joker.stake.as_deref() == Some("gold"))
+        {
             push_unique(&mut tags, "reshuffled_gold_sticker".to_string());
         }
     }
@@ -476,7 +481,6 @@ fn score_played_card(ctx: &mut ScoreCtx, i: usize) {
         apply_edition(ctx, card.ed.as_deref());
         jokers::per_card(ctx, i, lucky_p);
     }
-
 }
 
 fn score_held_card(ctx: &mut ScoreCtx, i: usize) {
@@ -487,11 +491,8 @@ fn score_held_card(ctx: &mut ScoreCtx, i: usize) {
     let reps = 1 + u32::from(ctx.held[i].is_seal("Red")) + jokers::held_repetitions(ctx);
     for _ in 0..reps {
         if steel {
-            let x = if ctx.s.reshuffled.enabled {
-                ctx.s.reshuffled.effects.steel_xmult
-            } else {
-                1.5
-            };
+            let x =
+                if ctx.s.reshuffled.enabled { ctx.s.reshuffled.effects.steel_xmult } else { 1.5 };
             ctx.x_mult(x);
         }
         jokers::held_card(ctx, i);
