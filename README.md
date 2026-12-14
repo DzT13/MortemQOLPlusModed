@@ -76,6 +76,8 @@ Hover over the label for the reason. It appears when the result cannot be exact:
 
 The calculator automatically detects Balatro: Reshuffled through its BRS runtime API. No profile toggle is required: without Reshuffled, the engine uses the original Vanilla rules. In Reshuffled runs it reads the live poker-hand levels and current run modifiers, evaluates the nine added poker hands (including six- and seven-card hands), and applies supported changes to Stone, Glass, Steel, Bonus and Mult cards, Stone Joker, card/Joker editions, enhancement retriggers, and stake stickers.
 
+The play calculator also models Glass Card destruction rewards as a probability range, including Reshuffled's Glass odds, Glass Never Break upgrade, destroy-dollar reward, and secured-card protection. Steel Card debuff immunity is respected when the engine replays blind debuffs after an ability change.
+
 Two effects are explicitly approximate: Reshuffled Wild Cards choose a seeded random scoring bonus that is not included in the snapshot, and Gold stake stickers retrigger a Joker calculation whose full ordering is not currently reproduced. Other unsupported custom content continues to be reported through the normal Approximate warning.
 
 ### Limits
