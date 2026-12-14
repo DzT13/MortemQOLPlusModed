@@ -66,6 +66,10 @@ pub struct Card {
     #[serde(default)]
     pub enh: Option<String>,
     #[serde(default)]
+    pub extra_enhancement: bool,
+    #[serde(default)]
+    pub border: Option<String>,
+    #[serde(default)]
     pub ed: Option<String>,
     #[serde(default)]
     pub seal: Option<String>,

@@ -136,6 +136,20 @@ function tests.enhancement_edition_seal_and_perma()
   assert(h.forced == true)
 end
 
+function tests.additional_enhancements_and_borders_are_visible_to_approximations()
+  G = fake.new()
+  local c = G.hand.cards[1]
+  c.ability.extra_enhancement = { m_mult = true }
+  c.ability.brs_border = "brs_infected"
+  local h = MQOL.snapshot.build().hand[1]
+  assert(h.extra_enhancement == true)
+  assert(h.border == "brs_infected")
+  c.ability.extra_enhancement = nil
+  c.ability.brs_border = nil
+  h = MQOL.snapshot.build().hand[1]
+  assert(h.extra_enhancement == false and h.border == nil)
+end
+
 function tests.unenhanced_card_has_no_enh()
   G = fake.new()
   assert(MQOL.snapshot.build().hand[1].enh == nil)

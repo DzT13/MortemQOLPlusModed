@@ -294,6 +294,9 @@ pub fn approximate_tags(s: &Snapshot, scored_wild: Option<bool>) -> Vec<String> 
         if card.hidden {
             push_unique(&mut tags, "hidden_card".to_string());
         }
+        if card.extra_enhancement {
+            push_unique(&mut tags, "reshuffled_extra_enhancement".to_string());
+        }
         if let Some(e) = card.enh.as_deref().filter(|e| !KNOWN_ENHANCEMENTS.contains(e)) {
             push_unique(&mut tags, format!("unknown_enhancement:{e}"));
         }
@@ -659,6 +662,14 @@ pub fn score_play(s: &Snapshot, play: &[usize], order: &[usize]) -> Scored {
         money_expected: 0.0,
         money_ceiling: 0.0,
     };
+    if s.reshuffled.enabled
+        && s.reshuffled.effects.destroy_dollars > 0.0
+        && play.iter().any(|&i| s.hand[i].border.as_deref() == Some("brs_infected"))
+    {
+        // Infected triggers a post-play Card:start_dissolve; its seeded
+        // roll and delayed money payout are not available pre-play.
+        push_unique(&mut out.approximate, "reshuffled_infected_dissolve_money".to_string());
+    }
     if hand_blocked {
         out.legal = false;
         let money = jokers::debuffed_hand_money(s, order);

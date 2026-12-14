@@ -57,6 +57,10 @@ local function hand_card(card)
     nominal = number_or(card.base and card.base.nominal, 0),
     played_this_ante = ability.played_this_ante and true or false,
     enh = center and center.set == "Enhanced" and center.key or nil,
+    -- Additional Steamodded enhancements are not captured by the primary 'enh'.
+    extra_enhancement = ability.extra_enhancement ~= nil and ability.extra_enhancement ~= false,
+    -- Infected borders can dissolve after scoring and trigger destroy_dollars.
+    border = type(ability.brs_border) == "string" and ability.brs_border or nil,
     ed = edition_key(card),
     seal = card.seal,
     secured = is_secured(card),

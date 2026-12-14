@@ -174,6 +174,42 @@ fn reshuffled_polychrome_exponent_only_marks_scored_editions_approximate() {
 }
 
 #[test]
+fn extra_enhancement_is_not_reported_as_exact() {
+    let mut v = snap_json("AS");
+    v["hand"][0]["extra_enhancement"] = json!(true);
+    let r = score(&to_snapshot(&v), &[0]);
+    assert!(r.approximate.contains(&"reshuffled_extra_enhancement".to_string()));
+}
+
+#[test]
+fn infected_border_with_dissolve_reward_marks_money_approximate() {
+    let mut v = snap_json("AS KH");
+    v["reshuffled"] = json!({
+        "enabled": true,
+        "effects": {"destroy_dollars": 8.0}
+    });
+    v["hand"][0]["border"] = json!("brs_infected");
+    let scored = score(&to_snapshot(&v), &[0]);
+    assert!(scored.approximate.contains(&"reshuffled_infected_dissolve_money".to_string()));
+    // An infected card may dissolve only after scoring, not as an automatic
+    // unconditional play payout.
+    close(scored.money_expected, 0.0);
+
+    let held = score(&to_snapshot(&v), &[1]);
+    assert!(!held.approximate.contains(&"reshuffled_infected_dissolve_money".to_string()));
+}
+
+#[test]
+fn infected_border_without_destroy_reward_does_not_affect_scoring_exactness() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({"enabled": true});
+    v["hand"][0]["border"] = json!("brs_infected");
+    let r = score(&to_snapshot(&v), &[0]);
+    assert!(!r.approximate.contains(&"reshuffled_infected_dissolve_money".to_string()));
+    close(r.expected, 16.0);
+}
+
+#[test]
 fn polychrome_x1_5() {
     let mut v = snap_json("AS");
     v["hand"][0]["ed"] = json!("e_polychrome");

@@ -45,6 +45,9 @@ end
 local function has_unbounded_effect(prediction)
   for _, tag in ipairs(prediction.approximate or {}) do
     if tag == "hidden_joker" or tag == "hidden_card" or tag == "reshuffled_gold_sticker"
+      or tag == "reshuffled_polychrome_runtime_mult"
+      or tag == "reshuffled_extra_enhancement"
+      or tag == "reshuffled_infected_dissolve_money"
       or tag:match("^unknown_") then
       return true
     end
