@@ -409,6 +409,42 @@ fn debuffed_gold_sticker_joker_does_not_mark_play_approximate() {
 }
 
 #[test]
+fn vampire_reapplies_plant_face_debuff_after_stripping_stone_card() {
+    let mut v = snap_json("KD JC 5H 3H 2D");
+    v["reshuffled"] = json!({"enabled": true});
+    v["blind"] = json!({
+        "key": "bl_plant",
+        "disabled": false,
+        "target": 1e300,
+        "debuff": {"is_face": "face"}
+    });
+    v["hand"][0]["enh"] = json!("m_stone");
+    v["hand"][0]["value"] = json!("King");
+    v["hand"][0]["nominal"] = json!(10);
+    v["hand"][1]["debuff"] = json!(true);
+    v["hand"][1]["value"] = json!("Jack");
+    v["hand"][1]["nominal"] = json!(10);
+    v["jokers"] = json!([
+        {"id": 100, "key": "j_vampire", "rarity": 2, "ab": {"extra": 0.1, "x_mult": 1}},
+        {"id": 101, "key": "j_photograph", "rarity": 1, "ed": "e_holo", "ab": {"extra": 2}},
+        {"id": 102, "key": "j_matador", "rarity": 2, "ab": {"extra": 8, "mult": 1}},
+        {"id": 103, "key": "j_fibonacci", "rarity": 2, "ab": {"extra": 8, "mult": 10}},
+        {"id": 104, "key": "j_green_joker", "rarity": 1, "ab": {"extra": {"hand_add": 1, "discard_sub": 1}, "mult": 0}}
+    ]);
+
+    let r = score(&to_snapshot(&v), &[0, 1, 2, 3, 4]);
+    assert_eq!(r.hand, "High Card");
+    assert_eq!(r.scored, vec![1, 2]);
+    close(r.floor, 60.5);
+    close(r.expected, 60.5);
+    close(r.ceiling, 60.5);
+    close(r.money_floor, 8.0);
+    close(r.money_expected, 8.0);
+    close(r.money_ceiling, 8.0);
+    assert!(!r.has_chance);
+}
+
+#[test]
 fn vampire_stripping_reshuffled_wild_avoids_false_approximation() {
     let mut v = snap_json("AS");
     v["reshuffled"] = json!({"enabled": true, "effects": {"wild_pick": 1}});
