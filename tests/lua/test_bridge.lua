@@ -24,10 +24,8 @@ if ffi.os == "OSX" then assert(err:find("quarantine"), "should hint at quarantin
 bridge._loader = real_loader
 
 -- the real library loads from the mod's native folder
-local tmp = os.tmpname(); os.remove(tmp)
-local sub = ffi.os == "OSX" and "macos" or "windows"
-local name = ffi.os == "OSX" and "libmortemqol_engine.dylib" or "mortemqol_engine.dll"
-assert(os.execute(('mkdir -p "%s/native/%s" && cp "%s/%s" "%s/native/%s/"'):format(tmp, sub, arg[1], name, tmp, sub)) == 0)
+local native_test = dofile("tests/lua/native_test.lua")
+local tmp = native_test.stage(assert(arg[1], "library directory required"))
 ok, err = bridge.load(tmp .. "/")
 assert(ok == true, "real library should load: " .. tostring(err))
 assert(bridge.available() == true)
@@ -36,5 +34,5 @@ assert(bridge.available() == true)
 local status, msg = bridge.score("{}")
 assert(status == -1 and type(msg) == "string" and #msg > 0, "score should report an error message")
 assert(bridge.search_poll(123456789) == -3, "unknown id should return -3")
-os.execute(('rm -rf "%s"'):format(tmp))
+native_test.cleanup(tmp)
 print("test_bridge: ok")
