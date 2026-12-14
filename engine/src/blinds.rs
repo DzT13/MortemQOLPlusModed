@@ -77,5 +77,5 @@ pub fn debuffs_after_ability_change(s: &Snapshot, card: &Card, rules: &Rules) ->
             return true;
         }
     }
-    s.blind.key == "bl_verdant_leaf"
+    s.blind.key == "bl_final_leaf"
 }
