@@ -938,3 +938,35 @@ fn two_wild_cards_have_joint_score_cash_outcomes() {
     close(r.money_expected, 1.5);
     close(r.money_ceiling, 6.0);
 }
+
+#[test]
+fn live_bonus_values_scale_without_scaling_permanent_chips() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({"enabled":true,"effects":{"bonus_card":2}});
+    v["hand"][0]["enh"] = json!("m_bonus");
+    v["hand"][0]["enhancement_data"] = json!({"bonus":35});
+    v["hand"][0]["perma"] = json!({"bonus":7});
+    exact(&v, &[0], 93.0);
+}
+
+#[test]
+fn wild_budget_is_explicit_for_three_red_seals() {
+    let mut v = snap_json("AS AH AD");
+    v["reshuffled"] = json!({"enabled":true,"effects":{"wild_pick":2}});
+    for c in v["hand"].as_array_mut().unwrap() {
+        c["enh"] = json!("m_wild");
+        c["seal"] = json!("Red");
+    }
+    let r = score(&to_snapshot(&v), &[0, 1, 2]);
+    assert!(r.approximate.iter().any(|t| t == "wild_budget"));
+    assert_eq!(r.wild_outcomes.len(), 256);
+    assert_eq!(r.confidence()["score"], "unsupported");
+}
+
+#[test]
+fn gold_held_king_replays_baron() {
+    let mut v = snap_json("AS KH");
+    v["reshuffled"] = json!({"enabled":true});
+    v["jokers"] = json!([{"id":100,"key":"j_baron","stake":"gold","ab":{"extra":1.5}}]);
+    close(score(&to_snapshot(&v), &[0]).expected, 36.0);
+}

@@ -438,6 +438,28 @@ pub fn run(s: &Snapshot, cancel: &dyn Fn() -> bool, publish: &mut dyn FnMut(Sear
     progress.current_order_expected = first.expected;
     publish(progress.result(1, false, Some(&first)));
 
+    // Charge Wild branches against the order budget. This is a workload
+    // estimate because copies and transformations can change the count.
+    let branch_cost = |play: &[usize]| {
+        if !s.reshuffled.enabled {
+            return 1;
+        }
+        let radix: usize = match s.reshuffled.effects.wild_pick {
+            2 => 6,
+            4 => 1,
+            _ => 4,
+        };
+        let mut cost: usize = 1;
+        for &i in play {
+            if s.hand[i].has_enh("m_wild") {
+                cost = (cost * radix).min(256);
+                if s.hand[i].is_seal("Red") {
+                    cost = (cost * radix).min(256);
+                }
+            }
+        }
+        cost
+    };
     // Stage 2: joker orders.
     if s.jokers.len() > 1 {
         if s.jokers.len() <= MAX_EXACT_JOKERS {
@@ -447,11 +469,22 @@ pub fn run(s: &Snapshot, cancel: &dyn Fn() -> bool, publish: &mut dyn FnMut(Sear
                 progress.order_exact = false;
                 progress.budget_hit = true;
             }
+            let mut budget = MAX_ORDER_EVALS;
             for candidate in candidates.iter_mut().take(limit) {
+                let cost = branch_cost(&candidate.play) * orders.len().saturating_sub(1);
+                if cost > budget {
+                    progress.order_exact = false;
+                    progress.budget_hit = true;
+                    break;
+                }
+                budget -= cost;
                 if cancel() {
                     return;
                 }
                 for order in orders.iter().skip(1) {
+                    if cancel() {
+                        return;
+                    }
                     let value = score_expected(s, &candidate.play, order);
                     if beats(objective, plain_rank(value), candidate.plain_rank()) {
                         candidate.expected = value.score;
@@ -490,12 +523,13 @@ pub fn run(s: &Snapshot, cancel: &dyn Fn() -> bool, publish: &mut dyn FnMut(Sear
             return;
         }
         let mut perm: Vec<_> = (0..candidate.play.len()).collect();
+        let cost = branch_cost(&candidate.play);
         while next_order(&mut perm) {
-            if remaining == 0 {
+            if remaining < cost {
                 progress.budget_hit = true;
                 break 'cards;
             }
-            remaining -= 1;
+            remaining -= cost;
             if cancel() {
                 return;
             }

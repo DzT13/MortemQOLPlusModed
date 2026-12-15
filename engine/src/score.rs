@@ -407,7 +407,10 @@ fn card_chips(card: &Card, s: &Snapshot) -> f64 {
         Some("m_stone") if s.reshuffled.enabled => bonus + s.reshuffled.effects.stone_flat,
         Some("m_stone") => 50.0 + bonus,
         Some("m_bonus") if s.reshuffled.enabled => {
-            chip_value(card) + 30.0 * s.reshuffled.effects.bonus_card + bonus
+            chip_value(card)
+                + card.enhancement_data["bonus"].as_f64().unwrap_or(30.0)
+                    * s.reshuffled.effects.bonus_card
+                + bonus
         }
         Some("m_bonus") => chip_value(card) + 30.0 + bonus,
         _ => chip_value(card) + bonus,
@@ -494,7 +497,8 @@ fn score_played_card(ctx: &mut ScoreCtx, i: usize) {
         let mut lucky_p = 0.0;
         match card.enh.as_deref() {
             Some("m_mult") if ctx.s.reshuffled.enabled => {
-                ctx.mult += 4.0 * ctx.s.reshuffled.effects.mult_card;
+                ctx.mult += card.enhancement_data["mult"].as_f64().unwrap_or(4.0)
+                    * ctx.s.reshuffled.effects.mult_card;
             }
             Some("m_mult") => ctx.mult += 4.0,
             Some("m_lucky") => {
@@ -967,6 +971,15 @@ fn transition_candidates(s: &Snapshot, play: &[usize]) -> Vec<Value> {
         let c = &s.hand[index];
         if c.hidden || c.secured {
             continue;
+        }
+        if c.has_enh("m_glass") && !c.debuff && !s.reshuffled.effects.glass_never_break {
+            let odds = s.reshuffled.effects.glass_odds;
+            let probability =
+                if odds > 0.0 { (2f64.powi(oops as i32) / odds).min(1.0) } else { 1.0 };
+            events.push(
+                json!({"source":c.id,"phase":"destroy_card","estimated_probability":probability,
+                "event":{"action":"shatter_if_still_glass","dollars":0}}),
+            );
         }
         let event = match c.border.as_deref() {
             Some("brs_mirrored") => json!({"action":"copy_to_deck","copy_border":null}),
