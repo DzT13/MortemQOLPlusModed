@@ -55,6 +55,10 @@ fn main() {
     let v = json!({"schema": 1, "hand": hand, "jokers": jokers, "levels": levels,
         "blind": {"key": "bl_small", "target": 300}, "deck": {"back": "b_red"},
         "round": {"hands_left": 4, "discards_left": 3, "dollars": 4}});
+    let mut v = v;
+    if std::env::args().any(|a| a == "--extended") {
+        v["reshuffled"] = json!({"enabled":true,"max_played_cards":7});
+    }
     let mut copier = v.clone();
     copier["jokers"][4] = json!({"id": 104, "key": "j_blueprint", "ab": {}});
     let with_copier = snapshot::parse(copier.to_string().as_bytes()).unwrap();

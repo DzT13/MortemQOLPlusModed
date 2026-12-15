@@ -8,6 +8,7 @@ function M.stage(dir)
   local windows = ffi.os == "Windows"
   local sub = windows and "windows" or "macos"
   local name = windows and "mortemqol_engine.dll" or "libmortemqol_engine.dylib"
+  if ffi.os == "Linux" then sub, name = "linux", "libmortemqol_engine.so" end
   if windows then tmp = tmp:gsub("/", "\\") end
   local dest = tmp .. (windows and "\\native\\" or "/native/") .. sub
   local cmd = windows and ('mkdir "%s"'):format(dest) or ('mkdir -p "%s"'):format(dest)
