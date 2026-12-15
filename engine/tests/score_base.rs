@@ -1051,3 +1051,29 @@ fn wild_and_space_have_conditional_path_weights_and_search_mean() {
         r.wild_outcomes.iter().zip(r.wild_probabilities).map(|(v, w)| v.score * w).sum(),
     );
 }
+
+#[test]
+fn gold_before_state_and_copy_ownership() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({"enabled":true});
+    v["jokers"] = json!([{"id":1,"key":"j_blueprint","stake":"gold"},
+        {"id":2,"key":"j_green_joker","stake":"gold","ab":{"mult":0,"extra":{"hand_add":1}}}]);
+    let r = score(&to_snapshot(&v), &[0]);
+    // Two uncopied mutations, four main evaluations reading +2 each.
+    close(r.expected, 16. * 9.);
+    assert!(r.approximate.iter().any(|tag| tag == "reshuffled_gold_sticker"));
+    v["jokers"][1] = json!({"id":2,"key":"j_todo_list","ab":{"to_do_poker_hand":"High Card"}});
+    close(score(&to_snapshot(&v), &[0]).money_expected, 12.);
+    v["jokers"][1] = json!({"id":2,"key":"j_hanging_chad","ab":{"extra":2}});
+    close(score(&to_snapshot(&v), &[0]).expected, 5. + 7. * 11.);
+}
+
+#[test]
+fn gold_space_retries_only_after_levelup() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({"enabled":true});
+    v["jokers"] = json!([{"id":2,"key":"j_space","stake":"gold","ab":{"extra":4}}]);
+    let r = score(&to_snapshot(&v), &[0]);
+    close(r.expected, 0.75 * 16. + 0.1875 * 52. + 0.0625 * 108.);
+    close(r.ceiling, 108.);
+}

@@ -702,9 +702,10 @@ fn binomial(n: u32, k: u32) -> f64 {
 }
 
 /// Space Joker's trigger count and chance for this order.
-fn space_chance(s: &Snapshot, order: &[usize]) -> (u32, f64) {
+fn space_chance(s: &Snapshot, order: &[usize]) -> (u32, u32, f64) {
     let oops = s.jokers.iter().filter(|j| j.is("j_oops") && !j.debuff).count();
-    (jokers::space_triggers(s, order), (2f64.powi(oops as i32) / jokers::space_odds(s)).min(1.0))
+    let (plain, gold) = jokers::space_triggers(s, order);
+    (plain + 2 * gold, gold, (2f64.powi(oops as i32) / jokers::space_odds(s)).min(1.0))
 }
 
 // Search uses the same branches but needs only the mean, without the
@@ -818,7 +819,7 @@ pub fn score_play(s: &Snapshot, play: &[usize], order: &[usize]) -> Scored {
         out.money_ceiling = money;
         return out;
     }
-    let (triggers, p) = space_chance(s, order);
+    let (triggers, gold, p) = space_chance(s, order);
     let run_at = |mode, k, outcomes: &mut Vec<Expected>| {
         wild_paths(mode, s.reshuffled.effects.wild_pick, true, outcomes, |chance| {
             run(s, play, order, &det, rules, chance, k)
@@ -883,7 +884,7 @@ pub fn score_play(s: &Snapshot, play: &[usize], order: &[usize]) -> Scored {
     let mut wild_used = false;
     let mut poly_used = false;
     let mut joint = true;
-    let mean = weighted_mean(triggers, p, |k, w| {
+    let mean = weighted_mean(triggers, gold, p, |k, w| {
         let start = out.wild_outcomes.len();
         let (result, _, wild, poly, sampled, other) =
             run_at(Mode::Expected, k, &mut out.wild_outcomes);
@@ -915,10 +916,29 @@ pub fn score_play(s: &Snapshot, play: &[usize], order: &[usize]) -> Scored {
 }
 
 /// The average over how many of `triggers` Space Joker level-ups fire.
-fn weighted_mean(triggers: u32, p: f64, mut at: impl FnMut(u32, f64) -> Expected) -> Expected {
+fn weighted_mean(
+    triggers: u32,
+    gold: u32,
+    p: f64,
+    mut at: impl FnMut(u32, f64) -> Expected,
+) -> Expected {
     let mut mean = Expected::default();
-    for k in 0..=triggers {
-        let w = binomial(triggers, k) * p.powi(k as i32) * (1.0 - p).powi((triggers - k) as i32);
+    let plain = triggers - 2 * gold;
+    let mut weights: Vec<_> = (0..=plain)
+        .map(|k| binomial(plain, k) * p.powi(k as i32) * (1.0 - p).powi((plain - k) as i32))
+        .collect();
+    // better_calc.toml only requests retriggers after a successful return.
+    for _ in 0..gold {
+        let mut next = vec![0.; weights.len() + 2];
+        for (k, w) in weights.into_iter().enumerate() {
+            next[k] += w * (1. - p);
+            next[k + 1] += w * p * (1. - p);
+            next[k + 2] += w * p * p;
+        }
+        weights = next;
+    }
+    for (k, w) in weights.into_iter().enumerate() {
+        let k = k as u32;
         let result = at(k, w);
         mean.score += w * result.score;
         mean.money += w * result.money;
@@ -934,7 +954,7 @@ pub fn score_expected(s: &Snapshot, play: &[usize], order: &[usize]) -> Expected
     if blinds::debuffs_hand(s, det.name, play.len()) {
         return Expected { score: 0.0, money: jokers::debuffed_hand_money(s, order) };
     }
-    let (triggers, p) = space_chance(s, order);
+    let (triggers, gold, p) = space_chance(s, order);
     let wild = s.reshuffled.enabled && det.scoring.iter().any(|&i| refs[i].has_enh("m_wild"));
     let at = |k| {
         if wild {
@@ -955,7 +975,7 @@ pub fn score_expected(s: &Snapshot, play: &[usize], order: &[usize]) -> Expected
     } else if p >= 1.0 {
         at(triggers)
     } else {
-        weighted_mean(triggers, p, |k, _| at(k))
+        weighted_mean(triggers, gold, p, |k, _| at(k))
     }
 }
 
@@ -973,8 +993,13 @@ pub fn run_with(
     if blinds::debuffs_hand(s, det.name, play.len()) {
         return Expected { score: 0.0, money: jokers::debuffed_hand_money(s, order) };
     }
-    let (triggers, p) = space_chance(s, order);
-    let fired = (0..triggers).filter(|_| chance.weight(p) >= 1.0).count() as u32;
+    let (triggers, gold, p) = space_chance(s, order);
+    let mut fired = (0..triggers - 2 * gold).filter(|_| chance.weight(p) >= 1.0).count() as u32;
+    for _ in 0..gold {
+        if chance.weight(p) >= 1. {
+            fired += 1 + u32::from(chance.weight(p) >= 1.);
+        }
+    }
     run(s, play, order, &det, rules, chance, fired)
 }
 

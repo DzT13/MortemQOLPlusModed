@@ -228,38 +228,65 @@ enum Context {
 
 // Steamodded evaluates the physical owner again, not the copied target's
 // sticker or the owner's separate pre/post edition contexts. Never recurse.
-// Before-phase mutations need per-ability triggered/no_retrigger evidence.
 fn evaluations(s: &Snapshot, owner: usize, context: Context) -> usize {
     let gold = s.reshuffled.enabled && s.jokers[owner].stake.as_deref() == Some("gold");
     1 + usize::from(gold && !matches!(context, Context::Before))
 }
 
-fn resolved_jokers(s: &Snapshot, order: &[usize], context: Context) -> Vec<(usize, bool)> {
-    let mut result = Vec::with_capacity(order.len());
-    for (pos, &owner) in order.iter().enumerate() {
-        if let Some(target) = resolve(s, order, pos) {
-            for _ in 0..evaluations(s, owner, context) {
-                result.push(target);
+fn resolved_jokers<'a>(
+    s: &'a Snapshot,
+    order: &'a [usize],
+    context: Context,
+) -> impl Iterator<Item = (usize, bool)> + 'a {
+    order.iter().enumerate().flat_map(move |(pos, &owner)| {
+        let target = resolve(s, order, pos);
+        let mut n = evaluations(s, owner, context);
+        // These before abilities return an effect on their successful branch.
+        // Re-evaluate their guard and mutate the same target state. Space
+        // requires a conditional second roll and is handled separately.
+        if let (Context::Before, Some((t, _))) = (context, target) {
+            if matches!(
+                s.jokers[t].key.as_deref(),
+                Some(
+                    "j_green_joker"
+                        | "j_square"
+                        | "j_runner"
+                        | "j_trousers"
+                        | "j_ride_the_bus"
+                        | "j_obelisk"
+                        | "j_todo_list"
+                        | "j_dna"
+                        | "j_midas_mask"
+                        | "j_vampire"
+                )
+            ) {
+                n = evaluations(s, owner, Context::Main);
             }
         }
-    }
-    result
+        std::iter::repeat_n(target, n).flatten()
+    })
 }
 
 /// Money from context.debuffed_hand: only Matador pays on a blocked hand.
 pub fn debuffed_hand_money(s: &Snapshot, order: &[usize]) -> f64 {
     resolved_jokers(s, order, Context::Debuffed)
-        .iter()
         .filter(|(t, _)| s.jokers[*t].is("j_matador"))
-        .map(|(t, _)| s.jokers[*t].extra(8.0))
+        .map(|(t, _)| s.jokers[t].extra(8.0))
         .sum()
 }
 
-pub fn space_triggers(s: &Snapshot, order: &[usize]) -> u32 {
-    resolved_jokers(s, order, Context::Before)
-        .iter()
-        .filter(|(t, _)| s.jokers[*t].is("j_space"))
-        .count() as u32
+pub fn space_triggers(s: &Snapshot, order: &[usize]) -> (u32, u32) {
+    let mut counts = (0, 0);
+    for (pos, &owner) in order.iter().enumerate() {
+        if resolve(s, order, pos).is_some_and(|(t, _)| s.jokers[t].is("j_space")) {
+            if evaluations(s, owner, Context::Main) == 2 {
+                counts.1 += 1;
+            } else {
+                counts.0 += 1;
+            }
+        }
+    }
+    counts
 }
 
 /// context.before, in joker order. Scaling here counts toward this hand.
@@ -373,9 +400,8 @@ pub fn card_repetitions(ctx: &ScoreCtx, i: usize) -> u32 {
 pub fn held_repetitions(ctx: &ScoreCtx) -> u32 {
     let s = ctx.s;
     resolved_jokers(s, ctx.order, Context::Repetition)
-        .iter()
         .filter(|(t, _)| s.jokers[*t].is("j_mime"))
-        .map(|(t, _)| s.jokers[*t].extra(1.0) as u32)
+        .map(|(t, _)| s.jokers[t].extra(1.0) as u32)
         .sum()
 }
 
