@@ -925,9 +925,6 @@ pub fn score_request(json: &[u8]) -> Result<Vec<u8>, String> {
     if req.extended_draws {
         return serde_json::to_vec(&crate::discard::extended(&s)).map_err(|e| e.to_string());
     }
-    if s.reshuffled.enabled && req.play.len() > s.reshuffled.max_played_cards {
-        return Err("selection exceeds play limit".into());
-    }
     let mut play = Vec::with_capacity(req.play.len());
     for id in req.play {
         if play.iter().any(|&i: &usize| s.hand[i].id == id) {
@@ -939,6 +936,9 @@ pub fn score_request(json: &[u8]) -> Result<Vec<u8>, String> {
     let order: Vec<usize> = (0..s.jokers.len()).collect();
     let scored = score_play(&s, &play, &order);
     let mut response = scored.to_json();
+    // Historical plays may exceed the reported limit. Keep their observed scoring path.
+    response["within_play_limit"] =
+        json!(play.len() <= if s.reshuffled.enabled { s.reshuffled.max_played_cards } else { 5 });
     if s.reshuffled.enabled {
         response["transitions"] = Value::Array(transition_candidates(&s, &play));
     }

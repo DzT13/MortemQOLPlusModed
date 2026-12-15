@@ -15,7 +15,9 @@ for _, case in ipairs(load_cases("tests/ingame/regression_cases.lua")) do
   CASES[#CASES + 1] = case
 end
 local FOCUS = rawget(_G, "MQOL_REGRESSION_FOCUS")
-if FOCUS == "polychrome" then
+if FOCUS == "parity" then
+  CASES = load_cases("tests/ingame/parity_cases.lua")
+elseif FOCUS == "polychrome" then
   local cases = {}
   for _, spec in ipairs(CASES) do
     if spec.name:find("polychrome", 1, true) then cases[#cases + 1] = spec end
@@ -226,6 +228,9 @@ end
 local function reset_logs()
   love.filesystem.createDirectory(DIR)
   original_verify_write = MQOL.verify._write
+  MQOL.verify.trace = true
+  love.filesystem.write(DIR .. "/observations.jsonl", "")
+  love.filesystem.write(DIR .. "/verify_hand.jsonl", "")
   original_verify_after_score = MQOL.verify.after_score
   original_live_update = MQOL.live.update
   -- Keep the verifier ticking for direct-play cases; only run native background
@@ -603,7 +608,19 @@ local function finish_case()
   local d = count_delta(after, counts_before)
   if not active.prediction_only then
     record(active.live_score ~= nil, "live verifier did not capture the actual hand score")
+    if active.live_expected then
+      record(active.live_score == active.live_expected, "unexpected live score "..tostring(active.live_score))
+    end
     if active.balance_before_play ~= nil then
+      local delta = G.GAME.dollars - active.balance_before_play
+      if active.live_money then record(delta == active.live_money, "unexpected cash "..delta) end
+      if active.joint then
+        local found = false
+        for _, pair in ipairs(active.prediction.wild_outcomes or {}) do
+          if pair[1] == active.live_score and pair[2] == delta then found = true end
+        end
+        record(found, "live score and cash are outside joint Wild support")
+      end
       if active.expect and active.expect.money_floor == 0 and active.expect.money_ceiling == 0 then
         record((G.GAME.dollars or 0) - active.balance_before_play == 0, "expected zero live money delta")
       end
@@ -613,6 +630,7 @@ local function finish_case()
     end
   end
   record(d.mismatch == 0, "live verifier recorded " .. d.mismatch .. " exact mismatch(es)")
+  record(log_size("verify_hand.jsonl") == 0, "scoring identity mismatch in verify_hand.jsonl")
   local mismatch_bytes = log_size("verify.jsonl")
   local approximate_bytes = log_size("verify_approximate.jsonl")
   record(mismatch_bytes == (active.verify_mismatch_bytes or 0), "an exact mismatch was written to verify.jsonl")
@@ -647,6 +665,7 @@ local function finalize(reason)
   restore_poly_trace()
   restore_reshuffled_test_hooks()
   if original_verify_write then MQOL.verify._write = original_verify_write end
+  MQOL.verify.trace = false
   if original_verify_after_score then MQOL.verify.after_score = original_verify_after_score end
   if original_live_update then MQOL.live.update = original_live_update end
   if saved_mode then MQOL.settings.set_mode(saved_mode) end
