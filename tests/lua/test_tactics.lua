@@ -274,7 +274,12 @@ do
   local e=MQOL.planner.economy(s,r.best)
   check(e.stickers==3 and e.held_gold==12 and e.round_tax==-3 and e.interest_at_current_balance==2,"separate forecast horizons")
   s.consumables={{key="c_justice"}}
+  check(MQOL.consumables.evaluate(s,r,plan)~=nil,"Steel allows filling an empty slot")
+  s.hand[1].enh="m_mult"
   check(not MQOL.consumables.evaluate(s,r,plan),"Steel lock")
+  local ward=MQOL.consumables.border_snapshot(s,"c_brs_ward",1)
+  local blight=MQOL.consumables.border_snapshot(ward,"c_brs_blight",1)
+  check(ward.hand[1].secured and not blight.hand[1].secured and blight.hand[1].border=="brs_infected" and not s.hand[1].border,"border bypass stays hypothetical")
   s.reshuffled.runtime.lock=false
   s.hand[1].secured=true
   check(not MQOL.consumables.evaluate(s,r,plan),"Secured target")

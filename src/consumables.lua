@@ -697,6 +697,20 @@ local function planet(snapshot, item, index, play)
   return {key=item.key, name=item.key, targets={}, target_labels=item.hand_type, play=play, snapshot=copy}
 end
 
+-- Border Spectrals bypass both locks. These are conditional state changes,
+-- so never advertise one as an immediate score gain.
+local borders = { c_brs_reflection="brs_mirrored", c_brs_ward="brs_secured",
+  c_brs_blight="brs_infected", c_brs_encore="brs_repeating" }
+function M.border_snapshot(snapshot, key, target)
+  local border = borders[key]
+  if not border or not (snapshot.reshuffled or {}).enabled then return nil end
+  for _,card in ipairs(snapshot.hand or {}) do
+    if card.id == target and not card.hidden then
+      return snapshot_with_mutations(snapshot,{[target]={border=border, secured=border=="brs_secured"}})
+    end
+  end
+end
+
 function M.evaluate(snapshot, result, plan)
 	if not MQOL.settings.consumables_enabled() then return nil end
 	if not MQOL.bridge.available() then return nil end
@@ -716,7 +730,7 @@ function M.evaluate(snapshot, result, plan)
 	local seen_keys = {}
 	for index, item in ipairs(consumables) do
 		local key = item and item.key or ""
-		local spec = not locked and OFFICIAL_TAROTS[key]
+		local spec = OFFICIAL_TAROTS[key]
     local sim = planet(snapshot, item, index, best_play)
     if sim then candidates[#candidates+1] = sim end
 		if spec and not seen_keys[key] then
@@ -767,7 +781,12 @@ function M.evaluate(snapshot, result, plan)
     local invalid = #c.play > play_limit(snapshot) or #c.targets > (limits[c.key] or 0)
     for _, target in ipairs(c.targets) do
       for _, card in ipairs(snapshot.hand) do
-        if target == card.id and (card.secured or card.extra_enhancement or card.enhancement_cache_missing) then invalid = true end
+        if target == card.id then
+          local spec = OFFICIAL_TAROTS[c.key]
+          if card.extra_enhancement or card.enhancement_cache_missing then invalid = true end
+          if spec and spec.enh and (card.secured or (locked and card.enh and card.enh ~= spec.enh)) then invalid = true end
+          if c.key == "c_death" and (card.secured or locked) then invalid = true end
+        end
       end
     end
     if invalid then table.remove(candidates, i) end

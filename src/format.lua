@@ -52,6 +52,10 @@ function M.positive(x)
 end
 
 local REASONS = {
+  wild_budget = "reason.wild_budget",
+  reshuffled_polychrome_runtime_mult = "reason.reshuffled_polychrome_runtime_mult",
+  reshuffled_extra_enhancement = "reason.reshuffled_extra_enhancement",
+  reshuffled_infected_dissolve_money = "reason.reshuffled_infected_dissolve_money",
   hidden_card = "reason.hidden_card",
   hidden_joker = "reason.hidden_joker",
   lobby = "reason.lobby",

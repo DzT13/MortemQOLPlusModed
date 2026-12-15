@@ -23,7 +23,7 @@ end
 
 local function money_line(format, best)
 	local line = format.money(best.money_expected)
-	if best.money_floor ~= best.money_ceiling then
+	if (best.confidence or {}).money ~= "unsupported" and best.money_floor ~= best.money_ceiling then
 		line = line .. " (" .. format.money(best.money_floor) .. T("panel.money_to") .. format.money(best.money_ceiling) .. ")"
 	end
 	return line
@@ -45,7 +45,10 @@ local function status_line(state, mismatches)
 	if mismatches > 0 then
 		parts[#parts + 1] = T(mismatches == 1 and "panel.mismatch_one" or "panel.mismatch_many", mismatches)
 	end
-	local tags = state.result and state.result.approximate
+	if state.result and state.result.search_optimality == "budget_limited" then
+    parts[#parts+1] = T("panel.limited")
+  end
+  local tags = state.result and state.result.approximate
 	if tags and #tags > 0 then parts[#parts + 1] = T("panel.approximate") end
 	return table.concat(parts, " | ")
 end
@@ -89,7 +92,7 @@ function M.build(state, mode, mismatches)
 	if best then
 		text.hand = result.blocked and T("panel.blocked") or format.hand_name(best.hand)
 		text.score = format.score(best.expected)
-		local range = format.range(best.floor, best.ceiling)
+		local range = (best.confidence or {}).score ~= "unsupported" and format.range(best.floor, best.ceiling)
 		text.range = range and T("panel.range", range) or ""
 		text.percent = T("panel.percent", format.percent(best.blind_pct))
 		if mode == "money" then

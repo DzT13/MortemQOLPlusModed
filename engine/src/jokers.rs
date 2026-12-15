@@ -280,7 +280,10 @@ pub fn before(ctx: &mut ScoreCtx) {
             }
             "j_midas_mask" if !copied => {
                 for &i in &det.scoring {
-                    if hand::is_face(&ctx.played[i], &ctx.rules) {
+                    if hand::is_face(&ctx.played[i], &ctx.rules)
+                        && !ctx.played[i].secured
+                        && !(s.reshuffled.runtime["lock"] == true && ctx.played[i].enh.is_some())
+                    {
                         let card = ctx.played[i].to_mut();
                         card.enh = Some("m_gold".to_string());
                         if blinds::debuffs_after_ability_change(ctx.s, card, &ctx.rules) {
@@ -293,12 +296,17 @@ pub fn before(ctx: &mut ScoreCtx) {
                 let mut count = 0.0;
                 for &i in &det.scoring {
                     if ctx.played[i].enh.is_some() && !ctx.played[i].debuff {
+                        // A secured set_ability is a no-op, but Vampire still
+                        // counts the eligible card before attempting removal.
+                        count += 1.0;
+                        if ctx.played[i].secured {
+                            continue;
+                        }
                         let card = ctx.played[i].to_mut();
                         card.enh = None;
                         if blinds::debuffs_after_ability_change(ctx.s, card, &ctx.rules) {
                             card.debuff = true;
                         }
-                        count += 1.0;
                     }
                 }
                 ctx.jstate[t].x_mult += j.extra(0.1) * count;

@@ -275,8 +275,10 @@ impl Scored {
         self.approximate.iter().any(|t| t != "reshuffled_infected_dissolve_money")
     }
     pub fn confidence(&self) -> Value {
+        let wild_only = !self.wild_outcomes.is_empty()
+            && self.approximate.iter().all(|t| t == "reshuffled_wild_card");
         let classify = |unknown: bool, lo: f64, hi: f64| {
-            if unknown || !lo.is_finite() || !hi.is_finite() {
+            if (unknown && !wild_only) || !lo.is_finite() || !hi.is_finite() {
                 "unsupported"
             } else if lo != hi {
                 "estimate"
@@ -367,6 +369,11 @@ pub fn approximate_tags(s: &Snapshot, scored_wild: Option<bool>) -> Vec<String> 
             if version != "0.3.2" {
                 push_unique(&mut tags, format!("unknown_reshuffled_version:{version}"));
             }
+        }
+        if s.hand.iter().any(|c| c.secured && c.enh.is_some())
+            && s.jokers.iter().any(|j| j.is("j_vampire") && !j.debuff)
+        {
+            push_unique(&mut tags, "unknown_secured_vampire_count".into());
         }
         let wild_is_scored = scored_wild
             .unwrap_or_else(|| s.hand.iter().any(|card| card.has_enh("m_wild") && !card.debuff));

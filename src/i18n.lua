@@ -6,6 +6,8 @@
 local M = {}
 
 local EN = {
+    ["panel.limited"] = "Search budget reached",
+    ["reason.wild_budget"] = "Wild outcomes sampled. Unseen scores may lie outside the displayed values.",
 	-- Panel
 	["panel.percent"] = "%s of blind",
 	["panel.range"] = "Range %s",
@@ -176,6 +178,8 @@ local EN = {
 }
 
 local ES = {
+    ["panel.limited"] = "Búsqueda limitada",
+    ["reason.wild_budget"] = "Muestra parcial de comodines. Puede haber resultados fuera del intervalo.",
 	-- Panel
 	["panel.percent"] = "%s de la ciega",
 	["panel.range"] = "Rango %s",
