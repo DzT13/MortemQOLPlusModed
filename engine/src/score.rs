@@ -261,6 +261,7 @@ pub struct Scored {
     pub money_expected: f64,
     pub money_ceiling: f64,
     pub wild_outcomes: Vec<Expected>,
+    pub wild_probabilities: Vec<f64>,
 }
 
 /// Numbers that JSON cannot represent cross the boundary as "naneinf".
@@ -302,6 +303,10 @@ impl Scored {
     pub fn to_json(&self) -> Value {
         json!({
             "wild_outcomes": self.wild_outcomes.iter().map(|v| json!([to_json_number(v.score),to_json_number(v.money)])).collect::<Vec<_>>(),
+            "wild_probabilities":self.wild_probabilities,
+            "wild_model":if !self.wild_probabilities.is_empty() { "independent_evaluations" }
+                else if !self.wild_outcomes.is_empty() { "sampled" }
+                else { "no_joint_distribution" },
             "confidence":self.confidence(),
             "engine_version":env!("CARGO_PKG_VERSION"),
             "hand": self.hand,
@@ -702,6 +707,75 @@ fn space_chance(s: &Snapshot, order: &[usize]) -> (u32, f64) {
     (jokers::space_triggers(s, order), (2f64.powi(oops as i32) / jokers::space_odds(s)).min(1.0))
 }
 
+// Search uses the same branches but needs only the mean, without the
+// diagnostic vectors, range passes or serialized explanation.
+fn wild_paths(
+    mode: Mode,
+    picks: usize,
+    retain: bool,
+    outcomes: &mut Vec<Expected>,
+    mut evaluate: impl FnMut(&mut ModeChance) -> Expected,
+) -> (Expected, bool, bool, bool, bool, bool) {
+    let mut chance = ModeChance::new(mode);
+    chance.choices = match picks {
+        2 => &[3, 5, 9, 6, 10, 12],
+        3 => &[7, 11, 13, 14],
+        4 => &[15],
+        _ => &[1, 2, 4, 8],
+    };
+    let first = evaluate(&mut chance);
+    let mut result = first;
+    let mut sampled = false;
+    if chance.wild_calls > 0 {
+        // wild_cards.lua merges distinct picks into one effect table. Each
+        // subset has the same number of permutations. Branch per evaluation,
+        // including Red seals, without reading any pseudoseed state.
+        const LIMIT: u64 = 256;
+        let paths = (chance.choices.len() as u64).saturating_pow(chance.wild_calls);
+        sampled = paths > LIMIT;
+        let count = paths.min(LIMIT);
+        if retain && mode == Mode::Expected {
+            outcomes.reserve(count as usize);
+            outcomes.push(first);
+        }
+        for i in 1..count {
+            // Reproducible subset of paths when enumeration exceeds budget.
+            chance.branch = if sampled { i.wrapping_mul(0x9e3779b97f4a7c15) } else { i };
+            chance.wild_calls = 0;
+            let v = evaluate(&mut chance);
+            match mode {
+                Mode::Expected => {
+                    result.score += v.score;
+                    result.money += v.money;
+                    if retain {
+                        outcomes.push(v);
+                    }
+                }
+                Mode::Floor => {
+                    result.score = result.score.min(v.score);
+                    result.money = result.money.min(v.money);
+                }
+                Mode::Ceiling => {
+                    result.score = result.score.max(v.score);
+                    result.money = result.money.max(v.money);
+                }
+            }
+        }
+        if mode == Mode::Expected {
+            result.score /= count as f64;
+            result.money /= count as f64;
+        }
+    }
+    (
+        result,
+        chance.used(),
+        chance.reshuffled_wild_card_used(),
+        chance.reshuffled_polychrome_used(),
+        sampled,
+        chance.used,
+    )
+}
+
 /// Scores `play` (indexes into `s.hand`, in play order) with jokers in `order` (indexes into
 /// `s.jokers`).
 pub fn score_play(s: &Snapshot, play: &[usize], order: &[usize]) -> Scored {
@@ -723,6 +797,7 @@ pub fn score_play(s: &Snapshot, play: &[usize], order: &[usize]) -> Scored {
         money_expected: 0.0,
         money_ceiling: 0.0,
         wild_outcomes: Vec::new(),
+        wild_probabilities: Vec::new(),
     };
     if s.reshuffled.enabled && !s.levels.contains_key(det.name) {
         push_unique(&mut out.approximate, "unknown_hand_level".into());
@@ -745,61 +820,9 @@ pub fn score_play(s: &Snapshot, play: &[usize], order: &[usize]) -> Scored {
     }
     let (triggers, p) = space_chance(s, order);
     let run_at = |mode, k, outcomes: &mut Vec<Expected>| {
-        let mut chance = ModeChance::new(mode);
-        chance.choices = match s.reshuffled.effects.wild_pick {
-            2 => &[3, 5, 9, 6, 10, 12],
-            3 => &[7, 11, 13, 14],
-            4 => &[15],
-            _ => &[1, 2, 4, 8],
-        };
-        let first = run(s, play, order, &det, rules, &mut chance, k);
-        let mut result = first;
-        let mut sampled = false;
-        if chance.wild_calls > 0 {
-            // wild_cards.lua merges distinct picks into one effect table. Each
-            // subset has the same number of permutations. Branch per evaluation,
-            // including Red seals, without reading any pseudoseed state.
-            const LIMIT: u64 = 256;
-            let paths = (chance.choices.len() as u64).saturating_pow(chance.wild_calls);
-            sampled = paths > LIMIT;
-            let count = paths.min(LIMIT);
-            if mode == Mode::Expected {
-                outcomes.push(first);
-            }
-            for i in 1..count {
-                // Reproducible subset of paths when enumeration exceeds budget.
-                chance.branch = if sampled { i.wrapping_mul(0x9e3779b97f4a7c15) } else { i };
-                chance.wild_calls = 0;
-                let v = run(s, play, order, &det, rules, &mut chance, k);
-                match mode {
-                    Mode::Expected => {
-                        result.score += v.score;
-                        result.money += v.money;
-                        outcomes.push(v);
-                    }
-                    Mode::Floor => {
-                        result.score = result.score.min(v.score);
-                        result.money = result.money.min(v.money);
-                    }
-                    Mode::Ceiling => {
-                        result.score = result.score.max(v.score);
-                        result.money = result.money.max(v.money);
-                    }
-                }
-            }
-            if mode == Mode::Expected {
-                result.score /= count as f64;
-                result.money /= count as f64;
-            }
-        }
-        (
-            result,
-            chance.used(),
-            chance.reshuffled_wild_card_used(),
-            chance.reshuffled_polychrome_used(),
-            sampled,
-            chance.used,
-        )
+        wild_paths(mode, s.reshuffled.effects.wild_pick, true, outcomes, |chance| {
+            run(s, play, order, &det, rules, chance, k)
+        })
     };
     if triggers == 0 || p >= 1.0 {
         let k = if p >= 1.0 { triggers } else { 0 };
@@ -819,6 +842,10 @@ pub fn score_play(s: &Snapshot, play: &[usize], order: &[usize]) -> Scored {
         }
         // Avoid three complete traversals when Wilds are the only random input.
         if wild_used && !other_chance {
+            if !sampled {
+                let n = out.wild_outcomes.len();
+                out.wild_probabilities = vec![1.0 / n as f64; n];
+            }
             out.floor = f64::INFINITY;
             out.ceiling = f64::NEG_INFINITY;
             out.money_floor = f64::INFINITY;
@@ -855,8 +882,16 @@ pub fn score_play(s: &Snapshot, play: &[usize], order: &[usize]) -> Scored {
     out.money_ceiling = ceiling.money;
     let mut wild_used = false;
     let mut poly_used = false;
-    let mean = weighted_mean(triggers, p, |k| {
-        let (result, _, wild, poly, sampled, _) = run_at(Mode::Expected, k, &mut Vec::new());
+    let mut joint = true;
+    let mean = weighted_mean(triggers, p, |k, w| {
+        let start = out.wild_outcomes.len();
+        let (result, _, wild, poly, sampled, other) =
+            run_at(Mode::Expected, k, &mut out.wild_outcomes);
+        let n = out.wild_outcomes.len() - start;
+        joint &= n > 0 && !sampled && !other;
+        if joint {
+            out.wild_probabilities.resize(start + n, w / n as f64);
+        }
         if sampled {
             push_unique(&mut out.approximate, "wild_budget".into());
         }
@@ -870,17 +905,21 @@ pub fn score_play(s: &Snapshot, play: &[usize], order: &[usize]) -> Scored {
     if poly_used {
         push_unique(&mut out.approximate, "reshuffled_polychrome_runtime_mult".to_string());
     }
+    if !joint {
+        out.wild_outcomes.clear();
+        out.wild_probabilities.clear();
+    }
     out.expected = mean.score;
     out.money_expected = mean.money;
     out
 }
 
 /// The average over how many of `triggers` Space Joker level-ups fire.
-fn weighted_mean(triggers: u32, p: f64, mut at: impl FnMut(u32) -> Expected) -> Expected {
+fn weighted_mean(triggers: u32, p: f64, mut at: impl FnMut(u32, f64) -> Expected) -> Expected {
     let mut mean = Expected::default();
     for k in 0..=triggers {
         let w = binomial(triggers, k) * p.powi(k as i32) * (1.0 - p).powi((triggers - k) as i32);
-        let result = at(k);
+        let result = at(k, w);
         mean.score += w * result.score;
         mean.money += w * result.money;
     }
@@ -889,10 +928,6 @@ fn weighted_mean(triggers: u32, p: f64, mut at: impl FnMut(u32) -> Expected) -> 
 
 /// Just the expected score and money, for the search's hot loop.
 pub fn score_expected(s: &Snapshot, play: &[usize], order: &[usize]) -> Expected {
-    if s.reshuffled.enabled && play.iter().any(|&i| s.hand[i].has_enh("m_wild")) {
-        let value = score_play(s, play, order);
-        return Expected { score: value.expected, money: value.money_expected };
-    }
     let rules = jokers::rules(s);
     let refs: Vec<&Card> = play.iter().map(|&i| &s.hand[i]).collect();
     let det = hand::detect(&refs, &rules);
@@ -900,7 +935,18 @@ pub fn score_expected(s: &Snapshot, play: &[usize], order: &[usize]) -> Expected
         return Expected { score: 0.0, money: jokers::debuffed_hand_money(s, order) };
     }
     let (triggers, p) = space_chance(s, order);
+    let wild = s.reshuffled.enabled && det.scoring.iter().any(|&i| refs[i].has_enh("m_wild"));
     let at = |k| {
+        if wild {
+            return wild_paths(
+                Mode::Expected,
+                s.reshuffled.effects.wild_pick,
+                false,
+                &mut Vec::new(),
+                |chance| run(s, play, order, &det, rules, chance, k),
+            )
+            .0;
+        }
         let mut chance = ModeChance::new(Mode::Expected);
         run(s, play, order, &det, rules, &mut chance, k)
     };
@@ -909,7 +955,7 @@ pub fn score_expected(s: &Snapshot, play: &[usize], order: &[usize]) -> Expected
     } else if p >= 1.0 {
         at(triggers)
     } else {
-        weighted_mean(triggers, p, at)
+        weighted_mean(triggers, p, |k, _| at(k))
     }
 }
 

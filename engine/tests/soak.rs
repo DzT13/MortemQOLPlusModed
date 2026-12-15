@@ -38,6 +38,25 @@ fn archived_soak() {
             }
             let actual = obs["actual"].as_f64().or_else(|| obs["actual_score"].as_f64()).unwrap();
             if obs["cause"] == "wild_cash_timing" {
+                // Cash is the model's branch implication, not an observation.
+                let cash = match id.as_str().unwrap() {
+                    "verify_approximate:4" => 3.,
+                    "verify_approximate:5" => 4.,
+                    "verify_approximate:8" => 18.,
+                    _ => unreachable!(),
+                };
+                let pairs = p["wild_outcomes"].as_array().unwrap();
+                let weights = p["wild_probabilities"].as_array().unwrap();
+                assert_eq!(weights.len(), pairs.len());
+                assert!(
+                    pairs
+                        .iter()
+                        .any(|v| v[0].as_f64() == Some(actual) && v[1].as_f64() == Some(cash)),
+                    "{id}"
+                );
+                assert!(
+                    (weights.iter().map(|v| v.as_f64().unwrap()).sum::<f64>() - 1.).abs() < 1e-9
+                );
                 assert_eq!(p["floor"].as_f64(), Some(actual), "{id}");
             }
             if p["confidence"]["score"] == "deterministic" {

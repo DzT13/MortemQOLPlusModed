@@ -960,6 +960,7 @@ fn wild_budget_is_explicit_for_three_red_seals() {
     let r = score(&to_snapshot(&v), &[0, 1, 2]);
     assert!(r.approximate.iter().any(|t| t == "wild_budget"));
     assert_eq!(r.wild_outcomes.len(), 256);
+    assert!(r.wild_probabilities.is_empty());
     assert_eq!(r.confidence()["score"], "unsupported");
 }
 
@@ -1028,4 +1029,25 @@ fn scoring_suit_tallies_distinguish_natural_and_wild_debuffs() {
     v["hand"][0]["debuff"] = json!(false);
     let r = score(&to_snapshot(&v), &[0, 1]);
     close(r.floor, 128.);
+}
+
+#[test]
+fn wild_and_space_have_conditional_path_weights_and_search_mean() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({"enabled":true,"effects":{"wild_pick":2}});
+    v["hand"][0]["enh"] = json!("m_wild");
+    v["jokers"] = json!([common::j("j_space", json!({"extra":4}))]);
+    let s = to_snapshot(&v);
+    let r = score(&s, &[0]);
+    assert_eq!(r.wild_probabilities.len(), 12);
+    for (i, &w) in r.wild_probabilities.iter().enumerate() {
+        close(w, if i < 6 { 0.75 / 6. } else { 0.25 / 6. });
+    }
+    let fast = mortemqol_engine::score::score_expected(&s, &[0], &[0]);
+    close(r.expected, fast.score);
+    close(r.money_expected, fast.money);
+    close(
+        r.expected,
+        r.wild_outcomes.iter().zip(r.wild_probabilities).map(|(v, w)| v.score * w).sum(),
+    );
 }
