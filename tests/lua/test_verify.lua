@@ -281,7 +281,19 @@ function tests.infected_delayed_money_does_not_create_false_range_violations()
   G.STATE = G.STATES.DRAW_TO_HAND
   MQOL.verify.tick()
   assert(#written == 0)
-  assert(MQOL.verify.counts().approximate == 2)
+  assert(MQOL.verify.counts().match == 1 and MQOL.verify.counts().approximate == 1)
+end
+
+function tests.delayed_money_cannot_hide_score_errors()
+  local written = setup('{"floor":64,"expected":64,"ceiling":64,"legal":true,"approximate":["reshuffled_infected_dissolve_money"],"confidence":{"score":"deterministic","money":"unsupported"}}')
+  G.hand.highlighted = { G.hand.cards[1] }
+  MQOL.verify.before_play()
+  MQOL.verify.observe({initial_scoring_step=true,scoring_name="High Card",scoring_hand=G.hand.highlighted})
+  MQOL.verify.after_score(65)
+  assert(#written==1 and written[1].file=="verify.jsonl")
+  local row = MQOL.json.decode(written[1].text)
+  assert(row.actual_hand=="High Card" and row.score_result=="mismatch" and #row.actual_scored==1)
+  assert(MQOL.verify.compare_money(money_pred({approximate={"reshuffled_polychrome_runtime_mult"}}),4)=="mismatch")
 end
 
 function tests.extra_enhancement_unknown_outcome_is_not_treated_as_bounded()

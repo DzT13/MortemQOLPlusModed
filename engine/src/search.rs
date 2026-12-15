@@ -11,6 +11,7 @@ const EPS: f64 = 1e-9;
 
 #[derive(Debug, Clone)]
 pub struct Best {
+    pub confidence: Value,
     /// Card ids, left to right.
     pub play: Vec<i64>,
     pub hand: String,
@@ -48,6 +49,7 @@ impl SearchResult {
     pub fn to_json(&self) -> Value {
         let best = self.best.as_ref().map_or(Value::Null, |b| {
             json!({
+                "confidence": b.confidence,
                 "play": b.play,
                 "hand": b.hand,
                 "scored": b.scored,
@@ -368,6 +370,7 @@ impl Progress<'_> {
             stage,
             done,
             best: Some(Best {
+                confidence: scored.confidence(),
                 play: c.play.iter().map(|&i| s.hand[i].id).collect(),
                 hand: scored.hand,
                 scored: scored.scored,

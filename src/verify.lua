@@ -44,7 +44,7 @@ end
 -- finite score bounds. Their baseline is approximate, not a promised range.
 local function has_unbounded_effect(prediction)
   for _, tag in ipairs(prediction.approximate or {}) do
-    if tag == "hidden_joker" or tag == "hidden_card" or tag == "reshuffled_gold_sticker"
+    if tag == "wild_budget" or tag == "hidden_joker" or tag == "hidden_card" or tag == "reshuffled_gold_sticker"
       or tag == "reshuffled_polychrome_runtime_mult"
       or tag == "reshuffled_extra_enhancement"
       or tag == "reshuffled_infected_dissolve_money"
@@ -55,8 +55,20 @@ local function has_unbounded_effect(prediction)
   return false
 end
 
+local function uncertain(prediction, dimension)
+  local confidence = prediction.confidence and prediction.confidence[dimension]
+  if confidence == "deterministic" or confidence == "verified_range" then return false end
+  if confidence == "unsupported" then return true end
+  for _, reason in ipairs(prediction.approximate or {}) do
+    local independent = (dimension == "score" and reason == "reshuffled_infected_dissolve_money")
+      or (dimension == "money" and reason == "reshuffled_polychrome_runtime_mult")
+    if not independent then return true end
+  end
+  return false
+end
+
 function M.compare(prediction, actual)
-  if prediction.approximate and #prediction.approximate > 0 then return "approximate" end
+  if uncertain(prediction, "score") then return "approximate" end
   return compare_values(prediction, actual)
 end
 
@@ -68,7 +80,7 @@ local function compare_money_values(prediction, actual)
 end
 
 function M.compare_money(prediction, actual)
-  if prediction.approximate and #prediction.approximate > 0 then return "approximate" end
+  if uncertain(prediction, "money") then return "approximate" end
   return compare_money_values(prediction, actual)
 end
 
@@ -97,6 +109,24 @@ function M.before_play()
   end)
 end
 
+-- Observe the game's own scoring list. Never recompute it with gameplay callbacks.
+function M.observe(context)
+  if not pending or not context or not context.initial_scoring_step then return end
+  pending.actual_hand = context.scoring_name
+  pending.actual_scored = {}
+  for i, card in ipairs(context.scoring_hand or {}) do
+    pending.actual_scored[i] = card.ID or card.sort_id
+  end
+end
+
+local function classification(pred, dimension, outcome)
+  local confidence = (pred.confidence or {})[dimension]
+  if confidence == "verified_range" and outcome == "mismatch" then return "range_violation" end
+  if confidence == "unsupported" then return "unsupported" end
+  if outcome == "match" and confidence == "estimate" then return "probabilistic_observation" end
+  return outcome
+end
+
 -- Call with the game's final score for the play.
 function M.after_score(actual)
   local entry = pending
@@ -105,13 +135,20 @@ function M.after_score(actual)
   money_pending = entry
   pcall(function()
     local outcome = M.compare(entry.prediction, actual)
+    entry.actual = actual
+    entry.score_result = classification(entry.prediction, "score", outcome)
+    if entry.actual_hand and entry.prediction.hand then
+      entry.hand_matches = entry.actual_hand == entry.prediction.hand
+        and MQOL.json.encode(entry.actual_scored) == MQOL.json.encode(entry.prediction.scored or {})
+    end
     counts[outcome] = counts[outcome] + 1
     local wrong = outcome == "mismatch"
       or (outcome == "approximate" and not has_unbounded_effect(entry.prediction)
         and compare_values(entry.prediction, actual) == "mismatch")
-    if wrong then
-      local line = { snapshot = entry.snapshot, play = entry.play, prediction = entry.prediction, actual = actual }
+    if wrong or entry.hand_matches == false or M.trace then
+      local line = entry
       local file = outcome == "mismatch" and "verify.jsonl" or "verify_approximate.jsonl"
+      if not wrong then file = entry.hand_matches == false and "verify_hand.jsonl" or "observations.jsonl" end
       M._write(file, MQOL.json.encode(line) .. "\n")
     end
   end)
@@ -134,9 +171,13 @@ function M.tick()
     local wrong = outcome == "mismatch"
       or (outcome == "approximate" and not has_unbounded_effect(entry.prediction)
         and compare_money_values(entry.prediction, actual) == "mismatch")
-    if wrong then
-      local line = { snapshot = entry.snapshot, play = entry.play, prediction = entry.prediction, actual_money = actual }
+    if wrong or M.trace then
+      entry.actual_score, entry.actual = entry.actual, nil
+      entry.actual_money = actual
+      entry.money_result = classification(entry.prediction, "money", outcome)
+      local line = entry
       local file = outcome == "mismatch" and "verify.jsonl" or "verify_approximate.jsonl"
+      if not wrong then file = "observations.jsonl" end
       M._write(file, MQOL.json.encode(line) .. "\n")
     end
   end)

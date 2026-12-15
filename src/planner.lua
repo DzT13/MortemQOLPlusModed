@@ -141,7 +141,7 @@ local function safe_score_from(result)
 		has_chance = floor ~= ceiling
 	end
 
-	local approx = result.approximate and #result.approximate > 0
+	local approx = result.approximate and #result.approximate > 0 and (best.confidence or {}).score ~= "deterministic"
 	local safe = floor
 	if approx then
 		if floor > 0 then
@@ -214,7 +214,7 @@ function M.evaluate(snapshot, result, mode)
 	local has_best = best ~= nil and not result.blocked
 
 	local wins_guaranteed = has_best and (safe_score >= remaining)
-    and not (result.approximate and #result.approximate > 0)
+    and ((best.confidence or {}).score == "deterministic" or #(result.approximate or {}) == 0)
 	local wins_expected = has_best and (expected_score >= remaining)
 
 	local required_per_hand = remaining / effective_hands
