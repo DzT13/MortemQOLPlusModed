@@ -213,10 +213,12 @@ function M.state()
 	return state
 end
 
-local function highlight_card_ids(target_ids)
+local function highlight_card_ids(target_ids, limit_key)
 	if not target_ids or #target_ids == 0 or not selecting_hand() then return false end
-	local cards = {}
-	for i, id in ipairs(target_ids) do
+	local params = G.GAME.starting_params or {}
+  if #target_ids > math.min(params[limit_key] or math.huge, (G.hand.config or {}).highlighted_limit or math.huge) then return false end
+  local cards = {}
+  for i, id in ipairs(target_ids) do
 		for _, card in ipairs(G.hand.cards) do
 			if (card.ID or card.sort_id) == id then cards[i] = card end
 		end
@@ -235,14 +237,14 @@ end
 function M.select_best()
 	local best = state.result and state.result.best
 	if not best then return false end
-	return highlight_card_ids(best.play)
+	return highlight_card_ids(best.play, "play_limit")
 end
 
 -- Highlights the recommended discard cards. Never discards automatically.
 function M.select_discard()
 	local disc = state.discard
 	if not disc then return false end
-	return highlight_card_ids(disc.cards)
+	return highlight_card_ids(disc.cards, "discard_limit")
 end
 
 return M

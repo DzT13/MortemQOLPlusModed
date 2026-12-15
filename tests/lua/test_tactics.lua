@@ -258,5 +258,26 @@ do
   check(es and es.reason == "Busca Color (Picas) (91%, 13 outs)", "descarte de color (es)")
 end
 
+do
+  local s = snap({hand={card(1,14,"Spades"),card(2,13,"Hearts",{enh="m_gold"})},
+    jokers={{stake="purple"}}, consumables={{key="c_brs_ganymede",hand_type="Three Pair"}},
+    levels={["Three Pair"]={chips=35,mult=3,l_chips=15,l_mult=2},Pair={level=1,chips=10,mult=2,l_chips=15,l_mult=1}},
+    reshuffled={enabled=true,max_played_cards=7,max_discard=0,effects={planet_subhands=true},
+      runtime={lock=true,tax=true,ante=3,interest_per=3,interest_amount=2,flags={gold_card=2,retrigger_gold=true}}}})
+  local plan={remaining=300,effective_hands=1,required_per_hand=300,should_discard=true,discards_left=2}
+  local r={best={play={1},expected=10}}
+  local choice=MQOL.consumables.evaluate(s,r,plan)
+  local sim=captured[#captured].snapshot
+  check(choice and choice.key=="c_brs_ganymede" and sim.levels.Pair.chips==25 and sim.levels["Three Pair"].mult==5,"Planet subhands")
+  check(sim.reshuffled.enabled and #sim.consumables==0 and s.levels.Pair.chips==10 and #s.consumables==1,"cloned level and Observatory inventory")
+  check(not MQOL.discard.evaluate(s,r,plan),"zero discards permitted")
+  local e=MQOL.planner.economy(s,r.best)
+  check(e.stickers==3 and e.held_gold==12 and e.round_tax==-3 and e.interest_at_current_balance==2,"separate forecast horizons")
+  s.consumables={{key="c_justice"}}
+  check(not MQOL.consumables.evaluate(s,r,plan),"Steel lock")
+  s.reshuffled.runtime.lock=false
+  s.hand[1].secured=true
+  check(not MQOL.consumables.evaluate(s,r,plan),"Secured target")
+end
 assert(failures == 0, failures .. " failed")
 print("test_tactics: ok (" .. passes .. ")")

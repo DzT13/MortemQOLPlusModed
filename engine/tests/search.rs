@@ -560,3 +560,15 @@ fn eight_forced_cards_use_the_live_limit() {
     v["reshuffled"]["max_played_cards"] = json!(7);
     assert!(last(&to_snapshot(&v)).best.is_none());
 }
+
+#[test]
+fn discard_counts_three_pair_outs_once() {
+    let mut v = snap_json("AS AH KS KH QH 2S");
+    v["reshuffled"] = json!({"enabled":true,"max_played_cards":6});
+    v["levels"]["Three Pair"] = v["levels"]["Pair"].clone();
+    v["deck"] = json!({"remaining":4,"contents":[{"rank":12,"suit":"Diamonds","count":3},{"rank":9,"suit":"Clubs","count":1}]});
+    let draws = mortemqol_engine::discard::extended(&to_snapshot(&v));
+    assert!(draws.iter().any(|d| d["cards"] == json!([6])
+        && d["target_hand"] == "Three Pair"
+        && d["probability"] == 0.75));
+}

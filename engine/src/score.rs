@@ -893,6 +893,8 @@ pub fn run_with(
 
 #[derive(Deserialize)]
 struct ScoreRequest {
+    #[serde(default)]
+    extended_draws: bool,
     snapshot: Value,
     play: Vec<i64>,
 }
@@ -901,6 +903,9 @@ struct ScoreRequest {
 pub fn score_request(json: &[u8]) -> Result<Vec<u8>, String> {
     let req: ScoreRequest = serde_json::from_slice(json).map_err(|e| e.to_string())?;
     let s = snapshot::parse(req.snapshot.to_string().as_bytes())?;
+    if req.extended_draws {
+        return serde_json::to_vec(&crate::discard::extended(&s)).map_err(|e| e.to_string());
+    }
     if s.reshuffled.enabled && req.play.len() > s.reshuffled.max_played_cards {
         return Err("selection exceeds play limit".into());
     }

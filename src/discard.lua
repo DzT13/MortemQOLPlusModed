@@ -3,7 +3,7 @@
 
 local M = {}
 
-local MAX_DISCARD = 5
+
 
 local function T(key, ...)
 	return MQOL.i18n.t(key, ...)
@@ -1214,7 +1214,10 @@ function M.evaluate(snapshot, result, plan)
 		return nil
 	end
 
-	local max_disc = math.min(MAX_DISCARD, deck_total, #hand)
+	local rules = snapshot.reshuffled or {}
+  local flags = (rules.runtime or {}).flags or {}
+  local payout = flags.discard_dollars or 0
+  local max_disc = math.min(rules.max_discard or 5, deck_total, #hand)
 	if max_disc <= 0 then return nil end
 
 	local jflags = inspect_jokers(snapshot.jokers, snapshot.round)
@@ -1223,8 +1226,10 @@ function M.evaluate(snapshot, result, plan)
 
 	-- Priority: guaranteed economy/synergy discards (e.g. Faceless Joker +$5) when safely ahead.
 	local eco = eval_economy_discard(hand, jflags, round, plan, max_disc, boss)
-	if eco then
-		return eco
+	if eco and #eco.cards <= max_disc then
+    eco.discard_reward = #eco.cards * payout
+    eco.money_gain = (eco.money_gain or 0) + eco.discard_reward
+    return eco
 	end
 
 	if not plan.should_discard then
@@ -1247,7 +1252,20 @@ function M.evaluate(snapshot, result, plan)
 	add_all(eval_straight_candidates(hand, deck_contents, deck_total, levels, boss, jflags, round, max_disc, cur_power, consumables, vouchers))
 	add_all(eval_rank_candidates(hand, deck_contents, deck_total, levels, boss, jflags, round, max_disc, cur_power, consumables, vouchers))
 
-	if #all_candidates == 0 then
+	if rules.enabled and rules.max_played_cards and rules.max_played_cards >= 6
+      and MQOL.bridge and MQOL.bridge.available() then
+    local status, data = MQOL.bridge.score(MQOL.json.encode({snapshot=snapshot,play={hand[1].id},extended_draws=true}))
+    if status == 1 and data then
+      for _, c in ipairs(MQOL.json.decode(data)) do
+        c.ev = c.probability * hand_power(levels, c.target_hand, jflags, consumables, vouchers)
+        all_candidates[#all_candidates+1] = c
+      end
+    end
+  end
+  for i = #all_candidates, 1, -1 do
+    if #all_candidates[i].cards > max_disc then table.remove(all_candidates, i) end
+  end
+  if #all_candidates == 0 then
 		return nil
 	end
 
@@ -1275,6 +1293,7 @@ function M.evaluate(snapshot, result, plan)
 	local pct = math.floor(best.probability * 100 + 0.5)
 	return {
 		cards = best.cards,
+    discard_reward = payout * #best.cards,
 		target_hand = best.target_hand,
 		target_label = best.target_label,
 		probability = best.probability,

@@ -31,6 +31,10 @@ local OFFICIAL_TAROTS = {
 	c_death      = { kind = "death",    max = 2, name_key = "tarot.c_death" },
 }
 
+local function play_limit(snapshot)
+  return (snapshot.reshuffled or {}).max_played_cards or 5
+end
+
 local function card_label(card)
 	if not card or card.hidden then return "?" end
 	if card.enh == "m_stone" then return T("card.stone") end
@@ -50,6 +54,7 @@ local function clone_card(card)
 			bonus = card.perma.bonus or 0,
 			mult = card.perma.mult or 0,
 			x_mult = card.perma.x_mult or 1,
+      x_chips = card.perma.x_chips or 0,
 		}
 	end
 	return copy
@@ -69,7 +74,11 @@ local function snapshot_with_mutations(snapshot, mutations_by_id)
 			for _, field in ipairs(mut.__clear or {}) do
 				c[field] = nil
 			end
-			new_hand[i] = c
+			if c.enh ~= card.enh then
+        c.enhancements = c.enh and { c.enh } or {}
+        c.enhancement_data = nil
+      end
+      new_hand[i] = c
 		else
 			new_hand[i] = card
 		end
@@ -77,6 +86,7 @@ local function snapshot_with_mutations(snapshot, mutations_by_id)
 
 	return {
 		schema = snapshot.schema,
+    reshuffled = snapshot.reshuffled,
 		hand = new_hand,
 		jokers = snapshot.jokers,
 		levels = snapshot.levels,
@@ -213,7 +223,7 @@ end
 
 -- Build simulation candidate for Tower (Stone filler card when best_play < 5 cards).
 local function build_stone_fill_sim(spec, snapshot, best_play)
-	if not best_play or #best_play == 0 or #best_play >= 5 then return nil end
+	if not best_play or #best_play == 0 or #best_play >= play_limit(snapshot) then return nil end
 	local in_play = {}
 	for _, id in ipairs(best_play) do in_play[id] = true end
 
@@ -287,7 +297,7 @@ local function build_suit_sim(spec, snapshot, target_suit_override)
 	local labels = {}
 	local play_cards = {}
 
-	for i = 1, math.min(#on_suit, 5 - needed) do
+	for i = 1, math.min(#on_suit, play_limit(snapshot) - needed) do
 		play_cards[#play_cards + 1] = on_suit[i]
 	end
 	for i = 1, needed do
@@ -303,7 +313,7 @@ local function build_suit_sim(spec, snapshot, target_suit_override)
 	for _, c in ipairs(play_cards) do play_set[c.id] = true end
 	local play_ids = {}
 	for _, c in ipairs(snapshot.hand or {}) do
-		if play_set[c.id] and #play_ids < 5 then
+		if play_set[c.id] and #play_ids < play_limit(snapshot) then
 			play_ids[#play_ids + 1] = c.id
 		end
 	end
@@ -392,14 +402,14 @@ local function build_strength_sim(spec, snapshot, boss)
 	-- Fill up to 5 cards if Psychic requires 5 cards.
 	local play_ids = {}
 	for _, c in ipairs(snapshot.hand or {}) do
-		if chosen_set[c.id] and #play_ids < 5 then
+		if chosen_set[c.id] and #play_ids < play_limit(snapshot) then
 			play_ids[#play_ids + 1] = c.id
 		end
 	end
 	if extra_pair_rank then
 		local added = 0
 		for _, c in ipairs(by_rank[extra_pair_rank]) do
-			if not chosen_set[c.id] and added < 2 and #play_ids < 5 then
+			if not chosen_set[c.id] and added < 2 and #play_ids < play_limit(snapshot) then
 				play_ids[#play_ids + 1] = c.id
 				chosen_set[c.id] = true
 				added = added + 1
@@ -408,7 +418,7 @@ local function build_strength_sim(spec, snapshot, boss)
 	end
 	if boss and boss.must_five and #play_ids < 5 then
 		for _, c in ipairs(snapshot.hand or {}) do
-			if not chosen_set[c.id] and not c.hidden and #play_ids < 5 then
+			if not chosen_set[c.id] and not c.hidden and #play_ids < math.min(5, play_limit(snapshot)) then
 				play_ids[#play_ids + 1] = c.id
 			end
 		end
@@ -493,7 +503,7 @@ local function build_strength_straight_sim(spec, snapshot)
 			if ok then
 				local play_ids = {}
 				for _, c in ipairs(snapshot.hand or {}) do
-					if used_ids[c.id] and #play_ids < 5 then
+					if used_ids[c.id] and #play_ids < play_limit(snapshot) then
 						play_ids[#play_ids + 1] = c.id
 					end
 				end
@@ -565,19 +575,21 @@ local function build_death_sim(spec, snapshot, boss, best_play)
 			rank = donor.rank,
 			suit = donor.suit,
 			enh = donor.enh,
+      border = donor.border,
 			ed = donor.ed,
 			seal = donor.seal,
 			perma = donor.perma and {
 				bonus = donor.perma.bonus or 0,
 				mult = donor.perma.mult or 0,
 				x_mult = donor.perma.x_mult or 1,
+        x_chips = donor.perma.x_chips or 0,
 			} or nil,
 		}
 	}
 
 	-- Death copies everything: a donor without enhancement, edition or seal strips them from the recipient.
 	local clear = {}
-	for _, field in ipairs({ "enh", "ed", "seal" }) do
+	for _, field in ipairs({ "enh", "ed", "seal", "border" }) do
 		if donor[field] == nil then clear[#clear + 1] = field end
 	end
 	mutations[recipient.id].__clear = clear
@@ -587,7 +599,7 @@ local function build_death_sim(spec, snapshot, boss, best_play)
 	local play_ids = {}
 	if is_held_donor(donor, snapshot.jokers) then
 		for _, id in ipairs(best_play or {}) do
-			if id ~= recipient.id and id ~= donor.id and #play_ids < 5 then
+			if id ~= recipient.id and id ~= donor.id and #play_ids < play_limit(snapshot) then
 				play_ids[#play_ids + 1] = id
 			end
 		end
@@ -604,13 +616,13 @@ local function build_death_sim(spec, snapshot, boss, best_play)
 		end
 	elseif donor.enh == "m_stone" then
 		for _, c in ipairs(snapshot.hand or {}) do
-			if (c.id == recipient.id or (not c.hidden and c.enh == "m_stone")) and #play_ids < 5 then
+			if (c.id == recipient.id or (not c.hidden and c.enh == "m_stone")) and #play_ids < play_limit(snapshot) then
 				play_ids[#play_ids + 1] = c.id
 			end
 		end
 	else
 		for _, c in ipairs(snapshot.hand or {}) do
-			if (c.id == recipient.id or (not c.hidden and c.rank == donor.rank and c.enh ~= "m_stone")) and #play_ids < 5 then
+			if (c.id == recipient.id or (not c.hidden and c.rank == donor.rank and c.enh ~= "m_stone")) and #play_ids < play_limit(snapshot) then
 				play_ids[#play_ids + 1] = c.id
 			end
 		end
@@ -620,7 +632,7 @@ local function build_death_sim(spec, snapshot, boss, best_play)
 			local already = false
 			for _, pid in ipairs(play_ids) do if pid == c.id then already = true end end
 			local skip_held = is_held_donor(donor, snapshot.jokers) and (c.id == recipient.id or c.id == donor.id)
-			if not already and not skip_held and not c.hidden and #play_ids < 5 then
+			if not already and not skip_held and not c.hidden and #play_ids < math.min(5, play_limit(snapshot)) then
 				play_ids[#play_ids + 1] = c.id
 			end
 		end
@@ -638,6 +650,53 @@ local function build_death_sim(spec, snapshot, boss, best_play)
 	}
 end
 
+-- One direct level per listed subhand, without recursion (win_bonus_effects.lua).
+local SUB_HANDS = {
+    ['Flush Seven'] = { 'Seven of a Kind', 'Flush Six', 'Six of a Kind', 'Flush Five', 'Five of a Kind' },
+    ['Seven of a Kind'] = { 'Six of a Kind', 'Five of a Kind', 'Four of a Kind', 'Three of a Kind', 'Pair' },
+    ['Flush Six'] = { 'Six of a Kind', 'Flush Five', 'Five of a Kind' },
+    ['Six of a Kind'] = { 'Five of a Kind', 'Four of a Kind', 'Three of a Kind', 'Pair' },
+    ['Straightest'] = { 'Straighter', 'Straight' },
+    ['Straighter'] = { 'Straight' },
+    ['Fullest House'] = { 'Fuller House', 'Full House', 'Four of a Kind', 'Three of a Kind', 'Pair' },
+    ['Fuller House'] = { 'Full House', 'Three of a Kind', 'Pair' },
+    ['Triple Threat'] = { 'Two Pair', 'Pair' },
+    ['Three Pair'] = { 'Two Pair', 'Pair' },
+    ['Flush Five'] = { 'Five of a Kind', 'Flush' },
+    ['Flush House'] = { 'Full House', 'Flush', 'Three of a Kind', 'Pair' },
+    ['Five of a Kind'] = { 'Four of a Kind', 'Three of a Kind', 'Pair' },
+    ['Straight Flush'] = { 'Straight', 'Flush' },
+    ['Four of a Kind'] = { 'Three of a Kind', 'Pair' },
+    ['Full House'] = { 'Three of a Kind', 'Pair' },
+    ['Three of a Kind'] = { 'Pair' },
+    ['Two Pair'] = { 'Pair' },
+}
+
+local function planet(snapshot, item, index, play)
+  if not play or not item.hand_type or not snapshot.levels[item.hand_type] then return end
+  local copy = snapshot_with_mutations(snapshot, {})
+  copy.levels, copy.consumables = {}, {}
+  for k,v in pairs(snapshot.levels) do copy.levels[k] = v end
+  for i,v in ipairs(snapshot.consumables) do
+    if i ~= index then copy.consumables[#copy.consumables+1] = v end
+  end
+  local function upgrade(name)
+    local h = snapshot.levels[name]
+    if not h then return end
+    local next_level = {}
+    for k,v in pairs(h) do next_level[k] = v end
+    next_level.chips = h.chips + (h.l_chips or 0)
+    next_level.mult = h.mult + (h.l_mult or 0)
+    next_level.level = (h.level or 1) + 1
+    copy.levels[name] = next_level
+  end
+  upgrade(item.hand_type)
+  if ((snapshot.reshuffled or {}).effects or {}).planet_subhands then
+    for _, name in ipairs(SUB_HANDS[item.hand_type] or {}) do upgrade(name) end
+  end
+  return {key=item.key, name=item.key, targets={}, target_labels=item.hand_type, play=play, snapshot=copy}
+end
+
 function M.evaluate(snapshot, result, plan)
 	if not MQOL.settings.consumables_enabled() then return nil end
 	if not MQOL.bridge.available() then return nil end
@@ -652,22 +711,25 @@ function M.evaluate(snapshot, result, plan)
 	local remaining = plan.remaining or 0
 
 	-- Deduplicate official Tarots currently held in consumable slots.
-	local unique_specs = {}
+	local unique_specs, candidates, limits = {}, {}, {}
+  local locked = ((snapshot.reshuffled or {}).runtime or {}).lock
 	local seen_keys = {}
-	for _, item in ipairs(consumables) do
+	for index, item in ipairs(consumables) do
 		local key = item and item.key or ""
-		local spec = OFFICIAL_TAROTS[key]
+		local spec = not locked and OFFICIAL_TAROTS[key]
+    local sim = planet(snapshot, item, index, best_play)
+    if sim then candidates[#candidates+1] = sim end
 		if spec and not seen_keys[key] then
 			seen_keys[key] = true
 			local copy = { key = key }
 			for k, v in pairs(spec) do copy[k] = v end
-			unique_specs[#unique_specs + 1] = copy
+			copy.max = item.selection_limit or copy.max
+      limits[key] = copy.max
+      unique_specs[#unique_specs + 1] = copy
 		end
 	end
 
-	if #unique_specs == 0 then return nil end
 
-	local candidates = {}
 	for _, spec in ipairs(unique_specs) do
 		if spec.kind == "enhance_play" then
 			local sim = build_enhance_play_sim(spec, snapshot, best_play)
@@ -700,7 +762,17 @@ function M.evaluate(snapshot, result, plan)
 
 	if #candidates == 0 then return nil end
 
-	local best_eval = nil
+	for i = #candidates, 1, -1 do
+    local c = candidates[i]
+    local invalid = #c.play > play_limit(snapshot) or #c.targets > (limits[c.key] or 0)
+    for _, target in ipairs(c.targets) do
+      for _, card in ipairs(snapshot.hand) do
+        if target == card.id and (card.secured or card.extra_enhancement or card.enhancement_cache_missing) then invalid = true end
+      end
+    end
+    if invalid then table.remove(candidates, i) end
+  end
+  local best_eval = nil
 	local sim_count = 0
 
 	for _, cand in ipairs(candidates) do
@@ -714,7 +786,7 @@ function M.evaluate(snapshot, result, plan)
 			if ok and type(pred) == "table" and pred.legal ~= false then
 				local exp = MQOL.planner.to_number(pred.expected, 0)
 				local flr = MQOL.planner.to_number(pred.floor, exp)
-				local wins_blind = (flr >= remaining) or (exp >= remaining and not pred.has_chance)
+				local wins_blind = flr >= remaining and #(pred.approximate or {}) == 0
 				local meaningful_gain = exp > (base_expected * 1.12)
 				local needed_now = wins_blind
 					or (plan.effective_hands <= 1 and exp > base_expected * 1.25)

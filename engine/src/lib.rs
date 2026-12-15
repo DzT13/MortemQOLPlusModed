@@ -1,4 +1,5 @@
 pub mod blinds;
+pub mod discard;
 pub mod ffi;
 pub mod hand;
 pub mod jokers;
