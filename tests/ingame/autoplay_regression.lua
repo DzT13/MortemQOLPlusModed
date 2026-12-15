@@ -15,7 +15,9 @@ for _, case in ipairs(load_cases("tests/ingame/regression_cases.lua")) do
   CASES[#CASES + 1] = case
 end
 local FOCUS = rawget(_G, "MQOL_REGRESSION_FOCUS")
-if FOCUS == "parity" then
+if FOCUS == "focused" then
+  CASES = load_cases("tests/ingame/focused_cases.lua")
+elseif FOCUS == "parity" then
   CASES = load_cases("tests/ingame/parity_cases.lua")
 elseif FOCUS == "polychrome" then
   local cases = {}
@@ -42,10 +44,10 @@ local completed = false
 local counts_before = nil
 local saw_play_state = false
 local run_count = 0
-local rng_before_play, rng_check_pending = nil, false
+local original_rng, rng_calls, rng_check_pending = nil, 0, false
 local rng_saw_play_state = false
-local rng_changed_plays = 0
-local rng_changed_by_case = false
+local rng_observed_plays = 0
+local rng_observed_by_case = false
 local BASE_HANDS = nil
 local saved_mode, saved_assist, saved_gamespeed = nil, nil, nil
 local original_verify_write = nil
@@ -147,7 +149,7 @@ local function accumulator(key)
 end
 
 local function install_poly_trace()
-  if FOCUS ~= "polychrome" then return end
+  if FOCUS ~= "polychrome" and FOCUS ~= "focused" then return end
   local center = G.P_CENTERS and G.P_CENTERS.e_polychrome
   log("POLY_CENTER exists=" .. tostring(center ~= nil)
     .. " owner=" .. tostring(center and center.mod and center.mod.id)
@@ -196,7 +198,7 @@ local function install_poly_trace()
       end
       local flags = BRS and BRS.get_unlocked_effect_flags and BRS.get_unlocked_effect_flags() or {}
       local scoring = context and (context.post_joker or (context.main_scoring and context.cardarea == G.play))
-      if scoring or (state.total == 1) then
+      if scoring or (context and context.main_scoring and context.cardarea==G.hand) or (state.total == 1) then
         log("POLY_EFFECT case=" .. spec.name
           .. " call=" .. tostring(state.total)
           .. " scoring=" .. tostring(scoring)
@@ -205,6 +207,9 @@ local function install_poly_trace()
           .. " owner=" .. tostring(card and card.config and card.config.center.key)
           .. " stake=" .. tostring(card and card.ability and card.ability.brs_stake)
           .. " edition=" .. tostring(card and card.edition and card.edition.key)
+          .. " held=" .. tostring(context and context.cardarea==G.hand)
+          .. " seal=" .. tostring(card and card.seal)
+          .. " repetition_trigger=" .. tostring(card and card.repetition_trigger)
           .. " pre=" .. tostring(context and context.pre_joker)
           .. " repeat=" .. tostring(context and (context.retrigger_joker or context.repetition))
           .. " accumulator=" .. tostring(accumulator("mult"))
@@ -228,6 +233,11 @@ end
 local function reset_logs()
   love.filesystem.createDirectory(DIR)
   original_verify_write = MQOL.verify._write
+  original_rng=pseudorandom
+  pseudorandom=function(...)
+    if rng_check_pending then rng_calls=rng_calls+1 end
+    return original_rng(...)
+  end
   MQOL.verify.trace = true
   love.filesystem.write(DIR .. "/observations.jsonl", "")
   love.filesystem.write(DIR .. "/verify_hand.jsonl", "")
@@ -275,14 +285,6 @@ local function count_delta(after, before)
     mismatch = after.mismatch - before.mismatch,
     approximate = after.approximate - before.approximate,
   }
-end
-
-local function rng_state()
-  local source = G and G.GAME and G.GAME.pseudorandom or {}
-  local keys = {}
-  for key, value in pairs(source) do keys[#keys + 1] = tostring(key) .. "=" .. tostring(value) end
-  table.sort(keys)
-  return table.concat(keys, ",")
 end
 
 local function add_joker(spec)
@@ -519,6 +521,11 @@ local function score_selected(spec)
     local got = prediction.expected
     record(type(got) == "number" and math.abs(got - expected.score) < 1e-7, "expected score=" .. tostring(got) .. " expected " .. tostring(expected.score))
   end
+  if expected.scored then
+    local wanted={}
+    for _,i in ipairs(expected.scored) do wanted[#wanted+1]=snapshot.hand[i].id end
+    record(MQOL.json.encode(wanted)==MQOL.json.encode(prediction.scored),"wrong ordered scoring cards")
+  end
   if expected.floor_exact then record(prediction.floor == expected.floor_exact, "wrong minimum") end
   if expected.ceiling_exact then record(prediction.ceiling == expected.ceiling_exact, "wrong maximum") end
   if expected.floor_min then record(type(prediction.floor) == "number" and prediction.floor >= expected.floor_min, "score floor below " .. expected.floor_min) end
@@ -592,7 +599,7 @@ local function check_after_state(spec)
 end
 
 local function finish_case()
-  if FOCUS == "polychrome" and active then
+  if (FOCUS == "polychrome" or FOCUS=="focused") and active then
     local t = active.poly_trace or {}
     log("POLY_TRACE_SUMMARY case=" .. active.name
       .. " callback_calls=" .. tostring(poly_calls - (active.poly_calls_before or 0))
@@ -634,12 +641,12 @@ local function finish_case()
   local mismatch_bytes = log_size("verify.jsonl")
   local approximate_bytes = log_size("verify_approximate.jsonl")
   record(mismatch_bytes == (active.verify_mismatch_bytes or 0), "an exact mismatch was written to verify.jsonl")
-  record(approximate_bytes == (active.verify_approximate_bytes or 0), "an approximate prediction fell outside its reported bounds")
+  record(approximate_bytes == (active.verify_approximate_bytes or 0), "a modeled estimate missed the observed outcome")
   local result = active_failed and "FAIL" or "PASS"
   if active_failed then cases_failed = cases_failed + 1 else cases_passed = cases_passed + 1 end
   log(string.format(
-    "%s %s match=%d mismatch=%d approximate=%d rng_changed=%s",
-    result, active.name, d.match, d.mismatch, d.approximate, tostring(rng_changed_by_case)
+    "%s %s match=%d mismatch=%d approximate=%d rng_observed=%s",
+    result, active.name, d.match, d.mismatch, d.approximate, tostring(rng_observed_by_case)
   ))
   active = nil
   active_failed = false
@@ -647,7 +654,7 @@ local function finish_case()
   secured_card = nil
   PHASE = "setup"
   timer, stuck = 0, 0
-  rng_changed_by_case = false
+  rng_observed_by_case = false
 end
 
 local function finalize(reason)
@@ -656,12 +663,13 @@ local function finalize(reason)
   local counts = current_counts()
   local passed = cases_failed == 0 and reason == "complete"
   local summary = string.format(
-    "COMPLETE reason=%s cases=%d passed=%d failed=%d assertions_failed=%d match=%d mismatch=%d approximate=%d rng_changed_plays=%d runs=%d",
+    "COMPLETE reason=%s cases=%d passed=%d failed=%d assertions_failed=%d match=%d mismatch=%d approximate=%d rng_observed_plays=%d runs=%d",
     tostring(reason), #CASES, cases_passed, cases_failed, assertion_failures,
-    counts.match, counts.mismatch, counts.approximate, rng_changed_plays, run_count
+    counts.match, counts.mismatch, counts.approximate, rng_observed_plays, run_count
   )
   log(summary)
   love.filesystem.write(DIR .. "/complete", (passed and "PASS\n" or "FAIL\n") .. summary .. "\n")
+  if original_rng then pseudorandom=original_rng end
   restore_poly_trace()
   restore_reshuffled_test_hooks()
   if original_verify_write then MQOL.verify._write = original_verify_write end
@@ -692,7 +700,7 @@ local function begin_case()
     PHASE = "setup"
     return
   end
-  rng_changed_by_case = false
+  rng_observed_by_case = false
   if active.search then
     PHASE = "search_wait"
     timer = 0
@@ -710,7 +718,7 @@ end
 
 local function select_and_play()
   active.balance_before_play = G.GAME.dollars or 0
-  rng_before_play = rng_state()
+  rng_calls = 0
   rng_check_pending = true
   rng_saw_play_state = false
   G.FUNCS.play_cards_from_highlighted()
@@ -736,10 +744,10 @@ local function step(dt)
     if G.STATE == G.STATES.HAND_PLAYED then
       rng_saw_play_state = true
     elseif rng_saw_play_state then
-      local changed = rng_state() ~= rng_before_play
-      if changed then rng_changed_plays = rng_changed_plays + 1; rng_changed_by_case = true end
-      log("RNG_CHECK case=" .. tostring(active and active.name) .. " changed=" .. tostring(changed))
-      rng_before_play, rng_check_pending, rng_saw_play_state = nil, false, false
+      local changed = rng_calls>0
+      if changed then rng_observed_plays = rng_observed_plays + 1; rng_observed_by_case = true end
+      log("RNG_CHECK case=" .. tostring(active and active.name) .. " forwarded_calls=" .. tostring(rng_calls))
+      rng_calls, rng_check_pending, rng_saw_play_state = 0, false, false
     end
   end
 

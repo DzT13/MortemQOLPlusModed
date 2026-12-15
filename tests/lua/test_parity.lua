@@ -67,14 +67,16 @@ local function run(spec)
   for _,key in ipairs({"legal","money_floor","money_ceiling","has_chance"}) do
     if e[key]~=nil then assert(p[key]==e[key],key) end
   end
-  if e.floor_exact then assert(p.floor==e.floor_exact and p.ceiling==e.ceiling_exact) end
+  if e.floor_exact then assert(p.floor==e.floor_exact,"floor "..p.floor) end
+  if e.ceiling_exact then assert(p.ceiling==e.ceiling_exact) end
+  if e.scored then assert(json.encode(e.scored)==json.encode(p.scored),"scoring IDs") end
   if e.approximate_tag then assert(data:find(e.approximate_tag,1,true)) end
   if e.no_approximate_tag then assert(not data:find(e.no_approximate_tag,1,true)) end
   if spec.live_money then assert(p.money_expected==spec.live_money) end
   if spec.joint then assert(#p.wild_outcomes>0) end
 end
 local total,failed=0,0
-for _,file in ipairs({"overnight_replay_cases","regression_cases","parity_cases"}) do
+for _,file in ipairs({"overnight_replay_cases","regression_cases","parity_cases","focused_cases"}) do
   for _,spec in ipairs(dofile("tests/ingame/"..file..".lua")) do
     local ok,err=pcall(run,spec)
     if not ok then print(spec.name,err); failed=failed+1 end

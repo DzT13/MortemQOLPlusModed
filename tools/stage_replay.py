@@ -7,7 +7,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("suite", choices=["regression", "parity", "polychrome_probe", "overnight", "soak"])
+parser.add_argument("suite", choices=["regression", "parity", "polychrome_probe", "overnight", "focused", "soak"])
 parser.add_argument("destination", type=Path, help="New directory in an isolated Mods folder")
 parser.add_argument("--dll", type=Path, default=root/"engine/target/release/mortemqol_engine.dll")
 args = parser.parse_args()
