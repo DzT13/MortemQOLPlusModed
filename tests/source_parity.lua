@@ -10,7 +10,7 @@ BRS={get_unlocked_effect_flags=function() return {wild_pick=picks} end}
 SMODS={Enhancement={take_ownership=function(_,key,definition)
   assert(key=="wild"); wild=definition.calculate
 end}, PokerHands={},PokerHandPart=function() end,
-PokerHand=setmetatable({take_ownership=function() end},{__call=function(_,def) SMODS.PokerHands[def.key]=def end}),
+PokerHand=setmetatable({take_ownership=function(_,key,def) SMODS.PokerHands[key]=def end},{__call=function(_,def) SMODS.PokerHands[def.key]=def end}),
 Ranks={},Rank={obj_buffer={}},shortcut=function()return false end,wrap_around_straight=function()return false end}
 function pseudoseed(key) return key end
 function pseudorandom() return table.remove(rolls,1) end
@@ -79,5 +79,58 @@ for _,name in ipairs({"Straighter","Straightest"}) do
     for i,c in ipairs(actual) do assert(c.id==p.scored[i]) end
   end
 end
+-- Exercise actual upstream evaluators with an explicit Card:is_suit stub.
+-- The stub also asserts the use of the flush argument on each invocation.
+SMODS.Suit={obj_buffer={"Spades","Hearts","Clubs","Diamonds"}}
+local uf=assert(io.open(arg[3].."/src/utils.lua"))
+local utils=uf:read("*a")
+uf:close()
+assert(loadstring(assert(utils:match("(function SMODS.merge_lists%(%.%.%.%).-\nend)"))))()
+-- Hand evaluators can return rank order. Run the pinned final scoring
+-- pass to recover play order, with no optional modifiers on these cards.
+local patch=assert(io.open(arg[3].."/lovely/better_calc.toml"))
+local pass=patch:read("*a"):match("(local final_scoring_hand = {}.-scoring_hand = final_scoring_hand)")
+patch:close()
+local scoring_pass=assert(loadstring("local scoring_hand=...\n"..assert(pass).."\nreturn scoring_hand"))
+SMODS.always_scores=function() return false end
+SMODS.never_scores=SMODS.always_scores
+SMODS.calculate_context=function() end
+SMODS.trigger_effects=function() return {} end
+function find_joker() return {} end
+local families={
+  Flush={14,9,7,5,2},["Straight Flush"]={9,8,7,6,5},["Flush House"]={8,8,8,5,5},
+  ["Flush Five"]={8,8,8,8,8},["Flush Six"]={8,8,8,8,8,8},["Flush Seven"]={8,8,8,8,8,8,8}}
+local count=0
+picks=1
+for name,ranks in pairs(families) do
+  for variant=1,3 do
+    local hand,cards={},{}
+    for i,rank in ipairs(ranks) do
+      local wild=i==#ranks
+      local c={id=i,rank=rank,suit=wild and variant~=3 and "Clubs" or "Hearts",
+        enh=wild and "m_wild" or nil,debuff=wild and variant~=1}
+      hand[i]=c
+      cards[i]={id=i,get_id=function() return rank end,is_suit=function(_,suit,bypass,flush)
+        assert(bypass==nil and flush==true)
+        return c.suit==suit or (wild and not c.debuff)
+      end}
+    end
+    local parts={_flush=get_flush(cards),_3={{cards[1],cards[2],cards[3]}},
+      _2={{cards[1],cards[2],cards[3]},{cards[4],cards[5]}},_5={cards},_6={cards},_7={cards}}
+    local actual
+    if name=="Flush" then actual=parts._flush[1]
+    else actual=SMODS.PokerHands[name].evaluate(parts,cards)[1] end
+    local p=predict(hand,{[name]={chips=1,mult=1}})
+    assert((actual~=nil)==(variant~=2) and (actual~=nil)==(p.hand==name),name.." variant "..variant)
+    if actual then
+      G.play.cards=cards
+      actual=scoring_pass(actual)
+      assert(#actual==#p.scored)
+      for i,c in ipairs(actual) do assert(c.id==p.scored[i],name.." "..i.." "..c.id.." "..p.scored[i]) end
+    end
+    count=count+1
+  end
+end
+print(count.." flush-family comparisons matched")
 native.cleanup(tmp)
 print("17 straight sequences matched")
