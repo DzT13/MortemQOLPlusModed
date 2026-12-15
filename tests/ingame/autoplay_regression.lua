@@ -138,6 +138,12 @@ local function restore_reshuffled_test_hooks()
 end
 
 -- Read-only tracing wrapper around the installed Polychrome edition calculator.
+local original_effect
+local function accumulator(key)
+  local param = SMODS.Scoring_Parameters and SMODS.Scoring_Parameters[key]
+  return param and (param.current or param.default_value)
+end
+
 local function install_poly_trace()
   if FOCUS ~= "polychrome" then return end
   local center = G.P_CENTERS and G.P_CENTERS.e_polychrome
@@ -146,6 +152,18 @@ local function install_poly_trace()
     .. " calculate=" .. tostring(center and type(center.calculate)))
   if not center or type(center.calculate) ~= "function" then return end
   poly_center, poly_original_calc = center, center.calculate
+  original_effect = SMODS.calculate_individual_effect
+  SMODS.calculate_individual_effect = function(effect, scored, key, amount, edition, ...)
+    local m, c = accumulator("mult"), accumulator("chips")
+    local result = original_effect(effect, scored, key, amount, edition, ...)
+    if active and (edition or key == "x_mult" or key == "mult_mod") then
+      log("APPLIED case=" .. active.name .. " card=" .. tostring(scored and scored.ID)
+        .. " key=" .. tostring(key) .. " amount=" .. tostring(amount)
+        .. " edition=" .. tostring(edition) .. " mult=" .. tostring(m) .. "->" .. tostring(accumulator("mult"))
+        .. " chips=" .. tostring(c) .. "->" .. tostring(accumulator("chips")))
+    end
+    return result
+  end
   center.calculate = function(self, card, context)
     local value = poly_original_calc(self, card, context)
     -- Many calculate invocations are UI or preview calls. Log only the four
@@ -181,6 +199,13 @@ local function install_poly_trace()
           .. " call=" .. tostring(state.total)
           .. " scoring=" .. tostring(scoring)
           .. " power=" .. tostring(flags.edition_poly_emult)
+          .. " id=" .. tostring(card and card.ID)
+          .. " owner=" .. tostring(card and card.config and card.config.center.key)
+          .. " stake=" .. tostring(card and card.ability and card.ability.brs_stake)
+          .. " edition=" .. tostring(card and card.edition and card.edition.key)
+          .. " pre=" .. tostring(context and context.pre_joker)
+          .. " repeat=" .. tostring(context and (context.retrigger_joker or context.repetition))
+          .. " accumulator=" .. tostring(accumulator("mult"))
           .. " global_mult=" .. tostring(rawget(_G, "mult"))
           .. " context_main=" .. tostring(context and context.main_scoring)
           .. " context_post=" .. tostring(context and context.post_joker)
@@ -193,6 +218,7 @@ local function install_poly_trace()
 end
 
 local function restore_poly_trace()
+  if original_effect then SMODS.calculate_individual_effect = original_effect end
   if poly_center and poly_original_calc then poly_center.calculate = poly_original_calc end
   poly_center, poly_original_calc = nil, nil
 end
