@@ -335,6 +335,51 @@ function tests.engine_error_skips_comparison()
   assert(MQOL.verify.counts().mismatch == 0)
 end
 
+function tests.independent_identity_and_money()
+  local written=setup('{"hand":"Flush","scored":[2,1],"floor":1,"ceiling":99,"expected":50,"has_chance":true,"money_floor":0,"money_ceiling":0,"confidence":{"score":"estimate","money":"deterministic"}}')
+  G.hand.highlighted={G.hand.cards[1],G.hand.cards[2]}
+  MQOL.verify.before_play()
+  MQOL.verify.observe({initial_scoring_step=true,scoring_name="Pair",scoring_hand=G.hand.highlighted})
+  MQOL.verify.after_score(55)
+  assert(MQOL.verify.pending())
+  G.STATE=G.STATES.NEW_ROUND
+  G.GAME.dollars=G.GAME.dollars+3
+  MQOL.verify.tick()
+  local d=MQOL.verify.diagnostics()
+  assert(d.hand.mismatch==1 and d.scoring_cards.mismatch==1)
+  assert(d.score.probabilistic_observation==1 and d.money.mismatch==1)
+  assert(written[1].file=="verify_hand.jsonl" and written[2].file=="verify.jsonl")
+  assert(MQOL.json.decode(written[1].text).play_id==MQOL.json.decode(written[2].text).play_id)
+  assert(not MQOL.verify.pending())
+end
+
+function tests.card_order_and_numeric_failures_both_logged()
+  local written=setup('{"hand":"Pair","scored":[2,1],"expected":42}')
+  G.hand.highlighted={G.hand.cards[1],G.hand.cards[2]}
+  MQOL.verify.before_play()
+  MQOL.verify.observe({initial_scoring_step=true,scoring_name="Pair",scoring_hand=G.hand.highlighted})
+  MQOL.verify.after_score(50)
+  local d=MQOL.verify.diagnostics()
+  assert(d.hand.match==1 and d.scoring_cards.mismatch==1 and d.score.mismatch==1)
+  assert(#written==2)
+end
+
+function tests.joint_estimate_miss_with_both_marginals_inside()
+  local written=play_and_score('{"has_chance":true,"floor":64,"expected":72,"ceiling":80,"money_floor":0,"money_ceiling":3,"wild_outcomes":[[64,3],[80,0]],"wild_probabilities":[0.5,0.5],"confidence":{"score":"estimate","money":"estimate"}}')
+  G.STATE=G.STATES.DRAW_TO_HAND
+  MQOL.verify.tick()
+  assert(#written==1 and MQOL.json.decode(written[1].text).reason=="joint_estimate_miss")
+end
+
+function tests.hidden_identity_is_separate()
+  local written=setup('{"hand":"Pair","scored":[1],"expected":1,"approximate":["hidden_card"]}')
+  G.hand.highlighted={G.hand.cards[1]}
+  MQOL.verify.before_play()
+  MQOL.verify.observe({initial_scoring_step=true,scoring_name="Straight",scoring_hand={}})
+  MQOL.verify.after_score(100)
+  assert(#written==0 and MQOL.verify.diagnostics().hand.hidden_information==1)
+end
+
 local failed = 0
 local names = {}
 for name in pairs(tests) do names[#names + 1] = name end
