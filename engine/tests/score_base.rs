@@ -899,3 +899,19 @@ fn two_wild_picks_and_red_seal_use_distinct_subsets_per_evaluation() {
     close(r.money_expected, 3.0);
     close(r.money_ceiling, 6.0);
 }
+
+#[test]
+fn infected_forecast_excludes_secured_and_does_not_pay_glass() {
+    let mut v = snap_json("AS AH AD");
+    v["reshuffled"] = json!({"enabled":true,"effects":{"destroy_dollars":7}});
+    v["hand"][0]["border"] = json!("brs_infected");
+    v["hand"][1]["secured"] = json!(true);
+    v["hand"][2]["enh"] = json!("m_glass");
+    let req = json!({"snapshot":v,"play":[1,2,3]});
+    let bytes = mortemqol_engine::score::score_request(req.to_string().as_bytes()).unwrap();
+    let result: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(result["transitions"][0]["event"]["targets"], json!([3]));
+    assert_eq!(result["money_expected"], 0.0);
+    assert_eq!(result["confidence"]["score"], "deterministic");
+    assert_eq!(result["confidence"]["money"], "unsupported");
+}

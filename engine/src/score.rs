@@ -913,5 +913,45 @@ pub fn score_request(json: &[u8]) -> Result<Vec<u8>, String> {
         play.push(index.ok_or_else(|| format!("card {id} is not in hand"))?);
     }
     let order: Vec<usize> = (0..s.jokers.len()).collect();
-    serde_json::to_vec(&score_play(&s, &play, &order).to_json()).map_err(|e| e.to_string())
+    let scored = score_play(&s, &play, &order);
+    let mut response = scored.to_json();
+    if s.reshuffled.enabled {
+        response["transitions"] = Value::Array(transition_candidates(&s, &play));
+    }
+    serde_json::to_vec(&response).map_err(|e| e.to_string())
+}
+
+// Conditional after-play events on visible pre-play cards. An event may be
+// cancelled by an intervening shatter/removal or a probability modifier.
+fn transition_candidates(s: &Snapshot, play: &[usize]) -> Vec<Value> {
+    let mut events = Vec::new();
+    let oops = s.jokers.iter().filter(|j| j.is("j_oops") && !j.debuff).count();
+    let chance = (2f64.powi(oops as i32) / 4.0).min(1.0);
+    for &index in play {
+        let c = &s.hand[index];
+        if c.hidden || c.secured {
+            continue;
+        }
+        let event = match c.border.as_deref() {
+            Some("brs_mirrored") => json!({"action":"copy_to_deck","copy_border":null}),
+            Some("brs_repeating") => json!({"action":"return_if_surviving"}),
+            Some("brs_infected") => {
+                let targets: Vec<_> = play
+                    .iter()
+                    .map(|&i| &s.hand[i])
+                    .filter(|t| t.id != c.id && !t.secured && !t.hidden)
+                    .map(|t| t.id)
+                    .collect();
+                json!({"action":"dissolve_and_transfer","targets":targets,
+                    "replace":{"enh":c.enh,"seal":c.seal,"ed":c.ed,"border":c.border},
+                    "on_dissolve_dollars":s.reshuffled.effects.destroy_dollars,
+                    "tarot_if_space":s.reshuffled.runtime["flags"]["destroy_creates_tarot"] == true})
+            }
+            _ => continue,
+        };
+        events.push(
+            json!({"source":c.id,"phase":"after","estimated_probability":chance,"event":event}),
+        );
+    }
+    events
 }

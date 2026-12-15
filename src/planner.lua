@@ -156,6 +156,35 @@ local function safe_score_from(result)
 	return safe, expected, ceiling
 end
 
+-- Conditional components if the recommended play ends this round.
+-- Use the live interest amount (Reshuffled has already scaled it).
+function M.economy(snapshot, best)
+  local rules = snapshot.reshuffled or {}
+  if not rules.enabled then return nil end
+  local r = rules.runtime or {}
+  local flags = r.flags or {}
+  local played, stickers, gold = {}, 0, 0
+  for _, id in ipairs(best and best.play or {}) do played[id] = true end
+  for _, j in ipairs(snapshot.jokers or {}) do
+    if not j.debuff and not j.hidden then
+      stickers = stickers + (({green=1, purple=3})[j.stake] or 0)
+    end
+  end
+  for _, c in ipairs(snapshot.hand or {}) do
+    if not played[c.id] and not c.debuff and not c.hidden and c.enh == "m_gold" then
+      gold = gold + ((c.enhancement_data or {}).h_dollars or 3) * (flags.gold_card or 1)
+        * (flags.retrigger_gold and 2 or 1)
+    end
+  end
+  local per = math.max(1, r.interest_per or 5)
+  local balance = (snapshot.round or {}).dollars or 0
+  local intervals = math.max(0, math.floor(math.min(balance, r.interest_cap or 25) / per))
+  return { confidence = "estimate", held_gold = gold, stickers = stickers,
+    interest_at_current_balance = r.no_interest and 0 or intervals * (r.interest_amount or 1),
+    round_tax = r.tax and -(r.ante or 1) or 0, lose_at_zero = r.lose_at_zero,
+    discard_per_card = flags.discard_dollars or 0, infinite_ante = r.infinite_ante }
+end
+
 function M.evaluate(snapshot, result, mode)
 	snapshot = snapshot or {}
 	mode = mode or MQOL.settings.mode()
@@ -185,6 +214,7 @@ function M.evaluate(snapshot, result, mode)
 	local has_best = best ~= nil and not result.blocked
 
 	local wins_guaranteed = has_best and (safe_score >= remaining)
+    and not (result.approximate and #result.approximate > 0)
 	local wins_expected = has_best and (expected_score >= remaining)
 
 	local required_per_hand = remaining / effective_hands
@@ -200,8 +230,9 @@ function M.evaluate(snapshot, result, mode)
 	-- Deck exhaustion risk check.
 	local cards_per_turn = (best and best.play and #best.play or 5) + boss.extra_burn
 	if boss.fixed_draw then cards_per_turn = boss.fixed_draw end
-	local low_deck = (deck_remaining <= 5) and (effective_hands > 1) and not wins_guaranteed
-	local block_discard_for_deck = (deck_remaining < 5) or (deck_remaining <= cards_per_turn and effective_hands > 1)
+	local limit = (snapshot.reshuffled or {}).max_played_cards or 5
+  local low_deck = (deck_remaining <= limit) and (effective_hands > 1) and not wins_guaranteed
+	local block_discard_for_deck = (deck_remaining < limit) or (deck_remaining <= cards_per_turn and effective_hands > 1)
 
 	-- Seguro Anti-Derrota in Money mode.
 	local safe_money_triggered = false
@@ -295,6 +326,7 @@ function M.evaluate(snapshot, result, mode)
 	end
 
 	return {
+		economy = M.economy(snapshot, best),
 		mode = mode,
 		action = action,
 		summary = summary,

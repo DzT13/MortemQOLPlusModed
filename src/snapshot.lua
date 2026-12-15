@@ -187,7 +187,10 @@ local function reshuffled_data(game)
   end
 
   local flags = {}
-  local ok, value = pcall(brs.get_unlocked_effect_flags)
+  -- Upstream profile_brs initializes missing profile data. Never call it in that state.
+  local profile = G.PROFILES and G.SETTINGS and G.PROFILES[G.SETTINGS.profile]
+  local ok, value
+  if not profile or profile.brs then ok, value = pcall(brs.get_unlocked_effect_flags) end
   if ok and type(value) == "table" then flags = value end
 
   local wrap_around = false
@@ -213,7 +216,14 @@ local function reshuffled_data(game)
       flags = sanitize(flags, {}, 0), stake = game.stake, hand_order = sanitize(G.handlist, {}, 0),
       infinite_ante = game.brs_inf_win_ante == true,
       win_ante = game.win_ante ~= math.huge and game.win_ante or nil,
-      interest_per = game.brs_interest_per, no_interest = game.brs_no_interest,
+      interest_per = game.brs_interest_per, interest_cap = game.interest_cap,
+      interest_amount = game.interest_amount,
+      no_interest = game.brs_no_interest or (game.modifiers and game.modifiers.no_interest),
+      tax = game.brs_ante_dollar_tax, lose_at_zero = game.brs_lose_at_zero,
+      glass_jokers = game.brs_everything_glass, glass_odds = game.brs_glass_joker_odds,
+      remove_each_round = game.brs_remove_card_each_round, deck_cap = game.brs_max_deck_size,
+      normal = game.probabilities and game.probabilities.normal,
+      ante = game.round_resets and game.round_resets.ante,
       lock = game.brs_lock_card_mods == true,
     },
     wrap_around = wrap_around,
