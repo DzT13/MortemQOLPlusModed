@@ -1,5 +1,11 @@
 # Changelog / Cambios
 
+## Unreleased / Sin publicar
+
+- Added a versioned Reshuffled snapshot, joint Wild outcomes, partial Gold retriggers, conditional border events and separate score and money verification.
+- Added extended-hand draw estimates, Planet simulation, bounded search, Linux native tests and additional replay cases. Live verification remains pending.
+- Se incorporan reglas de Reshuffled, simulación de Planetas, estimaciones de descartes, repeticiones parciales y pruebas adicionales. Falta validar la versión en el juego.
+
 ## 1.2.1
 
 ### Added / Añadido

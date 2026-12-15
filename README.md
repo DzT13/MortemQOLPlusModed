@@ -74,6 +74,8 @@ Hover over the label for the reason. It appears when the result cannot be exact:
 
 ### Balatro: Reshuffled compatibility
 
+**Development branch. Live replay pending.** The calculator uses separate play and discard limits, tests legal Wild bonus combinations, replays selected Gold sticker contexts and evaluates held Planets with the native engine. The discard advisor can recognize one-card draws to extended hands. Search may stop at a budget. Money mode ranks immediate cash only. See [validation, limitations and local replay](docs/PARITY_VALIDATION.md).
+
 The calculator automatically detects Balatro: Reshuffled through its BRS runtime API. No profile toggle is required: without Reshuffled, the engine uses the original Vanilla rules. In Reshuffled runs it reads the live poker-hand levels and current run modifiers, evaluates the nine added poker hands (including six- and seven-card hands), and applies supported changes to Stone, Glass, Steel, Bonus and Mult cards, Stone Joker, card/Joker editions, enhancement retriggers, and stake stickers.
 
 The play calculator models Glass Card scoring multipliers, break-protection rules, and Steel Card debuff immunity. **Glass shattering does not pay Reshuffled's destroy-dollar bonus:** that reward is attached to `Card:start_dissolve`, not to the Glass `Card:shatter` path. Separate discard, dissolve, and end-of-round rewards are not included in the immediate play-money forecast.
@@ -175,6 +177,8 @@ Pasa el cursor por la etiqueta para ver el motivo. Aparece cuando el resultado n
 - cualquier lobby multijugador
 
 ### Compatibilidad con Balatro: Reshuffled
+
+**Rama de desarrollo pendiente de validación en el juego.** Se usan límites separados para jugar y descartar. Se evalúan combinaciones válidas de comodines, algunas repeticiones doradas, Planetas y descartes de una carta para manos ampliadas. El modo Dinero solo considera ingresos inmediatos. La búsqueda tiene un límite de cálculo. [Pruebas y limitaciones](docs/PARITY_VALIDATION.md).
 
 La calculadora detecta automáticamente Balatro: Reshuffled mediante su API BRS. Sin Reshuffled, conserva las reglas originales de Vanilla. En las partidas con Reshuffled, lee los niveles de póker y modificadores activos, reconoce las nueve manos añadidas (incluidas las de seis y siete cartas) y aplica los cambios compatibles a las cartas Piedra, Cristal, Acero, Bonus y Mult, al Joker Piedra, a las ediciones de cartas y jokers, a las repeticiones de mejoras y a las pegatinas de apuesta.
 

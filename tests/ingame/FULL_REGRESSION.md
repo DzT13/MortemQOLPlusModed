@@ -1,3 +1,5 @@
+> For dev/reshuffled-parity use the [current staging and validation instructions](../../docs/PARITY_VALIDATION.md). Rebuild the DLL. The procedures and results below document the earlier branch.
+
 # Full in-game regression suite
 
 This is a development-only deterministic autoplay suite for the MortemQOLPlus PR. It combines the three original overnight mismatch fixtures with 46 targeted cases for the behavior changes added on the branch.

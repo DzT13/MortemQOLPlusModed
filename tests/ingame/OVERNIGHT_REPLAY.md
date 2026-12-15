@@ -1,3 +1,5 @@
+> For dev/reshuffled-parity use the [current staging and validation instructions](../../docs/PARITY_VALIDATION.md). Rebuild the DLL. The procedures and results below document the earlier branch.
+
 # Overnight mismatch replay
 
 These are development-only files. They are not included in release packaging.
