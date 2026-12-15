@@ -216,13 +216,39 @@ fn resolve(s: &Snapshot, order: &[usize], pos: usize) -> Option<(usize, bool)> {
     None
 }
 
-fn resolved_jokers(s: &Snapshot, order: &[usize]) -> Vec<(usize, bool)> {
-    (0..order.len()).filter_map(|pos| resolve(s, order, pos)).collect()
+#[derive(Clone, Copy)]
+enum Context {
+    Before,
+    Individual,
+    Repetition,
+    Main,
+    OtherJoker,
+    Debuffed,
+}
+
+// Steamodded evaluates the physical owner again, not the copied target's
+// sticker or the owner's separate pre/post edition contexts. Never recurse.
+// Before-phase mutations need per-ability triggered/no_retrigger evidence.
+fn evaluations(s: &Snapshot, owner: usize, context: Context) -> usize {
+    let gold = s.reshuffled.enabled && s.jokers[owner].stake.as_deref() == Some("gold");
+    1 + usize::from(gold && !matches!(context, Context::Before))
+}
+
+fn resolved_jokers(s: &Snapshot, order: &[usize], context: Context) -> Vec<(usize, bool)> {
+    let mut result = Vec::with_capacity(order.len());
+    for (pos, &owner) in order.iter().enumerate() {
+        if let Some(target) = resolve(s, order, pos) {
+            for _ in 0..evaluations(s, owner, context) {
+                result.push(target);
+            }
+        }
+    }
+    result
 }
 
 /// Money from context.debuffed_hand: only Matador pays on a blocked hand.
 pub fn debuffed_hand_money(s: &Snapshot, order: &[usize]) -> f64 {
-    resolved_jokers(s, order)
+    resolved_jokers(s, order, Context::Debuffed)
         .iter()
         .filter(|(t, _)| s.jokers[*t].is("j_matador"))
         .map(|(t, _)| s.jokers[*t].extra(8.0))
@@ -230,14 +256,17 @@ pub fn debuffed_hand_money(s: &Snapshot, order: &[usize]) -> f64 {
 }
 
 pub fn space_triggers(s: &Snapshot, order: &[usize]) -> u32 {
-    resolved_jokers(s, order).iter().filter(|(t, _)| s.jokers[*t].is("j_space")).count() as u32
+    resolved_jokers(s, order, Context::Before)
+        .iter()
+        .filter(|(t, _)| s.jokers[*t].is("j_space"))
+        .count() as u32
 }
 
 /// context.before, in joker order. Scaling here counts toward this hand.
 pub fn before(ctx: &mut ScoreCtx) {
     let s = ctx.s;
     let det = ctx.det;
-    for (t, copied) in resolved_jokers(s, ctx.order) {
+    for (t, copied) in resolved_jokers(s, ctx.order, Context::Before) {
         let j = &s.jokers[t];
         match j.key.as_deref().unwrap_or("") {
             "j_trousers" if !copied && (det.has("Two Pair") || det.has("Full House")) => {
@@ -318,7 +347,7 @@ pub fn card_repetitions(ctx: &ScoreCtx, i: usize) -> u32 {
     let s = ctx.s;
     let card = &ctx.played[i];
     let mut reps = 0.0;
-    for (t, _) in resolved_jokers(s, ctx.order) {
+    for (t, _) in resolved_jokers(s, ctx.order, Context::Repetition) {
         let j = &s.jokers[t];
         match j.key.as_deref().unwrap_or("") {
             "j_sock_and_buskin" if hand::is_face(card, &ctx.rules) => reps += j.extra(1.0),
@@ -335,7 +364,7 @@ pub fn card_repetitions(ctx: &ScoreCtx, i: usize) -> u32 {
 /// context.repetition for a held card.
 pub fn held_repetitions(ctx: &ScoreCtx) -> u32 {
     let s = ctx.s;
-    resolved_jokers(s, ctx.order)
+    resolved_jokers(s, ctx.order, Context::Repetition)
         .iter()
         .filter(|(t, _)| s.jokers[*t].is("j_mime"))
         .map(|(t, _)| s.jokers[*t].extra(1.0) as u32)
@@ -353,7 +382,7 @@ fn first_face(ctx: &ScoreCtx) -> Option<usize> {
 /// context.individual for a scoring card.
 pub fn per_card(ctx: &mut ScoreCtx, i: usize, lucky_p: f64) {
     let s = ctx.s;
-    for (t, copied) in resolved_jokers(s, ctx.order) {
+    for (t, copied) in resolved_jokers(s, ctx.order, Context::Individual) {
         let j = &s.jokers[t];
         let rules = ctx.rules;
         let card = ctx.played[i].clone();
@@ -431,7 +460,7 @@ fn raised_fist_card(ctx: &ScoreCtx) -> Option<usize> {
 /// context.individual for a card held in hand. Debuffed cards never get here.
 pub fn held_card(ctx: &mut ScoreCtx, i: usize) {
     let s = ctx.s;
-    for (t, _copied) in resolved_jokers(s, ctx.order) {
+    for (t, _copied) in resolved_jokers(s, ctx.order, Context::Individual) {
         let j = &s.jokers[t];
         let card = ctx.held[i].clone();
         match j.key.as_deref().unwrap_or("") {
@@ -648,8 +677,7 @@ fn apply_reshuffled_sticker(ctx: &mut ScoreCtx, stake: Option<&str>) {
         Some("red") => ctx.mult += 1.0,
         Some("blue") => ctx.x_chips(1.1),
         Some("orange") => ctx.x_mult(1.1),
-        // Gold stickers retrigger the entire Joker calculation. Kept approximate until
-        // copied-Joker and edition ordering can be reproduced exactly.
+        // Gold changes context dispatch in evaluations().
         _ => {}
     }
 }
@@ -665,10 +693,12 @@ pub fn main_phase(ctx: &mut ScoreCtx) {
             apply_joker_edition(ctx, joker.ed.as_deref(), true);
         }
         if let Some((t, _)) = resolve(s, order, pos) {
-            joker_main(ctx, t);
+            for _ in 0..evaluations(s, index, Context::Main) {
+                joker_main(ctx, t);
+            }
         }
         if joker.rarity == 2 {
-            for (other, _) in resolved_jokers(s, order) {
+            for (other, _) in resolved_jokers(s, order, Context::OtherJoker) {
                 if s.jokers[other].is("j_baseball") && other != index {
                     ctx.x_mult(s.jokers[other].extra(1.5));
                 }

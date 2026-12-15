@@ -850,3 +850,32 @@ fn reshuffled_steel_no_debuff_blocks_blind_reapplication() {
     let rules = mortemqol_engine::jokers::rules(&snapshot);
     assert!(mortemqol_engine::blinds::debuffs_after_ability_change(&snapshot, &card, &rules));
 }
+
+#[test]
+fn gold_replays_owner_not_edition_or_target_sticker() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({"enabled":true});
+    v["jokers"] = json!([
+        {"id":100,"key":"j_blueprint","ab":{}},
+        {"id":101,"key":"j_joker","stake":"gold","ed":"e_polychrome","ab":{"mult":4}}
+    ]);
+    let r = score(&to_snapshot(&v), &[0]);
+    close(r.expected, 16.0 * 13.0 * 1.5);
+    assert!(r.approximate.iter().any(|a| a == "reshuffled_gold_sticker"));
+    v["jokers"][0]["stake"] = json!("gold");
+    close(score(&to_snapshot(&v), &[0]).expected, 16.0 * 17.0 * 1.5);
+}
+
+#[test]
+fn gold_replays_repetition_provider_and_individual_money() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({"enabled":true});
+    v["hand"][0]["enh"] = json!("m_gold");
+    v["jokers"] = json!([
+        {"id":100,"key":"j_hanging_chad","stake":"gold","ab":{"extra":2}},
+        {"id":101,"key":"j_ticket","stake":"gold","ab":{"extra":4}}
+    ]);
+    let r = score(&to_snapshot(&v), &[0]);
+    close(r.expected, 60.0);
+    close(r.money_expected, 40.0);
+}
