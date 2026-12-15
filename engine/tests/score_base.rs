@@ -458,10 +458,11 @@ fn reshuffled_wild_card_has_conservative_score_and_money_bounds() {
     v["hand"][0]["enh"] = json!("m_wild");
     let r = score(&to_snapshot(&v), &[0]);
 
-    // The minimum has no scoring bonus. The upper bound includes every positive
-    // Wild Card outcome, which is conservative even when the deck unlocks two picks.
+    // Four mutually exclusive results for one pick.
     close(r.floor, 16.0);
-    close(r.ceiling, 1815.0);
+    close(r.ceiling, 176.0);
+    close(r.expected, (176.0 + 40.0 + 66.0 + 16.0) / 4.0);
+    close(r.money_expected, 0.75);
     close(r.money_floor, 0.0);
     close(r.money_ceiling, 3.0);
     assert!(r.has_chance);
@@ -585,10 +586,11 @@ fn reshuffled_wild_card_dollar_upper_bound_reaches_bull() {
     let r = score(&to_snapshot(&v), &[0]);
 
     // Baseline Bull uses $4: 5 base + 11 rank + 8 Bull chips = 24.
-    // The Wild Card's +$3 outcome raises Bull to +14 chips. Its max score
-    // also includes +50 chips and (+10 mult then X2.5 mult).
-    close(r.floor, 24.0);
-    close(r.ceiling, 2200.0);
+    // Only the cash outcome increases Bull's chips.
+    close(r.floor, 30.0);
+    close(r.ceiling, 264.0);
+    close(r.expected, (264.0 + 60.0 + 74.0 + 30.0) / 4.0);
+    assert!(r.wild_outcomes.iter().any(|v| v.money == 3.0 && v.score == 30.0));
     close(r.money_floor, 0.0);
     close(r.money_ceiling, 3.0);
     assert!(r.has_chance);
@@ -878,4 +880,21 @@ fn gold_replays_repetition_provider_and_individual_money() {
     let r = score(&to_snapshot(&v), &[0]);
     close(r.expected, 60.0);
     close(r.money_expected, 40.0);
+}
+
+#[test]
+fn two_wild_picks_and_red_seal_use_distinct_subsets_per_evaluation() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({"enabled":true,"effects":{"wild_pick":2}});
+    v["hand"][0]["enh"] = json!("m_wild");
+    let r = score(&to_snapshot(&v), &[0]);
+    close(r.expected, (440.0 + 726.0 + 176.0 + 165.0 + 40.0 + 66.0) / 6.0);
+    close(r.floor, 40.0);
+    close(r.ceiling, 726.0);
+    close(r.money_expected, 1.5);
+    v["hand"][0]["seal"] = json!("Red");
+    let r = score(&to_snapshot(&v), &[0]);
+    assert_eq!(r.wild_outcomes.len(), 36);
+    close(r.money_expected, 3.0);
+    close(r.money_ceiling, 6.0);
 }

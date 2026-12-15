@@ -85,8 +85,8 @@ return {
     flags = { wild_pick = 1 },
     cards = { { front = "S_A", enh = "m_wild" } }, play = { 1 },
     expect = {
-      hand = "High Card", legal = true, score = 16, approximate_tag = "reshuffled_wild_card",
-      has_chance = true, floor_min = 16, ceiling_min = 1815, money_ceiling_min = 3,
+      hand = "High Card", legal = true, score = 74.5, approximate_tag = "reshuffled_wild_card",
+      has_chance = true, floor_exact = 16, ceiling_exact = 176, money_ceiling_min = 3,
     },
   },
   {
@@ -95,8 +95,8 @@ return {
     cards = { { front = "S_A", enh = "m_wild" } }, play = { 1 },
     jokers = { { key = "j_bull", ab = { extra = 2, mult = 0 } } },
     expect = {
-      hand = "High Card", legal = true, score = 36, approximate_tag = "reshuffled_wild_card",
-      floor_min = 36, ceiling_min = 2200, money_ceiling_min = 3,
+      hand = "High Card", legal = true, score = 153.5, approximate_tag = "reshuffled_wild_card",
+      floor_exact = 42, ceiling_exact = 396, money_ceiling_min = 3,
     },
   },
   {

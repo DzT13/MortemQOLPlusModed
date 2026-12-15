@@ -488,6 +488,8 @@ local function score_selected(spec)
     local got = prediction.expected
     record(type(got) == "number" and math.abs(got - expected.score) < 1e-7, "expected score=" .. tostring(got) .. " expected " .. tostring(expected.score))
   end
+  if expected.floor_exact then record(prediction.floor == expected.floor_exact, "wrong minimum") end
+  if expected.ceiling_exact then record(prediction.ceiling == expected.ceiling_exact, "wrong maximum") end
   if expected.floor_min then record(type(prediction.floor) == "number" and prediction.floor >= expected.floor_min, "score floor below " .. expected.floor_min) end
   if expected.ceiling_min then record(type(prediction.ceiling) == "number" and prediction.ceiling >= expected.ceiling_min, "score ceiling below " .. expected.ceiling_min) end
   if expected.money_floor_min then record(type(prediction.money_floor) == "number" and prediction.money_floor >= expected.money_floor_min, "money floor below " .. expected.money_floor_min) end

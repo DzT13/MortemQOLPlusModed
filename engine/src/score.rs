@@ -58,7 +58,9 @@ pub trait Chance {
 pub struct ModeChance {
     mode: Mode,
     used: bool,
-    reshuffled_wild_card_used: bool,
+    wild_calls: u32,
+    choices: &'static [u8],
+    branch: u64,
     reshuffled_polychrome_used: bool,
 }
 
@@ -67,7 +69,9 @@ impl ModeChance {
         ModeChance {
             mode,
             used: false,
-            reshuffled_wild_card_used: false,
+            wild_calls: 0,
+            choices: &[1, 2, 4, 8],
+            branch: 0,
             reshuffled_polychrome_used: false,
         }
     }
@@ -98,22 +102,26 @@ impl Chance for ModeChance {
 
     fn reshuffled_wild_card(&mut self, chips: &mut f64, mult: &mut f64, dollars: &mut f64) {
         self.used = true;
-        self.reshuffled_wild_card_used = true;
-        // The exact seeded pick is absent from the snapshot. Expected mode therefore keeps
-        // the deterministic baseline estimate; the Approximate tag warns that it is not exact.
-        if self.mode == Mode::Ceiling {
-            // Reshuffled picks one or two unique outcomes from:
-            // +10 Mult, X2.5 Mult, +50 Chips, or +$3.
-            // Combining all score-positive outcomes deliberately overestimates every
-            // legal pick set, giving verification a conservative upper bound.
+        self.wild_calls += 1;
+        let radix = self.choices.len() as u64;
+        let mask = self.choices[(self.branch % radix) as usize];
+        self.branch /= radix;
+        if mask & 1 != 0 {
+            *mult += 10.0;
+        }
+        if mask & 2 != 0 {
+            *mult *= 2.5;
+        }
+        if mask & 4 != 0 {
             *chips += 50.0;
-            *mult = (*mult + 10.0) * 2.5;
+        }
+        if mask & 8 != 0 {
             *dollars += 3.0;
         }
     }
 
     fn reshuffled_wild_card_used(&self) -> bool {
-        self.reshuffled_wild_card_used
+        self.wild_calls > 0
     }
 
     fn reshuffled_polychrome(&mut self, mult: &mut f64, power: f64) {
@@ -251,6 +259,7 @@ pub struct Scored {
     pub money_floor: f64,
     pub money_expected: f64,
     pub money_ceiling: f64,
+    pub wild_outcomes: Vec<Expected>,
 }
 
 /// Numbers that JSON cannot represent cross the boundary as "naneinf".
@@ -265,6 +274,7 @@ pub fn to_json_number(x: f64) -> Value {
 impl Scored {
     pub fn to_json(&self) -> Value {
         json!({
+            "wild_outcomes": self.wild_outcomes.iter().map(|v| json!([to_json_number(v.score),to_json_number(v.money)])).collect::<Vec<_>>(),
             "hand": self.hand,
             "scored": self.scored,
             "floor": to_json_number(self.floor),
@@ -665,6 +675,7 @@ pub fn score_play(s: &Snapshot, play: &[usize], order: &[usize]) -> Scored {
         money_floor: 0.0,
         money_expected: 0.0,
         money_ceiling: 0.0,
+        wild_outcomes: Vec::new(),
     };
     if s.reshuffled.enabled
         && s.reshuffled.effects.destroy_dollars > 0.0
@@ -683,19 +694,69 @@ pub fn score_play(s: &Snapshot, play: &[usize], order: &[usize]) -> Scored {
         return out;
     }
     let (triggers, p) = space_chance(s, order);
-    let run_at = |mode, k| {
+    let run_at = |mode, k, outcomes: &mut Vec<Expected>| {
         let mut chance = ModeChance::new(mode);
-        let result = run(s, play, order, &det, rules, &mut chance, k);
+        chance.choices = match s.reshuffled.effects.wild_pick {
+            2 => &[3, 5, 9, 6, 10, 12],
+            3 => &[7, 11, 13, 14],
+            4 => &[15],
+            _ => &[1, 2, 4, 8],
+        };
+        let first = run(s, play, order, &det, rules, &mut chance, k);
+        let mut result = first;
+        let mut sampled = false;
+        if chance.wild_calls > 0 {
+            // wild_cards.lua merges distinct picks into one effect table. Each
+            // subset has the same number of permutations. Branch per evaluation,
+            // including Red seals, without reading any pseudoseed state.
+            const LIMIT: u64 = 256;
+            let paths = (chance.choices.len() as u64).saturating_pow(chance.wild_calls);
+            sampled = paths > LIMIT;
+            let count = paths.min(LIMIT);
+            if mode == Mode::Expected {
+                outcomes.push(first);
+            }
+            for i in 1..count {
+                // Reproducible subset of paths when enumeration exceeds budget.
+                chance.branch = if sampled { i.wrapping_mul(0x9e3779b97f4a7c15) } else { i };
+                chance.wild_calls = 0;
+                let v = run(s, play, order, &det, rules, &mut chance, k);
+                match mode {
+                    Mode::Expected => {
+                        result.score += v.score;
+                        result.money += v.money;
+                        outcomes.push(v);
+                    }
+                    Mode::Floor => {
+                        result.score = result.score.min(v.score);
+                        result.money = result.money.min(v.money);
+                    }
+                    Mode::Ceiling => {
+                        result.score = result.score.max(v.score);
+                        result.money = result.money.max(v.money);
+                    }
+                }
+            }
+            if mode == Mode::Expected {
+                result.score /= count as f64;
+                result.money /= count as f64;
+            }
+        }
         (
             result,
             chance.used(),
             chance.reshuffled_wild_card_used(),
             chance.reshuffled_polychrome_used(),
+            sampled,
         )
     };
     if triggers == 0 || p >= 1.0 {
         let k = if p >= 1.0 { triggers } else { 0 };
-        let (expected, used, wild_used, poly_used) = run_at(Mode::Expected, k);
+        let (expected, used, wild_used, poly_used, sampled) =
+            run_at(Mode::Expected, k, &mut out.wild_outcomes);
+        if sampled {
+            push_unique(&mut out.approximate, "wild_budget".into());
+        }
         out.expected = expected.score;
         out.money_expected = expected.money;
         out.has_chance = used;
@@ -706,7 +767,7 @@ pub fn score_play(s: &Snapshot, play: &[usize], order: &[usize]) -> Scored {
             push_unique(&mut out.approximate, "reshuffled_polychrome_runtime_mult".to_string());
         }
         let (floor, ceiling) = if used {
-            (run_at(Mode::Floor, k).0, run_at(Mode::Ceiling, k).0)
+            (run_at(Mode::Floor, k, &mut Vec::new()).0, run_at(Mode::Ceiling, k, &mut Vec::new()).0)
         } else {
             (expected, expected)
         };
@@ -717,7 +778,10 @@ pub fn score_play(s: &Snapshot, play: &[usize], order: &[usize]) -> Scored {
         return out;
     }
     out.has_chance = true;
-    let (floor, ceiling) = (run_at(Mode::Floor, 0).0, run_at(Mode::Ceiling, triggers).0);
+    let (floor, ceiling) = (
+        run_at(Mode::Floor, 0, &mut Vec::new()).0,
+        run_at(Mode::Ceiling, triggers, &mut Vec::new()).0,
+    );
     out.floor = floor.score;
     out.ceiling = ceiling.score;
     out.money_floor = floor.money;
@@ -725,7 +789,10 @@ pub fn score_play(s: &Snapshot, play: &[usize], order: &[usize]) -> Scored {
     let mut wild_used = false;
     let mut poly_used = false;
     let mean = weighted_mean(triggers, p, |k| {
-        let (result, _, wild, poly) = run_at(Mode::Expected, k);
+        let (result, _, wild, poly, sampled) = run_at(Mode::Expected, k, &mut Vec::new());
+        if sampled {
+            push_unique(&mut out.approximate, "wild_budget".into());
+        }
         wild_used |= wild;
         poly_used |= poly;
         result
@@ -755,6 +822,10 @@ fn weighted_mean(triggers: u32, p: f64, mut at: impl FnMut(u32) -> Expected) -> 
 
 /// Just the expected score and money, for the search's hot loop.
 pub fn score_expected(s: &Snapshot, play: &[usize], order: &[usize]) -> Expected {
+    if s.reshuffled.enabled && play.iter().any(|&i| s.hand[i].has_enh("m_wild")) {
+        let value = score_play(s, play, order);
+        return Expected { score: value.expected, money: value.money_expected };
+    }
     let rules = jokers::rules(s);
     let refs: Vec<&Card> = play.iter().map(|&i| &s.hand[i]).collect();
     let det = hand::detect(&refs, &rules);
