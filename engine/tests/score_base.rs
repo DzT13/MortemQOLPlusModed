@@ -970,3 +970,62 @@ fn gold_held_king_replays_baron() {
     v["jokers"] = json!([{"id":100,"key":"j_baron","stake":"gold","ab":{"extra":1.5}}]);
     close(score(&to_snapshot(&v), &[0]).expected, 36.0);
 }
+
+#[test]
+fn blackboard_checks_held_natural_colour_when_wild_is_debuffed() {
+    let mut v = snap_json("AS 2H");
+    v["reshuffled"] = json!({"enabled":true});
+    v["jokers"] = json!([common::j("j_blackboard", json!({}))]);
+    v["hand"][1]["enh"] = json!("m_wild");
+    exact(&v, &[0], 48.);
+    v["hand"][1]["debuff"] = json!(true);
+    exact(&v, &[0], 16.);
+    v["hand"][1]["suit"] = json!("Clubs");
+    exact(&v, &[0], 48.);
+    v["hand"][1]["enh"] = json!("m_stone");
+    exact(&v, &[0], 16.);
+}
+
+#[test]
+fn scoring_suit_effects_skip_debuffed_wild() {
+    for key in [
+        "j_ancient",
+        "j_idol",
+        "j_rough_gem",
+        "j_arrowhead",
+        "j_onyx_agate",
+        "j_bloodstone",
+        "j_greedy_joker",
+        "j_lusty_joker",
+        "j_wrathful_joker",
+        "j_gluttenous_joker",
+    ] {
+        let mut v = snap_json("AS");
+        v["reshuffled"] = json!({"enabled":true});
+        v["round"]["idol"] = json!({"suit":"Hearts","rank":14});
+        v["round"]["ancient_suit"] = json!("Hearts");
+        v["hand"][0]["enh"] = json!("m_wild");
+        v["jokers"] = json!([common::j(key, json!({"extra":{"suit":"Hearts"}}))]);
+        let r = score(&to_snapshot(&v), &[0]);
+        assert!(r.expected > 74.5 || r.money_expected > 0.75, "{key}");
+        v["hand"][0]["debuff"] = json!(true);
+        exact(&v, &[0], 5.);
+        close(score(&to_snapshot(&v), &[0]).money_expected, 0.);
+    }
+}
+
+#[test]
+fn scoring_suit_tallies_distinguish_natural_and_wild_debuffs() {
+    let mut v = snap_json("AC AD AH AS");
+    v["reshuffled"] = json!({"enabled":true});
+    v["hand"][0]["debuff"] = json!(true);
+    v["jokers"] = json!([common::j("j_flower_pot", json!({}))]);
+    exact(&v, &[0, 1, 2, 3], 93. * 7. * 3.);
+    v["hand"][0]["enh"] = json!("m_wild");
+    exact(&v, &[0, 1, 2, 3], 93. * 7.);
+    v["jokers"] = json!([common::j("j_seeing_double", json!({}))]);
+    exact(&v, &[0, 1], 42.);
+    v["hand"][0]["debuff"] = json!(false);
+    let r = score(&to_snapshot(&v), &[0, 1]);
+    close(r.floor, 128.);
+}

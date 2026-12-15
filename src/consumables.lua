@@ -259,7 +259,8 @@ local function build_suit_sim(spec, snapshot, target_suit_override)
 	local smeared = has_joker(snapshot.jokers, "j_smeared")
 
 	local function matches_target(c)
-		if c.enh == "m_wild" then return true end
+		if c.hidden or c.enh == "m_stone" then return false end
+		if not c.debuff and c.enh == "m_wild" then return true end
 		if c.suit == target_suit then return true end
 		if smeared then
 			if (target_suit == "Hearts" or target_suit == "Diamonds") and (c.suit == "Hearts" or c.suit == "Diamonds") then

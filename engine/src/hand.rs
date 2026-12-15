@@ -59,7 +59,7 @@ pub fn is_suit(card: &Card, suit: &str, rules: &Rules) -> bool {
 
 /// Card:is_suit with its bypass_debuff argument.
 pub fn is_suit_bypass(card: &Card, suit: &str, bypass_debuff: bool, rules: &Rules) -> bool {
-    if (card.debuff && !bypass_debuff) || card.is_stone() {
+    if card.hidden || (card.debuff && !bypass_debuff) || card.is_stone() {
         return false;
     }
     if card.has_enh("m_wild") {
@@ -71,17 +71,17 @@ pub fn is_suit_bypass(card: &Card, suit: &str, bypass_debuff: bool, rules: &Rule
     card.suit == suit
 }
 
+/// Card:is_suit(suit, nil, true) keeps natural suits on debuffed cards.
+/// Steamodded enhancement.toml gates any_suit on Card:can_calculate().
+/// The blind's bypass_debuff path above instead checks an active enhancement
+/// even when applying a new debuff to an already debuffed card.
 pub fn flush_matches(card: &Card, suit: &str, rules: &Rules) -> bool {
-    if card.is_stone() {
+    if card.hidden || card.is_stone() {
         return false;
     }
-    if card.has_enh("m_wild") && (rules.reshuffled || !card.debuff) {
-        return true;
-    }
-    if rules.smeared && is_red(&card.suit) == is_red(suit) {
-        return true;
-    }
-    card.suit == suit
+    (!card.debuff && card.has_enh("m_wild"))
+        || card.suit == suit
+        || (rules.smeared && is_red(&card.suit) == is_red(suit))
 }
 
 fn get_flush(played: &[&Card], rules: &Rules) -> Option<Vec<usize>> {
@@ -258,18 +258,7 @@ fn pick_n_flush_first(group: &[usize], flush_set: &[usize], n: usize) -> Vec<usi
 }
 
 fn same_suit_group(group: &[usize], played: &[&Card], rules: &Rules) -> bool {
-    SUITS.iter().any(|suit| {
-        group.iter().all(|&i| {
-            let card = played[i];
-            if card.is_stone() {
-                return false;
-            }
-            if card.has_enh("m_wild") && (rules.reshuffled || !card.debuff) {
-                return true;
-            }
-            card.suit == *suit || (rules.smeared && is_red(&card.suit) == is_red(suit))
-        })
-    })
+    SUITS.iter().any(|suit| group.iter().all(|&i| flush_matches(played[i], suit, rules)))
 }
 
 fn classify(played: &[&Card], rules: &Rules) -> Classified {

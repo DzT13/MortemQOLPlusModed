@@ -167,3 +167,54 @@ fn extra_cards_three_pair_and_splash() {
     rules.splash = true;
     assert_eq!(run("AS 2H KH AD QS KC QD", &rules).1, (0..7).collect::<Vec<_>>());
 }
+
+#[test]
+fn wild_flush_family_uses_natural_suit_while_debuffed() {
+    let rules = Rules { reshuffled: true, ..Default::default() };
+    for (codes, active, inactive) in [
+        ("AS KS 9S 5S 2H", "Flush", "High Card"),
+        ("2S 3S 4S 5S 6H", "Straight Flush", "Straight"),
+        ("AS AS AS KS KH", "Flush House", "Full House"),
+        ("AS AS AS AS AH", "Flush Five", "Five of a Kind"),
+        ("AS AS AS AS AS AH", "Flush Six", "Six of a Kind"),
+        ("AS AS AS AS AS AS AH", "Flush Seven", "Seven of a Kind"),
+    ] {
+        let mut cs = cards(codes);
+        let last = cs.len() - 1;
+        cs[last].enh = Some("m_wild".into());
+        for (debuff, suit, name) in
+            [(false, "Hearts", active), (true, "Hearts", inactive), (true, "Spades", active)]
+        {
+            cs[last].debuff = debuff;
+            cs[last].suit = suit.into();
+            let det = detect(&cs.iter().collect::<Vec<_>>(), &rules);
+            assert_eq!(det.name, name, "{codes}");
+            let expected = if name == "High Card" { vec![0] } else { (0..cs.len()).collect() };
+            assert_eq!(det.scoring, expected);
+        }
+    }
+}
+
+#[test]
+fn suit_contexts_and_thresholds() {
+    use mortemqol_engine::hand::{flush_matches, is_suit, is_suit_bypass};
+    let mut rules = Rules { reshuffled: true, four_fingers: true, ..Default::default() };
+    let mut cs = cards("AS KS 9S 2C 7D");
+    cs[3].enh = Some("m_wild".into());
+    cs[3].debuff = true;
+    assert!(!is_suit(&cs[3], "Clubs", &rules));
+    assert!(is_suit_bypass(&cs[3], "Hearts", true, &rules));
+    assert!(flush_matches(&cs[3], "Clubs", &rules));
+    assert!(!flush_matches(&cs[3], "Spades", &rules));
+    rules.smeared = true;
+    assert_eq!(detect(&cs.iter().collect::<Vec<_>>(), &rules).scoring, vec![0, 1, 2, 3]);
+    cs[3].enh = Some("m_stone".into());
+    assert!(!flush_matches(&cs[3], "Clubs", &rules));
+    assert!(!is_suit_bypass(&cs[3], "Spades", true, &rules));
+    assert_eq!(detect(&cs.iter().collect::<Vec<_>>(), &rules).name, "High Card");
+    rules.smeared = false;
+    let mut cs = cards("AS KH 9S 7H 4D 2C");
+    cs[4].enh = Some("m_wild".into());
+    cs[5].enh = Some("m_wild".into());
+    assert_eq!(detect(&cs.iter().collect::<Vec<_>>(), &rules).scoring, vec![0, 2, 4, 5]);
+}

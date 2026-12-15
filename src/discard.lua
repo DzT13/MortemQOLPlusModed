@@ -284,7 +284,7 @@ local function is_hand_allowed(boss, name)
 end
 
 local function suit_bucket(card, smeared)
-	if card.enh == "m_wild" then return "WILD" end
+	if card.enh == "m_wild" and not card.debuff then return "WILD" end
 	local s = card.suit or ""
 	if smeared then
 		if s == "Hearts" or s == "Diamonds" then return "Red" end
@@ -319,7 +319,8 @@ local function is_card_debuffed(card, boss, jflags)
 end
 
 local function matches_suit(card, target_suit, smeared)
-	if card.enh == "m_wild" then return true end
+	if card.hidden or card.enh == "m_stone" then return false end
+	if not card.debuff and card.enh == "m_wild" then return true end
 	if smeared then
 		local b_card = suit_bucket(card, true)
 		local b_target = (target_suit == "Hearts" or target_suit == "Diamonds") and "Red" or "Black"
