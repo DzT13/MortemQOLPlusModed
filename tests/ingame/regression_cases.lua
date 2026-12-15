@@ -95,8 +95,8 @@ return {
     cards = { { front = "S_A", enh = "m_wild" } }, play = { 1 },
     jokers = { { key = "j_bull", ab = { extra = 2, mult = 0 } } },
     expect = {
-      hand = "High Card", legal = true, score = 153.5, approximate_tag = "reshuffled_wild_card",
-      floor_exact = 42, ceiling_exact = 396, money_ceiling_min = 3,
+      hand = "High Card", legal = true, score = 152, approximate_tag = "reshuffled_wild_card",
+      floor_exact = 36, ceiling_exact = 396, money_ceiling_min = 3,
     },
   },
   {

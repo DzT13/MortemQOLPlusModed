@@ -180,6 +180,8 @@ pub struct ScoreCtx<'a> {
     pub level_chips: f64,
     pub level_mult: f64,
     pub dollars: f64,
+    // Wild returns a delayed dollars effect without adding to dollar_buffer.
+    deferred_wild_dollars: f64,
     pub hands_left: f64,
     pub blind_triggered: bool,
     pub oops: f64,
@@ -235,7 +237,7 @@ impl ScoreCtx<'_> {
         let chance = &mut self.chance;
         let chips = &mut self.chips;
         let mult = &mut self.mult;
-        let dollars = &mut self.dollars;
+        let dollars = &mut self.deferred_wild_dollars;
         chance.reshuffled_wild_card(chips, mult, dollars);
     }
 
@@ -639,6 +641,7 @@ fn run(
         level_chips: lvl_chips + l_chips * level_ups as f64,
         level_mult: lvl_mult + l_mult * level_ups as f64,
         dollars,
+        deferred_wild_dollars: 0.0,
         hands_left: s.round.hands_left - 1.0,
         blind_triggered,
         oops: 2f64.powi(oops as i32),
@@ -683,7 +686,10 @@ fn run(
         ctx.chips = half;
         ctx.mult = half;
     }
-    Expected { score: ctx.chips * ctx.mult, money: ctx.dollars - s.round.dollars }
+    Expected {
+        score: ctx.chips * ctx.mult,
+        money: ctx.dollars - s.round.dollars + ctx.deferred_wild_dollars,
+    }
 }
 
 fn binomial(n: u32, k: u32) -> f64 {

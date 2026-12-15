@@ -576,7 +576,7 @@ fn vampire_stripping_reshuffled_wild_avoids_false_approximation() {
 }
 
 #[test]
-fn reshuffled_wild_card_dollar_upper_bound_reaches_bull() {
+fn reshuffled_wild_cash_settles_after_bull() {
     let mut v = snap_json("AS");
     v["reshuffled"] = json!({"enabled": true, "effects": {"wild_pick": 1}});
     v["hand"][0]["enh"] = json!("m_wild");
@@ -587,11 +587,11 @@ fn reshuffled_wild_card_dollar_upper_bound_reaches_bull() {
     let r = score(&to_snapshot(&v), &[0]);
 
     // Baseline Bull uses $4: 5 base + 11 rank + 8 Bull chips = 24.
-    // Only the cash outcome increases Bull's chips.
-    close(r.floor, 30.0);
+    // The cash branch settles after Bull has read its balance.
+    close(r.floor, 24.0);
     close(r.ceiling, 264.0);
-    close(r.expected, (264.0 + 60.0 + 74.0 + 30.0) / 4.0);
-    assert!(r.wild_outcomes.iter().any(|v| v.money == 3.0 && v.score == 30.0));
+    close(r.expected, (264.0 + 60.0 + 74.0 + 24.0) / 4.0);
+    assert!(r.wild_outcomes.iter().any(|v| v.money == 3.0 && v.score == 24.0));
     close(r.money_floor, 0.0);
     close(r.money_ceiling, 3.0);
     assert!(r.has_chance);

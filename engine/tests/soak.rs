@@ -37,6 +37,12 @@ fn archived_soak() {
                 ));
             }
             let actual = obs["actual"].as_f64().or_else(|| obs["actual_score"].as_f64()).unwrap();
+            if obs["cause"] == "wild_cash_timing" {
+                assert_eq!(p["floor"].as_f64(), Some(actual), "{id}");
+            }
+            if p["confidence"]["score"] == "deterministic" {
+                assert!(inside(actual, &p["expected"], &p["expected"]), "{id}");
+            }
             if !inside(actual, &p["floor"], &p["ceiling"]) {
                 failures
                     .push(format!("{id} score {actual} outside {}..{}", p["floor"], p["ceiling"]));
