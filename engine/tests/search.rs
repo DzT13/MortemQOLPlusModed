@@ -547,3 +547,16 @@ fn ffi_search_round_trip() {
         assert!(start.elapsed() < Duration::from_secs(5));
     }
 }
+
+#[test]
+fn eight_forced_cards_use_the_live_limit() {
+    let mut v = snap_json("AS KS QH JD 9C 8D 6S 3H");
+    v["reshuffled"] = json!({"enabled":true,"max_played_cards":8});
+    for c in v["hand"].as_array_mut().unwrap() {
+        c["forced"] = json!(true);
+    }
+    let r = last(&to_snapshot(&v));
+    assert_eq!(r.best.unwrap().play.len(), 8);
+    v["reshuffled"]["max_played_cards"] = json!(7);
+    assert!(last(&to_snapshot(&v)).best.is_none());
+}

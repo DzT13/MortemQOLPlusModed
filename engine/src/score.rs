@@ -272,9 +272,35 @@ pub fn to_json_number(x: f64) -> Value {
 }
 
 impl Scored {
+    pub fn score_uncertain(&self) -> bool {
+        self.approximate.iter().any(|t| t != "reshuffled_infected_dissolve_money")
+    }
+    pub fn confidence(&self) -> Value {
+        let classify = |unknown: bool, lo: f64, hi: f64| {
+            if unknown || !lo.is_finite() || !hi.is_finite() {
+                "unsupported"
+            } else if lo != hi {
+                "estimate"
+            } else {
+                "deterministic"
+            }
+        };
+        let money_unknown =
+            self.approximate.iter().any(|t| t != "reshuffled_polychrome_runtime_mult");
+        let legality_unknown = self.approximate.iter().any(|t| {
+            t.contains("hidden") || t.contains("enhancement") || t.starts_with("unknown_")
+        });
+        json!({"score":classify(self.score_uncertain(),self.floor,self.ceiling),
+            "money":classify(money_unknown,self.money_floor,self.money_ceiling),
+            "legality":if legality_unknown {"unsupported"} else {"deterministic"},
+            "transitions":"unsupported"})
+    }
+
     pub fn to_json(&self) -> Value {
         json!({
             "wild_outcomes": self.wild_outcomes.iter().map(|v| json!([to_json_number(v.score),to_json_number(v.money)])).collect::<Vec<_>>(),
+            "confidence":self.confidence(),
+            "engine_version":env!("CARGO_PKG_VERSION"),
             "hand": self.hand,
             "scored": self.scored,
             "floor": to_json_number(self.floor),
@@ -875,8 +901,14 @@ struct ScoreRequest {
 pub fn score_request(json: &[u8]) -> Result<Vec<u8>, String> {
     let req: ScoreRequest = serde_json::from_slice(json).map_err(|e| e.to_string())?;
     let s = snapshot::parse(req.snapshot.to_string().as_bytes())?;
+    if s.reshuffled.enabled && req.play.len() > s.reshuffled.max_played_cards {
+        return Err("selection exceeds play limit".into());
+    }
     let mut play = Vec::with_capacity(req.play.len());
     for id in req.play {
+        if play.iter().any(|&i: &usize| s.hand[i].id == id) {
+            return Err("duplicate card selection".into());
+        }
         let index = s.hand.iter().position(|c| c.id == id);
         play.push(index.ok_or_else(|| format!("card {id} is not in hand"))?);
     }

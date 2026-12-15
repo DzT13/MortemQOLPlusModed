@@ -3,6 +3,7 @@ use crate::score::{approximate_tags, score_expected, score_play, to_json_number,
 use crate::snapshot::{Objective, Snapshot};
 use serde_json::{json, Value};
 
+const MAX_SELECTIONS: usize = 32_768;
 const MAX_ORDER_EVALS: usize = 200_000;
 const MAX_EXACT_JOKERS: usize = 6;
 const TOP_PLAYS: usize = 32;
@@ -38,6 +39,7 @@ pub struct SearchResult {
     /// Money mode's recommendation won't beat the blind on the last hand.
     pub blind_warning: bool,
     pub order_exact: bool,
+    pub budget_hit: bool,
     pub card_order_matters: bool,
     pub approximate: Vec<String>,
 }
@@ -68,6 +70,7 @@ impl SearchResult {
             "gain_money": to_json_number(self.gain_money),
             "blocked": self.blocked,
             "blind_warning": self.blind_warning,
+            "search_optimality": if !self.done { "pending" } else if self.budget_hit { "budget_limited" } else { "heuristic" },
             "order_exact": self.order_exact,
             "card_order_matters": self.card_order_matters,
             "approximate": self.approximate,
@@ -152,8 +155,10 @@ fn selections(s: &Snapshot) -> Vec<Vec<usize>> {
     let free: Vec<usize> =
         (0..s.hand.len()).filter(|&i| !s.hand[i].forced && !s.hand[i].hidden).collect();
     let mut out = Vec::new();
-    let max_cards =
-        if s.reshuffled.enabled { s.reshuffled.max_played_cards.clamp(1, 7) } else { 5 };
+    let max_cards = if s.reshuffled.enabled { s.reshuffled.max_played_cards } else { 5 };
+    if forced.len() > max_cards {
+        return out;
+    }
     let room = max_cards.saturating_sub(forced.len());
     fn walk(
         free: &[usize],
@@ -172,6 +177,9 @@ fn selections(s: &Snapshot) -> Vec<Vec<usize>> {
             return;
         }
         for i in start..free.len() {
+            if out.len() > MAX_SELECTIONS {
+                break;
+            }
             current.push(free[i]);
             walk(free, i + 1, room - 1, current, forced, out);
             current.pop();
@@ -179,6 +187,15 @@ fn selections(s: &Snapshot) -> Vec<Vec<usize>> {
     }
     walk(&free, 0, room, &mut Vec::new(), &forced, &mut out);
     out
+}
+
+// Stream card permutations so a high runtime limit cannot allocate n! vectors.
+fn next_order(items: &mut [usize]) -> bool {
+    let Some(i) = items.windows(2).rposition(|w| w[0] < w[1]) else { return false };
+    let j = items.iter().rposition(|&v| v > items[i]).unwrap();
+    items.swap(i, j);
+    items[i + 1..].reverse();
+    true
 }
 
 /// All permutations of 0..n, starting with the identity.
@@ -207,7 +224,7 @@ fn order_free(s: &Snapshot) -> Vec<bool> {
     s.jokers
         .iter()
         .map(|j| {
-            if copies || (baseball && j.rarity == 2) {
+            if j.stake.is_some() || j.ed.is_some() || copies || (baseball && j.rarity == 2) {
                 return false;
             }
             if !matches!(j.ed.as_deref(), None | Some("e_foil") | Some("e_negative")) {
@@ -301,6 +318,7 @@ fn top_first(objective: Objective, candidates: &mut [Candidate]) {
 struct Progress<'a> {
     s: &'a Snapshot,
     current_order_expected: f64,
+    budget_hit: bool,
     order_exact: bool,
     card_order_matters: bool,
     tags: Vec<String>,
@@ -321,6 +339,7 @@ impl Progress<'_> {
                 gain_money: 0.0,
                 blocked: false,
                 blind_warning: false,
+                budget_hit: self.budget_hit,
                 order_exact: self.order_exact,
                 card_order_matters: false,
                 approximate: self.tags.clone(),
@@ -341,7 +360,7 @@ impl Progress<'_> {
         };
         let blind_warning = s.options.objective == Objective::Money
             && s.round.hands_left <= 1.0
-            && s.round.chips + scored.expected < s.blind.target;
+            && (s.round.chips + scored.floor < s.blind.target || scored.score_uncertain());
         let blocked = !scored.legal;
         let blind_pct =
             if s.blind.target > 0.0 { scored.expected / s.blind.target * 100.0 } else { 0.0 };
@@ -366,6 +385,7 @@ impl Progress<'_> {
             gain_money,
             blocked,
             blind_warning,
+            budget_hit: self.budget_hit,
             order_exact: self.order_exact,
             card_order_matters: self.card_order_matters,
             approximate,
@@ -381,6 +401,7 @@ pub fn run(s: &Snapshot, cancel: &dyn Fn() -> bool, publish: &mut dyn FnMut(Sear
     let mut progress = Progress {
         s,
         current_order_expected: 0.0,
+        budget_hit: false,
         order_exact: s.jokers.len() <= MAX_EXACT_JOKERS,
         card_order_matters: false,
         tags: approximate_tags(s, None),
@@ -388,7 +409,9 @@ pub fn run(s: &Snapshot, cancel: &dyn Fn() -> bool, publish: &mut dyn FnMut(Sear
 
     // Stage 1: every play with the current joker order.
     let mut candidates: Vec<Candidate> = Vec::new();
-    for play in selections(s) {
+    let plays = selections(s);
+    progress.budget_hit = plays.len() > MAX_SELECTIONS;
+    for play in plays.into_iter().take(MAX_SELECTIONS) {
         if cancel() {
             return;
         }
@@ -419,6 +442,7 @@ pub fn run(s: &Snapshot, cancel: &dyn Fn() -> bool, publish: &mut dyn FnMut(Sear
             let limit = (MAX_ORDER_EVALS / orders.len().max(1)).max(1);
             if candidates.len() > limit {
                 progress.order_exact = false;
+                progress.budget_hit = true;
             }
             for candidate in candidates.iter_mut().take(limit) {
                 if cancel() {
@@ -457,11 +481,21 @@ pub fn run(s: &Snapshot, cancel: &dyn Fn() -> bool, publish: &mut dyn FnMut(Sear
 
     // Stage 3: card order within the top plays.
     let mut best = candidates[0].clone();
-    for candidate in candidates.iter().take(TOP_PLAYS) {
+    let mut remaining = MAX_ORDER_EVALS;
+    'cards: for candidate in candidates.iter().take(TOP_PLAYS) {
         if cancel() {
             return;
         }
-        for perm in permutations(candidate.play.len()).iter().skip(1) {
+        let mut perm: Vec<_> = (0..candidate.play.len()).collect();
+        while next_order(&mut perm) {
+            if remaining == 0 {
+                progress.budget_hit = true;
+                break 'cards;
+            }
+            remaining -= 1;
+            if cancel() {
+                return;
+            }
             let play: Vec<usize> = perm.iter().map(|&i| candidate.play[i]).collect();
             let value = score_expected(s, &play, &candidate.order);
             if beats(objective, plain_rank(value), best.plain_rank()) {

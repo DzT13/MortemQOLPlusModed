@@ -45,6 +45,7 @@ fn reshuffled_hand_exact(
 
     assert_eq!(r.hand, hand_name);
     assert_eq!(r.scored.len(), snapshot.hand.len());
+    assert_eq!(r.scored, snapshot.hand.iter().map(|c| c.id).collect::<Vec<_>>());
     close(r.floor, expected_score);
     close(r.expected, expected_score);
     close(r.ceiling, expected_score);
