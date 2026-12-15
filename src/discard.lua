@@ -177,6 +177,7 @@ local function inspect_jokers(jokers, round)
 		hack = has_joker(jokers, "j_hack") ~= nil,
 
 		-- Suit synergies
+		idol = has_joker(jokers, "j_idol") ~= nil,
 		bloodstone = has_joker(jokers, "j_bloodstone") ~= nil,
 		lusty = has_joker(jokers, "j_lusty_joker") ~= nil,
 		arrowhead = has_joker(jokers, "j_arrowhead") ~= nil,
@@ -420,7 +421,7 @@ local function card_play_bonus(card, jflags, round, boss)
 	end
 
 	local idol = round and round.idol
-	if idol and idol.rank == rank and idol.suit == card.suit then
+	if jflags.idol and idol and idol.rank == rank and matches_suit(card, idol.suit, jflags.smeared) then
 		bonus = bonus + 2.2 * triggers
 	end
 
@@ -476,7 +477,7 @@ local function hold_retention_score(card, jflags, round, boss)
 	if jflags.faceless and is_face_card(card, jflags) then
 		score = score - 1.0
 	end
-	if jflags.castle_suit and matches_suit(card, jflags.castle_suit, jflags.smeared) then
+	if not card.debuff and jflags.castle_suit and matches_suit(card, jflags.castle_suit, jflags.smeared) then
 		score = score - 1.2
 	end
 

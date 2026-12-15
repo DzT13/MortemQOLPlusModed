@@ -273,6 +273,10 @@ do
   check(not MQOL.discard.evaluate(s,r,plan),"zero discards permitted")
   local e=MQOL.planner.economy(s,r.best)
   check(e.stickers==3 and e.held_gold==12 and e.round_tax==-3 and e.interest_at_current_balance==2,"separate forecast horizons")
+  s.hand[2].seal="Red"
+  s.jokers[2]={key="j_mime",ab={extra=1}}
+  check(MQOL.planner.economy(s,r.best).held_gold==36,"held Red seal and Mime")
+  check(MQOL.planner.economy(s,{play={2}}).held_gold==0,"played Gold excluded from round forecast")
   s.consumables={{key="c_justice"}}
   check(MQOL.consumables.evaluate(s,r,plan)~=nil,"Steel allows filling an empty slot")
   s.hand[1].enh="m_mult"
@@ -283,6 +287,12 @@ do
   s.reshuffled.runtime.lock=false
   s.hand[1].secured=true
   check(not MQOL.consumables.evaluate(s,r,plan),"Secured target")
+end
+do
+  local claim={best={floor=1200,expected=1300,ceiling=1500,play={1},confidence={score="estimate"}}}
+  check(not MQOL.planner.evaluate(snap(),claim,"win").wins_guaranteed,"estimated floor cannot certify a win")
+  claim.best.confidence.score="verified_range"
+  check(MQOL.planner.evaluate(snap(),claim,"win").wins_guaranteed,"certified floor supports a win")
 end
 assert(failures == 0, failures .. " failed")
 print("test_tactics: ok (" .. passes .. ")")

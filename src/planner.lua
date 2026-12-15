@@ -163,16 +163,25 @@ function M.economy(snapshot, best)
   if not rules.enabled then return nil end
   local r = rules.runtime or {}
   local flags = r.flags or {}
-  local played, stickers, gold = {}, 0, 0
+  local played, stickers, gold, mimes = {}, 0, 0, 0
   for _, id in ipairs(best and best.play or {}) do played[id] = true end
   for _, j in ipairs(snapshot.jokers or {}) do
     if not j.debuff and not j.hidden then
+      if j.key=="j_mime" then
+        local extra=(j.ab or {}).extra
+        mimes=mimes+(type(extra)=="number" and extra or 1)*(j.stake=="gold" and 2 or 1)
+      end
       stickers = stickers + (({green=1, purple=3})[j.stake] or 0)
     end
   end
   for _, c in ipairs(snapshot.hand or {}) do
-    if not played[c.id] and not c.debuff and not c.hidden and c.enh == "m_gold" then
-      gold = gold + ((c.enhancement_data or {}).h_dollars or 3) * (flags.gold_card or 1)
+    local effective=c.enh=="m_gold"
+    if not c.enhancement_cache_missing then
+      for _,key in ipairs(c.enhancements or {}) do if key=="m_gold" then effective=true end end
+    end
+    if not played[c.id] and not c.debuff and not c.hidden and effective then
+      local base=c.enh=="m_gold" and (c.enhancement_data or {}).h_dollars or 3
+      gold = gold + base * (1+mimes+(c.seal=="Red" and 1 or 0)) * (flags.gold_card or 1)
         * (flags.retrigger_gold and 2 or 1)
     end
   end
@@ -213,8 +222,10 @@ function M.evaluate(snapshot, result, mode)
 	local best = result and result.best
 	local has_best = best ~= nil and not result.blocked
 
-	local wins_guaranteed = has_best and (safe_score >= remaining)
-    and ((best.confidence or {}).score == "deterministic" or #(result.approximate or {}) == 0)
+	local confidence = best and (best.confidence or {}).score
+  local certified = confidence=="deterministic" or confidence=="verified_range"
+    or (not confidence and best and best.floor==best.ceiling and #(result.approximate or {})==0)
+  local wins_guaranteed = has_best and certified and M.to_number(best.floor,0)>=remaining
 	local wins_expected = has_best and (expected_score >= remaining)
 
 	local required_per_hand = remaining / effective_hands
