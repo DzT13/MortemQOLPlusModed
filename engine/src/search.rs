@@ -481,11 +481,13 @@ pub fn run(s: &Snapshot, cancel: &dyn Fn() -> bool, publish: &mut dyn FnMut(Sear
                 if cancel() {
                     return;
                 }
+                let play = candidate.play.clone();
+                let evaluate = crate::score::prepare_expected(s, &play);
                 for order in orders.iter().skip(1) {
                     if cancel() {
                         return;
                     }
-                    let value = score_expected(s, &candidate.play, order);
+                    let value = evaluate(order);
                     if beats(objective, plain_rank(value), candidate.plain_rank()) {
                         candidate.expected = value.score;
                         candidate.money = value.money;

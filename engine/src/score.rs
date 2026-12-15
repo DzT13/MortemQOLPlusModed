@@ -171,6 +171,7 @@ pub struct ScoreCtx<'a> {
     pub s: &'a Snapshot,
     pub chance: &'a mut dyn Chance,
     pub order: &'a [usize],
+    pub dispatch: &'a [jokers::Dispatch],
     pub played: Vec<Cow<'a, Card>>,
     pub held: Vec<Cow<'a, Card>>,
     pub det: &'a Detected,
@@ -669,7 +670,9 @@ fn run(
     }
     dollars -= blinds::tooth_cost(s, play.len());
     let oops = s.jokers.iter().filter(|j| j.is("j_oops") && !j.debuff).count();
+    let dispatch = jokers::dispatch(s, order);
     let mut ctx = ScoreCtx {
+        dispatch: &dispatch,
         s,
         chance,
         order,
@@ -741,6 +744,9 @@ fn binomial(n: u32, k: u32) -> f64 {
 /// Space Joker's trigger count and chance for this order.
 fn space_chance(s: &Snapshot, order: &[usize]) -> (u32, u32, f64) {
     let oops = s.jokers.iter().filter(|j| j.is("j_oops") && !j.debuff).count();
+    if !s.jokers.iter().any(|j| j.is("j_space")) {
+        return (0, 0, 0.);
+    }
     let (plain, gold) = jokers::space_triggers(s, order);
     (plain + 2 * gold, gold, (2f64.powi(oops as i32) / jokers::space_odds(s)).min(1.0))
 }
@@ -985,37 +991,47 @@ fn weighted_mean(
 
 /// Just the expected score and money, for the search's hot loop.
 pub fn score_expected(s: &Snapshot, play: &[usize], order: &[usize]) -> Expected {
+    prepare_expected(s, play)(order)
+}
+
+/// Poker hand and scoring identities are invariant under Joker permutation.
+/// Copy resolution, before-state changes and chance still run per order.
+pub(crate) fn prepare_expected<'a>(
+    s: &'a Snapshot,
+    play: &'a [usize],
+) -> impl Fn(&[usize]) -> Expected + 'a {
     let rules = jokers::rules(s);
     let refs: Vec<&Card> = play.iter().map(|&i| &s.hand[i]).collect();
     let det = hand::detect(&refs, &rules);
-    if blinds::debuffs_hand(s, det.name, play.len()) {
-        return Expected { score: 0.0, money: jokers::debuffed_hand_money(s, order) };
-    }
-    let (triggers, gold, p) = space_chance(s, order);
     let wild = s.reshuffled.enabled && det.scoring.iter().any(|&i| refs[i].has_enh("m_wild"));
-    let at = |k| {
-        if wild {
-            return wild_paths(
-                Mode::Expected,
-                s.reshuffled.effects.wild_pick,
-                false,
-                &mut Vec::new(),
-                |chance| run(s, play, order, &det, rules, chance, k),
-            )
-            .0;
+    move |order| {
+        if blinds::debuffs_hand(s, det.name, play.len()) {
+            return Expected { score: 0.0, money: jokers::debuffed_hand_money(s, order) };
         }
-        let mut chance = ModeChance::new(Mode::Expected);
-        run(s, play, order, &det, rules, &mut chance, k)
-    };
-    if triggers == 0 {
-        at(0)
-    } else if p >= 1.0 {
-        at(triggers)
-    } else {
-        weighted_mean(triggers, gold, p, |k, _| at(k))
+        let (triggers, gold, p) = space_chance(s, order);
+        let at = |k| {
+            if wild {
+                return wild_paths(
+                    Mode::Expected,
+                    s.reshuffled.effects.wild_pick,
+                    false,
+                    &mut Vec::new(),
+                    |chance| run(s, play, order, &det, rules, chance, k),
+                )
+                .0;
+            }
+            let mut chance = ModeChance::new(Mode::Expected);
+            run(s, play, order, &det, rules, &mut chance, k)
+        };
+        if triggers == 0 {
+            at(0)
+        } else if p >= 1.0 {
+            at(triggers)
+        } else {
+            weighted_mean(triggers, gold, p, |k, _| at(k))
+        }
     }
 }
-
 /// Evaluates one play under any chance rule. Each Space Joker trigger counts as firing only at
 /// full weight.
 pub fn run_with(
