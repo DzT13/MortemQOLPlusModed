@@ -13,7 +13,7 @@ A live calculator for Balatro. While you pick cards, a panel shows the best-scor
 ### What it shows
 
 - **Best play:** the poker hand, its score and the share of the blind it covers.
-- **Range:** lowest and highest score when chance is involved (Lucky cards, Misprint...). Plays are ranked by expected score.
+- **Range** shows modeled score estimates for chance effects such as Lucky cards and Misprint. Plays are ranked by expected score.
 - **Your selection:** the score of the cards you have picked, to compare.
 - **Joker order:** when a different order scores more, the panel shows the gain and blue numbers appear over your jokers.
 - **Card order:** when position matters (Photograph, for example), purple numbers show the order.
@@ -74,7 +74,9 @@ Hover over the label for the reason. It appears when the result cannot be exact:
 
 ### Balatro: Reshuffled compatibility
 
-**Development branch. Live replay pending.** The calculator uses separate play and discard limits, tests legal Wild bonus combinations, replays selected Gold sticker contexts and evaluates held Planets with the native engine. The discard advisor can recognize one-card draws to extended hands. Search may stop at a budget. Money mode ranks immediate cash only. See [validation, limitations and local replay](docs/PARITY_VALIDATION.md).
+**Development branch. Windows replay pending for the updated DLL.** The 0.3.2 soak fixes preserve the natural suit of a debuffed Wild, correct held-card checks for Blackboard and separate delayed Wild cash from Bull and Bootstraps. The offline replay matches hand names and scoring order on all 43 visible plays. One hidden play stays unsupported. The [Windows test guide](docs/PARITY_VALIDATION.md#windows-staging-and-execution) covers ten focused controls and a 1,000-hand soak on disposable profile 3.
+
+The calculator uses separate play and discard limits, tests legal Wild bonus combinations, replays selected Gold sticker contexts and evaluates held Planets with the native engine. The discard advisor can recognize one-card draws to extended hands. Search may stop at a budget. Money mode ranks immediate cash only. See [validation, limitations and local replay](docs/PARITY_VALIDATION.md).
 
 The calculator automatically detects Balatro: Reshuffled through its BRS runtime API. No profile toggle is required: without Reshuffled, the engine uses the original Vanilla rules. In Reshuffled runs it reads the live poker-hand levels and current run modifiers, evaluates the nine added poker hands (including six- and seven-card hands), and applies supported changes to Stone, Glass, Steel, Bonus and Mult cards, Stone Joker, card/Joker editions, enhancement retriggers, and stake stickers.
 
@@ -178,7 +180,7 @@ Pasa el cursor por la etiqueta para ver el motivo. Aparece cuando el resultado n
 
 ### Compatibilidad con Balatro: Reshuffled
 
-**Rama de desarrollo pendiente de validación en el juego.** Se usan límites separados para jugar y descartar. Se evalúan combinaciones válidas de comodines, algunas repeticiones doradas, Planetas y descartes de una carta para manos ampliadas. El modo Dinero solo considera ingresos inmediatos. La búsqueda tiene un límite de cálculo. [Pruebas y limitaciones](docs/PARITY_VALIDATION.md).
+**Rama de desarrollo pendiente de validación en Windows.** Se conserva el palo natural del comodín debilitado, se corrige Pizarra y se separa el pago diferido del comodín del saldo que usan Toro y Botas. La repetición local coincide en el tipo de mano y el orden de las cartas puntuadas en las 43 jugadas visibles. La jugada con cartas ocultas queda sin evaluar. Se usan límites separados para jugar y descartar. Se evalúan combinaciones válidas de comodines, algunas repeticiones doradas, Planetas y descartes de una carta para manos ampliadas. El modo Dinero solo considera ingresos inmediatos. La búsqueda tiene un límite de cálculo. [Pruebas y limitaciones](docs/PARITY_VALIDATION.md).
 
 La calculadora detecta automáticamente Balatro: Reshuffled mediante su API BRS. Sin Reshuffled, conserva las reglas originales de Vanilla. En las partidas con Reshuffled, lee los niveles de póker y modificadores activos, reconoce las nueve manos añadidas (incluidas las de seis y siete cartas) y aplica los cambios compatibles a las cartas Piedra, Cristal, Acero, Bonus y Mult, al Joker Piedra, a las ediciones de cartas y jokers, a las repeticiones de mejoras y a las pegatinas de apuesta.
 

@@ -2,6 +2,11 @@
 
 ## Unreleased / Sin publicar
 
+- Fixed debuffed Wild suits, held Blackboard checks and Wild payout timing with Bull and Bootstraps. Added 49 archived diagnostics grouped into 44 replay fixtures.
+- Added weighted Wild and Space Joker outcomes, Gold before-effect estimates, cached enhancement ordering and faster Joker order searches. Kept the unknown-version guard.
+- Split verification by hand, scoring order, score and settled cash. Added ten focused controls and a bounded development soak with per-session diagnostics. Windows verification remains pending.
+- Se corrigieron los palos de los comodines debilitados, Pizarra y el momento del pago de los comodines. Se añadieron pruebas de regresión y sesiones de prueba con límite de manos.
+
 - Added a versioned Reshuffled snapshot, joint Wild outcomes, partial Gold retriggers, conditional border events and separate score and money verification.
 - Added extended-hand draw estimates, Planet simulation, bounded search, Linux native tests and additional replay cases. Live verification remains pending.
 - Se incorporan reglas de Reshuffled, simulación de Planetas, estimaciones de descartes, repeticiones parciales y pruebas adicionales. Falta validar la versión en el juego.

@@ -57,7 +57,7 @@ def flag(key, condition):
     elif key == "edition_poly_emult":
         rng,status = "Lua-global mult unavailable",approx
     elif key == "wild_pick":
-        rng,status,test = "uniform subsets, repeated keys unverified",approx,"tests/source_parity.lua"
+        rng,status,test = "Uniform subsets. Conditional Space weights. Repeated keys unverified",approx,"engine/tests/soak.rs"
     elif key in {"lucky_twice","retrigger_lucky"}:
         rng,status = "Lucky rolls",approx
     elif key in {"extra_pack_slot","extra_boss_voucher","first_shop_soul","unlocked_tags",
@@ -99,7 +99,16 @@ def scan(module):
                 add(current,"registration","registration",text.strip())
         for m in re.finditer(r"(?:function\s+([\w.:]+)\s*\(|([\w.:]+)\s*=\s*function\s*\()",text):
             name=m[1] or m[2]
-            if name=="sync_played_hand_limits":
+            if path.stem=="new_hands" and name in {"get_flush","flush_of_a_kind"}:
+                add(name,name,"hand detection","Card:is_suit(suit, nil, true)","hand.suit hand.debuff hand.enhancements jokers",
+                    hand,"tests/source_parity.lua",implemented,"none","ordered scoring membership",
+                    "Retest debuffed Wild and natural suit on the candidate DLL")
+            elif path.stem=="win_bonus_effects" and name=="apply_poly_emult":
+                add(name,name,"playing card or post-Joker edition","positive global Mult and nonzero delta",
+                    "reshuffled.effects.edition_poly_emult",score,"tests/ingame/focused_cases.lua",approx,
+                    "future global Mult unavailable","delta Mult or edition X Mult",
+                    "Compare held, Red seal and Gold owner callbacks on Windows")
+            elif name=="sync_played_hand_limits":
                 add(name,name,"setup","played hand size changes","reshuffled.max_played_cards reshuffled.max_discard",
                     "src/snapshot.lua","tests/lua/test_snapshot.lua",implemented,"none","selection capacity")
             elif name=="G.FUNCS.discard_cards_from_highlighted":
@@ -120,8 +129,9 @@ def scan(module):
             add(text.split("result = ")[1].split("}")[0].strip("{ "), "EFFECTS",
                 "main_scoring", "G.play, Wild enhancement", "hand.enh reshuffled.effects.wild_pick",
                 score,"tests/source_parity.lua","Verified probability model",
-                "uniform without replacement within one evaluation","chips, mult or dollars",
-                "Single invocation only. Check seeded correlations across evaluations.")
+                "uniform without replacement within one evaluation",
+                "delayed cash after Bull and Bootstraps" if "dollars" in text else "chips or Mult",
+                "Single invocation only. Check repeated keys and settled cash in focused and soak sessions.")
         if path.stem=="secret_content" and "pool_key = 'c_brs_" in text:
             add(text.split("'")[1],"make_border_spectral","use","one highlighted target",
                 "hand.id hand.border hand.secured",tactics,lua,implemented,"none","replace border with locks bypassed")
@@ -141,7 +151,8 @@ def scan(module):
             add(key,"EFFECTS","round end" if end else "Joker evaluation","stake sticker on active owner",
                 "jokers.stake jokers.ab",None if key=="black" else loc,lua if end else base,
                 unknown if key=="black" else approx if end or key=="gold" else implemented,
-                "1/25" if key=="black" else "depends on Joker","edition" if key=="black" else "income" if end else "context effects")
+                "1/25" if key=="black" else "depends on Joker","edition" if key=="black" else "income" if end else "context effects",
+                "Check Gold before returns, suppression, conditional Space and copied ability state" if key=="gold" else None)
         if path.stem=="secret_borders" and (m:=re.search(r"key = BRS.BORDER\.(\w+),",text)):
             add(m[1],"register_border","after or protection","played card with border",
                 "hand.border hand.secured hand.enh hand.ed hand.seal",score,base,approx,
