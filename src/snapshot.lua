@@ -47,6 +47,17 @@ local function hand_card(card)
   end
   local center = card.config and card.config.center
   local ability = card.ability or {}
+  -- get_enhancements runs calculate_context on a miss. Only inspect a warm cache.
+  local primary = center and center.set == "Enhanced" and center.key or nil
+  local enhancements = {}
+  if primary then enhancements[1] = primary end
+  local cache = SMODS and SMODS.enh_cache and SMODS.enh_cache.data
+  local cached = cache and rawget(cache, card)
+  for key, active in pairs(cached or {}) do
+    if active and key ~= primary and key ~= "c_base" then enhancements[#enhancements+1] = key end
+  end
+  table.sort(enhancements)
+  local missing = SMODS and SMODS.optional_features and SMODS.optional_features.quantum_enhancements and not cached
   local perma_x = number_or(ability.perma_x_mult, 0)
   local perma_x_chips = not ability.extra_enhancement and number_or(ability.perma_x_chips, 0) or 0
   return {
@@ -57,8 +68,11 @@ local function hand_card(card)
     nominal = number_or(card.base and card.base.nominal, 0),
     played_this_ante = ability.played_this_ante and true or false,
     enh = center and center.set == "Enhanced" and center.key or nil,
-    -- Additional Steamodded enhancements are not captured by the primary 'enh'.
-    extra_enhancement = ability.extra_enhancement ~= nil and ability.extra_enhancement ~= false,
+    enhancements = enhancements,
+    enhancement_cache_missing = missing or false,
+    enhancement_data = { bonus = ability.bonus, mult = ability.mult, h_dollars = ability.h_dollars,
+      x_mult = ability.x_mult, h_x_mult = ability.h_x_mult },
+    extra_enhancement = #enhancements > (primary and 1 or 0) or ability.extra_enhancement ~= nil and ability.extra_enhancement ~= false,
     -- Infected borders can dissolve after scoring and trigger destroy_dollars.
     border = type(ability.brs_border) == "string" and ability.brs_border or nil,
     ed = edition_key(card),
@@ -184,15 +198,28 @@ local function reshuffled_data(game)
   end
 
   local starting = game.starting_params or {}
-  local play_limit = number_or(
-    G.hand and G.hand.config and G.hand.config.highlighted_limit,
-    number_or(starting.play_limit, 5)
-  )
-
+  local highlight = number_or(G.hand and G.hand.config and G.hand.config.highlighted_limit,
+    number_or(starting.play_limit, 5))
+  local play = number_or(starting.play_limit, highlight)
+  local discard = number_or(starting.discard_limit, highlight)
+  local mod = smods and smods.Mods and smods.Mods.balatro_reshuffled
   return {
     enabled = true,
+    rules_version = 1,
+    invalid_rules = not ok or type(value) ~= "table" or play < 1 or discard < 0 or highlight < 1
+      or (flags.wild_pick ~= nil and type(flags.wild_pick) ~= "number"),
+    runtime = {
+      version = mod and mod.version, smods = smods and smods.version, game = G.VERSION,
+      flags = sanitize(flags, {}, 0), stake = game.stake, hand_order = sanitize(G.handlist, {}, 0),
+      infinite_ante = game.brs_inf_win_ante == true,
+      win_ante = game.win_ante ~= math.huge and game.win_ante or nil,
+      interest_per = game.brs_interest_per, no_interest = game.brs_no_interest,
+      lock = game.brs_lock_card_mods == true,
+    },
     wrap_around = wrap_around,
-    max_played_cards = math.max(1, math.min(7, math.floor(play_limit))),
+    highlight_limit = highlight,
+    max_played_cards = math.min(highlight, play),
+    max_discard = math.min(highlight, discard),
     halve_base_chips = game.brs_halve_base_chips == true,
     halve_base_mult = game.brs_halve_base_mult == true,
     double_base_chips = flags.double_base_chips == true,
@@ -274,7 +301,11 @@ function M.build()
     },
     vouchers = vouchers(),
     consumables = map(G.consumeables and G.consumeables.cards, function(card)
-      return { key = card.config and card.config.center and card.config.center.key or "" }
+      if card.facing == "back" then return { key = "" } end
+      local ability = card.ability or {}
+      return { key = card.config and card.config.center and card.config.center.key or "",
+        hand_type = ability.set == "Planet" and ability.hand_type or nil,
+        selection_limit = ability.max_highlighted }
     end),
     lobby = in_lobby(),
     options = MQOL.settings.options(),

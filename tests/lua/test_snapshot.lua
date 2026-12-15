@@ -322,6 +322,26 @@ function tests.snapshot_captures_reshuffled_destruction_and_debuff_flags()
   BRS = nil
 end
 
+function tests.contract_reads_only_cached_visible_enhancements()
+  G = fake.new()
+  G.hand.config = { highlighted_limit = 9 }
+  G.GAME.starting_params = { play_limit = 8, discard_limit = 0 }
+  local card = G.hand.cards[1]
+  G.hand.cards[2].facing = "back"
+  local calls = 0
+  BRS = { get_unlocked_effect_flags = function() return { wild_pick = 2 } end }
+  SMODS = { optional_features = { quantum_enhancements = true },
+    get_enhancements = function() calls = calls + 1 end,
+    enh_cache = { data = { [card] = { m_wild = true, m_bonus = true } } } }
+  local before = deep_copy(G)
+  local s = MQOL.json.decode(MQOL.json.encode(MQOL.snapshot.build()))
+  assert(s.reshuffled.max_played_cards == 8 and s.reshuffled.max_discard == 0)
+  assert(s.hand[1].extra_enhancement and s.hand[1].enhancements[1] == "m_bonus")
+  assert(s.hand[2].hidden and not s.hand[2].enhancements)
+  assert(deep_equal(G, before) and calls == 0)
+  BRS, SMODS = nil, nil
+end
+
 local failed = 0
 local names = {}
 for name in pairs(tests) do names[#names + 1] = name end

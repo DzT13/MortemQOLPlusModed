@@ -68,6 +68,12 @@ pub struct Card {
     #[serde(default)]
     pub extra_enhancement: bool,
     #[serde(default)]
+    pub enhancements: Vec<String>,
+    #[serde(default)]
+    pub enhancement_cache_missing: bool,
+    #[serde(default)]
+    pub enhancement_data: Value,
+    #[serde(default)]
     pub border: Option<String>,
     #[serde(default)]
     pub ed: Option<String>,
@@ -274,6 +280,16 @@ pub struct Consumable {
 #[derive(Debug, Clone, Deserialize, Default)]
 pub struct Reshuffled {
     #[serde(default)]
+    pub rules_version: u32,
+    #[serde(default)]
+    pub invalid_rules: bool,
+    #[serde(default)]
+    pub runtime: Value,
+    #[serde(default = "five")]
+    pub max_discard: usize,
+    #[serde(default)]
+    pub highlight_limit: Option<usize>,
+    #[serde(default)]
     pub enabled: bool,
     #[serde(default)]
     pub wrap_around: bool,
@@ -419,6 +435,16 @@ pub fn parse(json: &[u8]) -> Result<Snapshot, String> {
     let s: Snapshot = serde_json::from_slice(json).map_err(|e| e.to_string())?;
     if s.schema != SCHEMA {
         return Err(format!("unsupported snapshot schema {}", s.schema));
+    }
+    let r = &s.reshuffled;
+    if r.enabled
+        && (r.rules_version > 1
+            || r.invalid_rules
+            || r.max_played_cards == 0
+            || r.highlight_limit.is_some_and(|n| n < r.max_played_cards || n < r.max_discard)
+            || !(1..=4).contains(&r.effects.wild_pick))
+    {
+        return Err("unsupported Reshuffled rules or limits".into());
     }
     if s.options.discards || s.options.seeded {
         return Err("suggested discards and seeded mode aren't implemented".to_string());

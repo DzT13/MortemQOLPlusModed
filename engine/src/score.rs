@@ -298,7 +298,10 @@ pub fn approximate_tags(s: &Snapshot, scored_wild: Option<bool>) -> Vec<String> 
         if card.hidden {
             push_unique(&mut tags, "hidden_card".to_string());
         }
-        if card.extra_enhancement {
+        if card.extra_enhancement
+            || card.enhancement_cache_missing
+            || card.enhancements.iter().any(|key| Some(key) != card.enh.as_ref())
+        {
             push_unique(&mut tags, "reshuffled_extra_enhancement".to_string());
         }
         if let Some(e) = card.enh.as_deref().filter(|e| !KNOWN_ENHANCEMENTS.contains(e)) {
