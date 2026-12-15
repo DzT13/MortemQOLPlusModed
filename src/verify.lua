@@ -42,6 +42,8 @@ end
 
 local dimensions = {hand={}, scoring_cards={}, score={}, money={}, joint={}, errors=0}
 local sequence = 0
+local settled
+function M.last_settled() return settled end
 local function count(dimension, result)
   local counter = dimensions[dimension]
   counter[result] = (counter[result] or 0) + 1
@@ -229,6 +231,8 @@ function M.tick()
     entry.actual_money = G.GAME.dollars - entry.balance
     numeric(entry, "money", entry.actual_money)
     joint(entry)
+    settled = {play_id=entry.play_id,hand=entry.actual_hand,score=entry.score_result,money=entry.money_result,
+      hand_result=entry.hand_result,scoring_cards=entry.scoring_cards_result}
   end)
 end
 
