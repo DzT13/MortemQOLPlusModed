@@ -1,0 +1,2766 @@
+start
+run_started=1 reason=boot
+game_over_restart=1
+run_started=2 reason=game_over
+hands=10 runs=2 game_over_restarts=1 stuck_recoveries=0 forced_restarts=0 match=16 mismatch=0 approximate=2 jokers_seen=33 rng_plays_changed=0 worst_frame_ms=8.1
+game_over_restart=2
+run_started=3 reason=game_over
+hands=20 runs=3 game_over_restarts=2 stuck_recoveries=0 forced_restarts=0 match=34 mismatch=0 approximate=4 jokers_seen=65 rng_plays_changed=0 worst_frame_ms=9.7
+hands=30 runs=3 game_over_restarts=2 stuck_recoveries=0 forced_restarts=0 match=50 mismatch=0 approximate=8 jokers_seen=75 rng_plays_changed=0 worst_frame_ms=7.4
+game_over_restart=3
+run_started=4 reason=game_over
+hands=40 runs=4 game_over_restarts=3 stuck_recoveries=0 forced_restarts=0 match=68 mismatch=0 approximate=10 jokers_seen=88 rng_plays_changed=0 worst_frame_ms=21.7
+game_over_restart=4
+run_started=5 reason=game_over
+game_over_restart=5
+run_started=6 reason=game_over
+game_over_restart=6
+run_started=7 reason=game_over
+game_over_restart=7
+run_started=8 reason=game_over
+game_over_restart=8
+run_started=9 reason=game_over
+hands=50 runs=9 game_over_restarts=8 stuck_recoveries=0 forced_restarts=0 match=82 mismatch=0 approximate=16 jokers_seen=99 rng_plays_changed=0 worst_frame_ms=7.7
+game_over_restart=9
+run_started=10 reason=game_over
+game_over_restart=10
+run_started=11 reason=game_over
+hands=60 runs=11 game_over_restarts=10 stuck_recoveries=0 forced_restarts=0 match=102 mismatch=0 approximate=16 jokers_seen=109 rng_plays_changed=0 worst_frame_ms=7.8
+game_over_restart=11
+run_started=12 reason=game_over
+hands=70 runs=12 game_over_restarts=11 stuck_recoveries=0 forced_restarts=0 match=118 mismatch=0 approximate=20 jokers_seen=118 rng_plays_changed=0 worst_frame_ms=6.4
+game_over_restart=12
+run_started=13 reason=game_over
+hands=80 runs=13 game_over_restarts=12 stuck_recoveries=0 forced_restarts=0 match=138 mismatch=0 approximate=20 jokers_seen=120 rng_plays_changed=0 worst_frame_ms=7.5
+game_over_restart=13
+run_started=14 reason=game_over
+game_over_restart=14
+run_started=15 reason=game_over
+game_over_restart=15
+run_started=16 reason=game_over
+hands=90 runs=16 game_over_restarts=15 stuck_recoveries=0 forced_restarts=0 match=158 mismatch=0 approximate=20 jokers_seen=123 rng_plays_changed=0 worst_frame_ms=8.3
+game_over_restart=16
+run_started=17 reason=game_over
+hands=100 runs=17 game_over_restarts=16 stuck_recoveries=0 forced_restarts=0 match=174 mismatch=0 approximate=24 jokers_seen=128 rng_plays_changed=0 worst_frame_ms=8.2
+game_over_restart=17
+run_started=18 reason=game_over
+game_over_restart=18
+run_started=19 reason=game_over
+game_over_restart=19
+run_started=20 reason=game_over
+hands=110 runs=20 game_over_restarts=19 stuck_recoveries=0 forced_restarts=0 match=194 mismatch=0 approximate=24 jokers_seen=132 rng_plays_changed=0 worst_frame_ms=7.5
+game_over_restart=20
+run_started=21 reason=game_over
+hands=120 runs=21 game_over_restarts=20 stuck_recoveries=0 forced_restarts=0 match=214 mismatch=0 approximate=24 jokers_seen=137 rng_plays_changed=0 worst_frame_ms=7.7
+hands=130 runs=21 game_over_restarts=20 stuck_recoveries=0 forced_restarts=0 match=232 mismatch=0 approximate=26 jokers_seen=141 rng_plays_changed=0 worst_frame_ms=7.4
+game_over_restart=21
+run_started=22 reason=game_over
+hands=140 runs=22 game_over_restarts=21 stuck_recoveries=0 forced_restarts=0 match=252 mismatch=0 approximate=26 jokers_seen=142 rng_plays_changed=0 worst_frame_ms=7.8
+game_over_restart=22
+run_started=23 reason=game_over
+hands=150 runs=23 game_over_restarts=22 stuck_recoveries=0 forced_restarts=0 match=272 mismatch=0 approximate=26 jokers_seen=144 rng_plays_changed=0 worst_frame_ms=8.6
+game_over_restart=23
+run_started=24 reason=game_over
+hands=160 runs=24 game_over_restarts=23 stuck_recoveries=0 forced_restarts=0 match=292 mismatch=0 approximate=26 jokers_seen=145 rng_plays_changed=0 worst_frame_ms=7.3
+game_over_restart=24
+run_started=25 reason=game_over
+game_over_restart=25
+run_started=26 reason=game_over
+hands=170 runs=26 game_over_restarts=25 stuck_recoveries=0 forced_restarts=0 match=312 mismatch=0 approximate=26 jokers_seen=145 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=26
+run_started=27 reason=game_over
+hands=180 runs=27 game_over_restarts=26 stuck_recoveries=0 forced_restarts=0 match=330 mismatch=0 approximate=28 jokers_seen=147 rng_plays_changed=0 worst_frame_ms=9.2
+game_over_restart=27
+run_started=28 reason=game_over
+hands=190 runs=28 game_over_restarts=27 stuck_recoveries=0 forced_restarts=0 match=348 mismatch=0 approximate=30 jokers_seen=147 rng_plays_changed=0 worst_frame_ms=7.1
+game_over_restart=28
+run_started=29 reason=game_over
+game_over_restart=29
+run_started=30 reason=game_over
+game_over_restart=30
+run_started=31 reason=game_over
+hands=200 runs=31 game_over_restarts=30 stuck_recoveries=0 forced_restarts=0 match=368 mismatch=0 approximate=30 jokers_seen=147 rng_plays_changed=0 worst_frame_ms=8.0
+game_over_restart=31
+run_started=32 reason=game_over
+hands=210 runs=32 game_over_restarts=31 stuck_recoveries=0 forced_restarts=0 match=386 mismatch=0 approximate=32 jokers_seen=148 rng_plays_changed=0 worst_frame_ms=8.6
+game_over_restart=32
+run_started=33 reason=game_over
+game_over_restart=33
+run_started=34 reason=game_over
+hands=220 runs=34 game_over_restarts=33 stuck_recoveries=0 forced_restarts=0 match=406 mismatch=0 approximate=32 jokers_seen=148 rng_plays_changed=0 worst_frame_ms=7.3
+game_over_restart=34
+run_started=35 reason=game_over
+hands=230 runs=35 game_over_restarts=34 stuck_recoveries=0 forced_restarts=0 match=424 mismatch=0 approximate=34 jokers_seen=148 rng_plays_changed=0 worst_frame_ms=6.8
+hands=240 runs=35 game_over_restarts=34 stuck_recoveries=0 forced_restarts=0 match=442 mismatch=0 approximate=36 jokers_seen=148 rng_plays_changed=0 worst_frame_ms=7.1
+game_over_restart=35
+run_started=36 reason=game_over
+game_over_restart=36
+run_started=37 reason=game_over
+hands=250 runs=37 game_over_restarts=36 stuck_recoveries=0 forced_restarts=0 match=458 mismatch=0 approximate=40 jokers_seen=148 rng_plays_changed=0 worst_frame_ms=8.0
+game_over_restart=37
+run_started=38 reason=game_over
+hands=260 runs=38 game_over_restarts=37 stuck_recoveries=0 forced_restarts=0 match=476 mismatch=0 approximate=42 jokers_seen=149 rng_plays_changed=0 worst_frame_ms=8.7
+game_over_restart=38
+run_started=39 reason=game_over
+game_over_restart=39
+run_started=40 reason=game_over
+game_over_restart=40
+run_started=41 reason=game_over
+game_over_restart=41
+run_started=42 reason=game_over
+game_over_restart=42
+run_started=43 reason=game_over
+hands=270 runs=43 game_over_restarts=42 stuck_recoveries=0 forced_restarts=0 match=494 mismatch=0 approximate=44 jokers_seen=149 rng_plays_changed=0 worst_frame_ms=8.6
+hands=280 runs=43 game_over_restarts=42 stuck_recoveries=0 forced_restarts=0 match=510 mismatch=0 approximate=48 jokers_seen=149 rng_plays_changed=0 worst_frame_ms=8.2
+game_over_restart=43
+run_started=44 reason=game_over
+hands=290 runs=44 game_over_restarts=43 stuck_recoveries=0 forced_restarts=0 match=528 mismatch=0 approximate=50 jokers_seen=149 rng_plays_changed=0 worst_frame_ms=8.1
+game_over_restart=44
+run_started=45 reason=game_over
+game_over_restart=45
+run_started=46 reason=game_over
+game_over_restart=46
+run_started=47 reason=game_over
+hands=300 runs=47 game_over_restarts=46 stuck_recoveries=0 forced_restarts=0 match=544 mismatch=0 approximate=54 jokers_seen=149 rng_plays_changed=0 worst_frame_ms=8.3
+game_over_restart=47
+run_started=48 reason=game_over
+hands=310 runs=48 game_over_restarts=47 stuck_recoveries=0 forced_restarts=0 match=564 mismatch=0 approximate=54 jokers_seen=149 rng_plays_changed=0 worst_frame_ms=7.4
+game_over_restart=48
+run_started=49 reason=game_over
+hands=320 runs=49 game_over_restarts=48 stuck_recoveries=0 forced_restarts=0 match=580 mismatch=0 approximate=58 jokers_seen=149 rng_plays_changed=0 worst_frame_ms=7.5
+game_over_restart=49
+run_started=50 reason=game_over
+game_over_restart=50
+run_started=51 reason=game_over
+game_over_restart=51
+run_started=52 reason=game_over
+game_over_restart=52
+run_started=53 reason=game_over
+hands=330 runs=53 game_over_restarts=52 stuck_recoveries=0 forced_restarts=0 match=598 mismatch=0 approximate=60 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=53
+run_started=54 reason=game_over
+game_over_restart=54
+run_started=55 reason=game_over
+hands=340 runs=55 game_over_restarts=54 stuck_recoveries=0 forced_restarts=0 match=610 mismatch=0 approximate=68 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=15.2
+game_over_restart=55
+run_started=56 reason=game_over
+hands=350 runs=56 game_over_restarts=55 stuck_recoveries=0 forced_restarts=0 match=624 mismatch=0 approximate=74 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.7
+game_over_restart=56
+run_started=57 reason=game_over
+game_over_restart=57
+run_started=58 reason=game_over
+game_over_restart=58
+run_started=59 reason=game_over
+hands=360 runs=59 game_over_restarts=58 stuck_recoveries=0 forced_restarts=0 match=640 mismatch=0 approximate=78 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=9.3
+game_over_restart=59
+run_started=60 reason=game_over
+game_over_restart=60
+run_started=61 reason=game_over
+hands=370 runs=61 game_over_restarts=60 stuck_recoveries=0 forced_restarts=0 match=660 mismatch=0 approximate=78 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.0
+game_over_restart=61
+run_started=62 reason=game_over
+hands=380 runs=62 game_over_restarts=61 stuck_recoveries=0 forced_restarts=0 match=678 mismatch=0 approximate=80 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=23.1
+game_over_restart=62
+run_started=63 reason=game_over
+hands=390 runs=63 game_over_restarts=62 stuck_recoveries=0 forced_restarts=0 match=692 mismatch=0 approximate=86 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=51.7
+game_over_restart=63
+run_started=64 reason=game_over
+game_over_restart=64
+run_started=65 reason=game_over
+game_over_restart=65
+run_started=66 reason=game_over
+hands=400 runs=66 game_over_restarts=65 stuck_recoveries=0 forced_restarts=0 match=710 mismatch=0 approximate=88 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.1
+game_over_restart=66
+run_started=67 reason=game_over
+hands=410 runs=67 game_over_restarts=66 stuck_recoveries=0 forced_restarts=0 match=728 mismatch=0 approximate=90 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.3
+game_over_restart=67
+run_started=68 reason=game_over
+game_over_restart=68
+run_started=69 reason=game_over
+hands=420 runs=69 game_over_restarts=68 stuck_recoveries=0 forced_restarts=0 match=748 mismatch=0 approximate=90 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=10.0
+game_over_restart=69
+run_started=70 reason=game_over
+hands=430 runs=70 game_over_restarts=69 stuck_recoveries=0 forced_restarts=0 match=768 mismatch=0 approximate=90 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.5
+hands=440 runs=70 game_over_restarts=69 stuck_recoveries=0 forced_restarts=0 match=784 mismatch=0 approximate=94 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.9
+game_over_restart=70
+run_started=71 reason=game_over
+hands=450 runs=71 game_over_restarts=70 stuck_recoveries=0 forced_restarts=0 match=802 mismatch=0 approximate=96 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.2
+hands=460 runs=71 game_over_restarts=70 stuck_recoveries=0 forced_restarts=0 match=820 mismatch=0 approximate=98 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+game_over_restart=71
+run_started=72 reason=game_over
+game_over_restart=72
+run_started=73 reason=game_over
+hands=470 runs=73 game_over_restarts=72 stuck_recoveries=0 forced_restarts=0 match=836 mismatch=0 approximate=102 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=73
+run_started=74 reason=game_over
+game_over_restart=74
+run_started=75 reason=game_over
+game_over_restart=75
+run_started=76 reason=game_over
+hands=480 runs=76 game_over_restarts=75 stuck_recoveries=0 forced_restarts=0 match=855 mismatch=1 approximate=102 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=76
+run_started=77 reason=game_over
+game_over_restart=77
+run_started=78 reason=game_over
+game_over_restart=78
+run_started=79 reason=game_over
+hands=490 runs=79 game_over_restarts=78 stuck_recoveries=0 forced_restarts=0 match=873 mismatch=1 approximate=104 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.4
+game_over_restart=79
+run_started=80 reason=game_over
+game_over_restart=80
+run_started=81 reason=game_over
+hands=500 runs=81 game_over_restarts=80 stuck_recoveries=0 forced_restarts=0 match=893 mismatch=1 approximate=104 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.2
+game_over_restart=81
+run_started=82 reason=game_over
+game_over_restart=82
+run_started=83 reason=game_over
+game_over_restart=83
+run_started=84 reason=game_over
+hands=510 runs=84 game_over_restarts=83 stuck_recoveries=0 forced_restarts=0 match=911 mismatch=1 approximate=106 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.5
+game_over_restart=84
+run_started=85 reason=game_over
+hands=520 runs=85 game_over_restarts=84 stuck_recoveries=0 forced_restarts=0 match=931 mismatch=1 approximate=106 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=85
+run_started=86 reason=game_over
+game_over_restart=86
+run_started=87 reason=game_over
+game_over_restart=87
+run_started=88 reason=game_over
+hands=530 runs=88 game_over_restarts=87 stuck_recoveries=0 forced_restarts=0 match=951 mismatch=1 approximate=106 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.3
+game_over_restart=88
+run_started=89 reason=game_over
+game_over_restart=89
+run_started=90 reason=game_over
+hands=540 runs=90 game_over_restarts=89 stuck_recoveries=0 forced_restarts=0 match=969 mismatch=1 approximate=108 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.5
+game_over_restart=90
+run_started=91 reason=game_over
+hands=550 runs=91 game_over_restarts=90 stuck_recoveries=0 forced_restarts=0 match=987 mismatch=1 approximate=110 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.1
+game_over_restart=91
+run_started=92 reason=game_over
+hands=560 runs=92 game_over_restarts=91 stuck_recoveries=0 forced_restarts=0 match=1007 mismatch=1 approximate=110 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.4
+game_over_restart=92
+run_started=93 reason=game_over
+hands=570 runs=93 game_over_restarts=92 stuck_recoveries=0 forced_restarts=0 match=1025 mismatch=1 approximate=112 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.8
+game_over_restart=93
+run_started=94 reason=game_over
+hands=580 runs=94 game_over_restarts=93 stuck_recoveries=0 forced_restarts=0 match=1045 mismatch=1 approximate=112 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=94
+run_started=95 reason=game_over
+game_over_restart=95
+run_started=96 reason=game_over
+game_over_restart=96
+run_started=97 reason=game_over
+game_over_restart=97
+run_started=98 reason=game_over
+hands=590 runs=98 game_over_restarts=97 stuck_recoveries=0 forced_restarts=0 match=1063 mismatch=1 approximate=114 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.3
+game_over_restart=98
+run_started=99 reason=game_over
+hands=600 runs=99 game_over_restarts=98 stuck_recoveries=0 forced_restarts=0 match=1082 mismatch=2 approximate=114 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=99
+run_started=100 reason=game_over
+hands=610 runs=100 game_over_restarts=99 stuck_recoveries=0 forced_restarts=0 match=1100 mismatch=2 approximate=116 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.5
+hands=620 runs=100 game_over_restarts=99 stuck_recoveries=0 forced_restarts=0 match=1118 mismatch=2 approximate=118 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.7
+game_over_restart=100
+run_started=101 reason=game_over
+hands=630 runs=101 game_over_restarts=100 stuck_recoveries=0 forced_restarts=0 match=1136 mismatch=2 approximate=120 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=5.9
+game_over_restart=101
+run_started=102 reason=game_over
+hands=640 runs=102 game_over_restarts=101 stuck_recoveries=0 forced_restarts=0 match=1154 mismatch=2 approximate=122 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+hands=650 runs=102 game_over_restarts=101 stuck_recoveries=0 forced_restarts=0 match=1172 mismatch=2 approximate=124 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.3
+game_over_restart=102
+run_started=103 reason=game_over
+game_over_restart=103
+run_started=104 reason=game_over
+hands=660 runs=104 game_over_restarts=103 stuck_recoveries=0 forced_restarts=0 match=1190 mismatch=2 approximate=126 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=9.0
+game_over_restart=104
+run_started=105 reason=game_over
+game_over_restart=105
+run_started=106 reason=game_over
+hands=670 runs=106 game_over_restarts=105 stuck_recoveries=0 forced_restarts=0 match=1210 mismatch=2 approximate=126 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=106
+run_started=107 reason=game_over
+game_over_restart=107
+run_started=108 reason=game_over
+game_over_restart=108
+run_started=109 reason=game_over
+hands=680 runs=109 game_over_restarts=108 stuck_recoveries=0 forced_restarts=0 match=1228 mismatch=2 approximate=128 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+game_over_restart=109
+run_started=110 reason=game_over
+hands=690 runs=110 game_over_restarts=109 stuck_recoveries=0 forced_restarts=0 match=1246 mismatch=2 approximate=130 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=110
+run_started=111 reason=game_over
+game_over_restart=111
+run_started=112 reason=game_over
+hands=700 runs=112 game_over_restarts=111 stuck_recoveries=0 forced_restarts=0 match=1262 mismatch=2 approximate=134 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.2
+game_over_restart=112
+run_started=113 reason=game_over
+game_over_restart=113
+run_started=114 reason=game_over
+hands=710 runs=114 game_over_restarts=113 stuck_recoveries=0 forced_restarts=0 match=1282 mismatch=2 approximate=134 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.2
+game_over_restart=114
+run_started=115 reason=game_over
+hands=720 runs=115 game_over_restarts=114 stuck_recoveries=0 forced_restarts=0 match=1300 mismatch=2 approximate=136 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=115
+run_started=116 reason=game_over
+hands=730 runs=116 game_over_restarts=115 stuck_recoveries=0 forced_restarts=0 match=1318 mismatch=2 approximate=138 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=116
+run_started=117 reason=game_over
+hands=740 runs=117 game_over_restarts=116 stuck_recoveries=0 forced_restarts=0 match=1336 mismatch=2 approximate=140 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.5
+hands=750 runs=117 game_over_restarts=116 stuck_recoveries=0 forced_restarts=0 match=1352 mismatch=2 approximate=144 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+game_over_restart=117
+run_started=118 reason=game_over
+hands=760 runs=118 game_over_restarts=117 stuck_recoveries=0 forced_restarts=0 match=1370 mismatch=2 approximate=146 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=118
+run_started=119 reason=game_over
+game_over_restart=119
+run_started=120 reason=game_over
+game_over_restart=120
+run_started=121 reason=game_over
+game_over_restart=121
+run_started=122 reason=game_over
+hands=770 runs=122 game_over_restarts=121 stuck_recoveries=0 forced_restarts=0 match=1386 mismatch=2 approximate=150 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.1
+game_over_restart=122
+run_started=123 reason=game_over
+hands=780 runs=123 game_over_restarts=122 stuck_recoveries=0 forced_restarts=0 match=1404 mismatch=2 approximate=152 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.4
+game_over_restart=123
+run_started=124 reason=game_over
+game_over_restart=124
+run_started=125 reason=game_over
+game_over_restart=125
+run_started=126 reason=game_over
+game_over_restart=126
+run_started=127 reason=game_over
+game_over_restart=127
+run_started=128 reason=game_over
+hands=790 runs=128 game_over_restarts=127 stuck_recoveries=0 forced_restarts=0 match=1420 mismatch=2 approximate=156 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=128
+run_started=129 reason=game_over
+game_over_restart=129
+run_started=130 reason=game_over
+game_over_restart=130
+run_started=131 reason=game_over
+game_over_restart=131
+run_started=132 reason=game_over
+hands=800 runs=132 game_over_restarts=131 stuck_recoveries=0 forced_restarts=0 match=1438 mismatch=2 approximate=158 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=132
+run_started=133 reason=game_over
+game_over_restart=133
+run_started=134 reason=game_over
+game_over_restart=134
+run_started=135 reason=game_over
+hands=810 runs=135 game_over_restarts=134 stuck_recoveries=0 forced_restarts=0 match=1456 mismatch=2 approximate=160 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=10.3
+game_over_restart=135
+run_started=136 reason=game_over
+game_over_restart=136
+run_started=137 reason=game_over
+game_over_restart=137
+run_started=138 reason=game_over
+hands=820 runs=138 game_over_restarts=137 stuck_recoveries=0 forced_restarts=0 match=1476 mismatch=2 approximate=160 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.5
+game_over_restart=138
+run_started=139 reason=game_over
+game_over_restart=139
+run_started=140 reason=game_over
+hands=830 runs=140 game_over_restarts=139 stuck_recoveries=0 forced_restarts=0 match=1496 mismatch=2 approximate=160 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.5
+game_over_restart=140
+run_started=141 reason=game_over
+hands=840 runs=141 game_over_restarts=140 stuck_recoveries=0 forced_restarts=0 match=1514 mismatch=2 approximate=162 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.6
+game_over_restart=141
+run_started=142 reason=game_over
+game_over_restart=142
+run_started=143 reason=game_over
+hands=850 runs=143 game_over_restarts=142 stuck_recoveries=0 forced_restarts=0 match=1534 mismatch=2 approximate=162 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.1
+game_over_restart=143
+run_started=144 reason=game_over
+hands=860 runs=144 game_over_restarts=143 stuck_recoveries=0 forced_restarts=0 match=1554 mismatch=2 approximate=162 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+game_over_restart=144
+run_started=145 reason=game_over
+game_over_restart=145
+run_started=146 reason=game_over
+hands=870 runs=146 game_over_restarts=145 stuck_recoveries=0 forced_restarts=0 match=1572 mismatch=2 approximate=164 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=146
+run_started=147 reason=game_over
+game_over_restart=147
+run_started=148 reason=game_over
+hands=880 runs=148 game_over_restarts=147 stuck_recoveries=0 forced_restarts=0 match=1588 mismatch=2 approximate=164 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.1
+hands=890 runs=148 game_over_restarts=147 stuck_recoveries=0 forced_restarts=0 match=1608 mismatch=2 approximate=164 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=10.8
+game_over_restart=148
+run_started=149 reason=game_over
+hands=900 runs=149 game_over_restarts=148 stuck_recoveries=0 forced_restarts=0 match=1626 mismatch=2 approximate=166 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=149
+run_started=150 reason=game_over
+hands=910 runs=150 game_over_restarts=149 stuck_recoveries=0 forced_restarts=0 match=1646 mismatch=2 approximate=166 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.1
+game_over_restart=150
+run_started=151 reason=game_over
+game_over_restart=151
+run_started=152 reason=game_over
+game_over_restart=152
+run_started=153 reason=game_over
+game_over_restart=153
+run_started=154 reason=game_over
+game_over_restart=154
+run_started=155 reason=game_over
+hands=920 runs=155 game_over_restarts=154 stuck_recoveries=0 forced_restarts=0 match=1666 mismatch=2 approximate=166 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.5
+game_over_restart=155
+run_started=156 reason=game_over
+game_over_restart=156
+run_started=157 reason=game_over
+game_over_restart=157
+run_started=158 reason=game_over
+hands=930 runs=158 game_over_restarts=157 stuck_recoveries=0 forced_restarts=0 match=1680 mismatch=4 approximate=170 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+game_over_restart=158
+run_started=159 reason=game_over
+hands=940 runs=159 game_over_restarts=158 stuck_recoveries=0 forced_restarts=0 match=1700 mismatch=4 approximate=170 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.5
+game_over_restart=159
+run_started=160 reason=game_over
+hands=950 runs=160 game_over_restarts=159 stuck_recoveries=0 forced_restarts=0 match=1718 mismatch=4 approximate=172 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+game_over_restart=160
+run_started=161 reason=game_over
+game_over_restart=161
+run_started=162 reason=game_over
+game_over_restart=162
+run_started=163 reason=game_over
+hands=960 runs=163 game_over_restarts=162 stuck_recoveries=0 forced_restarts=0 match=1738 mismatch=4 approximate=172 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.4
+game_over_restart=163
+run_started=164 reason=game_over
+game_over_restart=164
+run_started=165 reason=game_over
+hands=970 runs=165 game_over_restarts=164 stuck_recoveries=0 forced_restarts=0 match=1752 mismatch=4 approximate=178 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=165
+run_started=166 reason=game_over
+game_over_restart=166
+run_started=167 reason=game_over
+game_over_restart=167
+run_started=168 reason=game_over
+hands=980 runs=168 game_over_restarts=167 stuck_recoveries=0 forced_restarts=0 match=1772 mismatch=4 approximate=178 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.1
+game_over_restart=168
+run_started=169 reason=game_over
+game_over_restart=169
+run_started=170 reason=game_over
+hands=990 runs=170 game_over_restarts=169 stuck_recoveries=0 forced_restarts=0 match=1792 mismatch=4 approximate=178 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=9.2
+game_over_restart=170
+run_started=171 reason=game_over
+game_over_restart=171
+run_started=172 reason=game_over
+game_over_restart=172
+run_started=173 reason=game_over
+hands=1000 runs=173 game_over_restarts=172 stuck_recoveries=0 forced_restarts=0 match=1810 mismatch=4 approximate=180 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.4
+hands=1010 runs=173 game_over_restarts=172 stuck_recoveries=0 forced_restarts=0 match=1828 mismatch=4 approximate=182 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=173
+run_started=174 reason=game_over
+game_over_restart=174
+run_started=175 reason=game_over
+hands=1020 runs=175 game_over_restarts=174 stuck_recoveries=0 forced_restarts=0 match=1846 mismatch=4 approximate=184 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.7
+game_over_restart=175
+run_started=176 reason=game_over
+hands=1030 runs=176 game_over_restarts=175 stuck_recoveries=0 forced_restarts=0 match=1862 mismatch=4 approximate=188 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.2
+game_over_restart=176
+run_started=177 reason=game_over
+hands=1040 runs=177 game_over_restarts=176 stuck_recoveries=0 forced_restarts=0 match=1880 mismatch=4 approximate=190 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.5
+game_over_restart=177
+run_started=178 reason=game_over
+game_over_restart=178
+run_started=179 reason=game_over
+hands=1050 runs=179 game_over_restarts=178 stuck_recoveries=0 forced_restarts=0 match=1896 mismatch=4 approximate=194 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=179
+run_started=180 reason=game_over
+hands=1060 runs=180 game_over_restarts=179 stuck_recoveries=0 forced_restarts=0 match=1909 mismatch=5 approximate=200 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.2
+game_over_restart=180
+run_started=181 reason=game_over
+hands=1070 runs=181 game_over_restarts=180 stuck_recoveries=0 forced_restarts=0 match=1927 mismatch=5 approximate=202 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=13.6
+game_over_restart=181
+run_started=182 reason=game_over
+hands=1080 runs=182 game_over_restarts=181 stuck_recoveries=0 forced_restarts=0 match=1941 mismatch=5 approximate=208 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.3
+game_over_restart=182
+run_started=183 reason=game_over
+game_over_restart=183
+run_started=184 reason=game_over
+game_over_restart=184
+run_started=185 reason=game_over
+hands=1090 runs=185 game_over_restarts=184 stuck_recoveries=0 forced_restarts=0 match=1959 mismatch=5 approximate=210 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.2
+hands=1100 runs=185 game_over_restarts=184 stuck_recoveries=0 forced_restarts=0 match=1979 mismatch=5 approximate=210 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=185
+run_started=186 reason=game_over
+game_over_restart=186
+run_started=187 reason=game_over
+hands=1110 runs=187 game_over_restarts=186 stuck_recoveries=0 forced_restarts=0 match=1999 mismatch=5 approximate=210 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.1
+hands=1120 runs=187 game_over_restarts=186 stuck_recoveries=0 forced_restarts=0 match=2017 mismatch=5 approximate=212 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.4
+game_over_restart=187
+run_started=188 reason=game_over
+game_over_restart=188
+run_started=189 reason=game_over
+game_over_restart=189
+run_started=190 reason=game_over
+hands=1130 runs=190 game_over_restarts=189 stuck_recoveries=0 forced_restarts=0 match=2037 mismatch=5 approximate=212 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.5
+game_over_restart=190
+run_started=191 reason=game_over
+hands=1140 runs=191 game_over_restarts=190 stuck_recoveries=0 forced_restarts=0 match=2057 mismatch=5 approximate=212 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.0
+game_over_restart=191
+run_started=192 reason=game_over
+hands=1150 runs=192 game_over_restarts=191 stuck_recoveries=0 forced_restarts=0 match=2077 mismatch=5 approximate=212 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=192
+run_started=193 reason=game_over
+game_over_restart=193
+run_started=194 reason=game_over
+hands=1160 runs=194 game_over_restarts=193 stuck_recoveries=0 forced_restarts=0 match=2095 mismatch=5 approximate=214 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.4
+game_over_restart=194
+run_started=195 reason=game_over
+game_over_restart=195
+run_started=196 reason=game_over
+hands=1170 runs=196 game_over_restarts=195 stuck_recoveries=0 forced_restarts=0 match=2115 mismatch=5 approximate=214 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=196
+run_started=197 reason=game_over
+hands=1180 runs=197 game_over_restarts=196 stuck_recoveries=0 forced_restarts=0 match=2133 mismatch=5 approximate=216 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=10.1
+game_over_restart=197
+run_started=198 reason=game_over
+hands=1190 runs=198 game_over_restarts=197 stuck_recoveries=0 forced_restarts=0 match=2151 mismatch=5 approximate=218 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+game_over_restart=198
+run_started=199 reason=game_over
+game_over_restart=199
+run_started=200 reason=game_over
+hands=1200 runs=200 game_over_restarts=199 stuck_recoveries=0 forced_restarts=0 match=2171 mismatch=5 approximate=218 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.1
+hands=1210 runs=200 game_over_restarts=199 stuck_recoveries=0 forced_restarts=0 match=2187 mismatch=5 approximate=222 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.5
+game_over_restart=200
+run_started=201 reason=game_over
+hands=1220 runs=201 game_over_restarts=200 stuck_recoveries=0 forced_restarts=0 match=2207 mismatch=5 approximate=222 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.4
+game_over_restart=201
+run_started=202 reason=game_over
+hands=1230 runs=202 game_over_restarts=201 stuck_recoveries=0 forced_restarts=0 match=2227 mismatch=5 approximate=222 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=202
+run_started=203 reason=game_over
+hands=1240 runs=203 game_over_restarts=202 stuck_recoveries=0 forced_restarts=0 match=2243 mismatch=5 approximate=226 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+game_over_restart=203
+run_started=204 reason=game_over
+game_over_restart=204
+run_started=205 reason=game_over
+hands=1250 runs=205 game_over_restarts=204 stuck_recoveries=0 forced_restarts=0 match=2263 mismatch=5 approximate=226 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=205
+run_started=206 reason=game_over
+hands=1260 runs=206 game_over_restarts=205 stuck_recoveries=0 forced_restarts=0 match=2283 mismatch=5 approximate=226 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=206
+run_started=207 reason=game_over
+game_over_restart=207
+run_started=208 reason=game_over
+game_over_restart=208
+run_started=209 reason=game_over
+hands=1270 runs=209 game_over_restarts=208 stuck_recoveries=0 forced_restarts=0 match=2303 mismatch=5 approximate=226 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.4
+game_over_restart=209
+run_started=210 reason=game_over
+hands=1280 runs=210 game_over_restarts=209 stuck_recoveries=0 forced_restarts=0 match=2321 mismatch=5 approximate=228 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.4
+game_over_restart=210
+run_started=211 reason=game_over
+hands=1290 runs=211 game_over_restarts=210 stuck_recoveries=0 forced_restarts=0 match=2339 mismatch=5 approximate=230 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.2
+game_over_restart=211
+run_started=212 reason=game_over
+hands=1300 runs=212 game_over_restarts=211 stuck_recoveries=0 forced_restarts=0 match=2357 mismatch=5 approximate=232 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+game_over_restart=212
+run_started=213 reason=game_over
+hands=1310 runs=213 game_over_restarts=212 stuck_recoveries=0 forced_restarts=0 match=2377 mismatch=5 approximate=232 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=213
+run_started=214 reason=game_over
+hands=1320 runs=214 game_over_restarts=213 stuck_recoveries=0 forced_restarts=0 match=2395 mismatch=5 approximate=234 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+hands=1330 runs=214 game_over_restarts=213 stuck_recoveries=0 forced_restarts=0 match=2415 mismatch=5 approximate=234 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=214
+run_started=215 reason=game_over
+hands=1340 runs=215 game_over_restarts=214 stuck_recoveries=0 forced_restarts=0 match=2429 mismatch=5 approximate=240 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.5
+hands=1350 runs=215 game_over_restarts=214 stuck_recoveries=0 forced_restarts=0 match=2449 mismatch=5 approximate=240 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.0
+game_over_restart=215
+run_started=216 reason=game_over
+game_over_restart=216
+run_started=217 reason=game_over
+hands=1360 runs=217 game_over_restarts=216 stuck_recoveries=0 forced_restarts=0 match=2467 mismatch=5 approximate=242 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+hands=1370 runs=217 game_over_restarts=216 stuck_recoveries=0 forced_restarts=0 match=2487 mismatch=5 approximate=242 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=33.7
+game_over_restart=217
+run_started=218 reason=game_over
+hands=1380 runs=218 game_over_restarts=217 stuck_recoveries=0 forced_restarts=0 match=2501 mismatch=5 approximate=248 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=29.6
+game_over_restart=218
+run_started=219 reason=game_over
+game_over_restart=219
+run_started=220 reason=game_over
+hands=1390 runs=220 game_over_restarts=219 stuck_recoveries=0 forced_restarts=0 match=2517 mismatch=5 approximate=252 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=220
+run_started=221 reason=game_over
+hands=1400 runs=221 game_over_restarts=220 stuck_recoveries=0 forced_restarts=0 match=2534 mismatch=6 approximate=254 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.4
+game_over_restart=221
+run_started=222 reason=game_over
+hands=1410 runs=222 game_over_restarts=221 stuck_recoveries=0 forced_restarts=0 match=2552 mismatch=6 approximate=256 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.6
+game_over_restart=222
+run_started=223 reason=game_over
+game_over_restart=223
+run_started=224 reason=game_over
+hands=1420 runs=224 game_over_restarts=223 stuck_recoveries=0 forced_restarts=0 match=2570 mismatch=6 approximate=258 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+game_over_restart=224
+run_started=225 reason=game_over
+game_over_restart=225
+run_started=226 reason=game_over
+game_over_restart=226
+run_started=227 reason=game_over
+hands=1430 runs=227 game_over_restarts=226 stuck_recoveries=0 forced_restarts=0 match=2588 mismatch=6 approximate=260 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.0
+game_over_restart=227
+run_started=228 reason=game_over
+hands=1440 runs=228 game_over_restarts=227 stuck_recoveries=0 forced_restarts=0 match=2608 mismatch=6 approximate=260 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.6
+game_over_restart=228
+run_started=229 reason=game_over
+game_over_restart=229
+run_started=230 reason=game_over
+hands=1450 runs=230 game_over_restarts=229 stuck_recoveries=0 forced_restarts=0 match=2628 mismatch=6 approximate=260 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+hands=1460 runs=230 game_over_restarts=229 stuck_recoveries=0 forced_restarts=0 match=2646 mismatch=6 approximate=262 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=230
+run_started=231 reason=game_over
+hands=1470 runs=231 game_over_restarts=230 stuck_recoveries=0 forced_restarts=0 match=2666 mismatch=6 approximate=262 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.4
+game_over_restart=231
+run_started=232 reason=game_over
+game_over_restart=232
+run_started=233 reason=game_over
+game_over_restart=233
+run_started=234 reason=game_over
+hands=1480 runs=234 game_over_restarts=233 stuck_recoveries=0 forced_restarts=0 match=2686 mismatch=6 approximate=262 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+hands=1490 runs=234 game_over_restarts=233 stuck_recoveries=0 forced_restarts=0 match=2704 mismatch=6 approximate=264 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.3
+game_over_restart=234
+run_started=235 reason=game_over
+hands=1500 runs=235 game_over_restarts=234 stuck_recoveries=0 forced_restarts=0 match=2722 mismatch=6 approximate=266 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=5.9
+game_over_restart=235
+run_started=236 reason=game_over
+game_over_restart=236
+run_started=237 reason=game_over
+hands=1510 runs=237 game_over_restarts=236 stuck_recoveries=0 forced_restarts=0 match=2742 mismatch=6 approximate=266 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.2
+game_over_restart=237
+run_started=238 reason=game_over
+game_over_restart=238
+run_started=239 reason=game_over
+hands=1520 runs=239 game_over_restarts=238 stuck_recoveries=0 forced_restarts=0 match=2760 mismatch=6 approximate=268 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+game_over_restart=239
+run_started=240 reason=game_over
+game_over_restart=240
+run_started=241 reason=game_over
+game_over_restart=241
+run_started=242 reason=game_over
+game_over_restart=242
+run_started=243 reason=game_over
+hands=1530 runs=243 game_over_restarts=242 stuck_recoveries=0 forced_restarts=0 match=2778 mismatch=6 approximate=270 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+game_over_restart=243
+run_started=244 reason=game_over
+hands=1540 runs=244 game_over_restarts=243 stuck_recoveries=0 forced_restarts=0 match=2794 mismatch=6 approximate=274 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.4
+game_over_restart=244
+run_started=245 reason=game_over
+hands=1550 runs=245 game_over_restarts=244 stuck_recoveries=0 forced_restarts=0 match=2814 mismatch=6 approximate=274 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.3
+hands=1560 runs=245 game_over_restarts=244 stuck_recoveries=0 forced_restarts=0 match=2830 mismatch=6 approximate=278 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.7
+game_over_restart=245
+run_started=246 reason=game_over
+hands=1570 runs=246 game_over_restarts=245 stuck_recoveries=0 forced_restarts=0 match=2848 mismatch=6 approximate=280 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+hands=1580 runs=246 game_over_restarts=245 stuck_recoveries=0 forced_restarts=0 match=2866 mismatch=6 approximate=282 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.0
+game_over_restart=246
+run_started=247 reason=game_over
+hands=1590 runs=247 game_over_restarts=246 stuck_recoveries=0 forced_restarts=0 match=2886 mismatch=6 approximate=282 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=247
+run_started=248 reason=game_over
+hands=1600 runs=248 game_over_restarts=247 stuck_recoveries=0 forced_restarts=0 match=2898 mismatch=6 approximate=290 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.1
+game_over_restart=248
+run_started=249 reason=game_over
+game_over_restart=249
+run_started=250 reason=game_over
+hands=1610 runs=250 game_over_restarts=249 stuck_recoveries=0 forced_restarts=0 match=2913 mismatch=7 approximate=294 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.8
+hands=1620 runs=250 game_over_restarts=249 stuck_recoveries=0 forced_restarts=0 match=2933 mismatch=7 approximate=294 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.6
+game_over_restart=250
+run_started=251 reason=game_over
+game_over_restart=251
+run_started=252 reason=game_over
+hands=1630 runs=252 game_over_restarts=251 stuck_recoveries=0 forced_restarts=0 match=2953 mismatch=7 approximate=294 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.1
+game_over_restart=252
+run_started=253 reason=game_over
+game_over_restart=253
+run_started=254 reason=game_over
+hands=1640 runs=254 game_over_restarts=253 stuck_recoveries=0 forced_restarts=0 match=2973 mismatch=7 approximate=294 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+game_over_restart=254
+run_started=255 reason=game_over
+hands=1650 runs=255 game_over_restarts=254 stuck_recoveries=0 forced_restarts=0 match=2993 mismatch=7 approximate=294 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+hands=1660 runs=255 game_over_restarts=254 stuck_recoveries=0 forced_restarts=0 match=3009 mismatch=7 approximate=298 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+game_over_restart=255
+run_started=256 reason=game_over
+game_over_restart=256
+run_started=257 reason=game_over
+game_over_restart=257
+run_started=258 reason=game_over
+hands=1670 runs=258 game_over_restarts=257 stuck_recoveries=0 forced_restarts=0 match=3029 mismatch=7 approximate=298 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=258
+run_started=259 reason=game_over
+hands=1680 runs=259 game_over_restarts=258 stuck_recoveries=0 forced_restarts=0 match=3045 mismatch=7 approximate=302 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.5
+hands=1690 runs=259 game_over_restarts=258 stuck_recoveries=0 forced_restarts=0 match=3063 mismatch=7 approximate=304 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=259
+run_started=260 reason=game_over
+game_over_restart=260
+run_started=261 reason=game_over
+game_over_restart=261
+run_started=262 reason=game_over
+hands=1700 runs=262 game_over_restarts=261 stuck_recoveries=0 forced_restarts=0 match=3083 mismatch=7 approximate=304 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=262
+run_started=263 reason=game_over
+game_over_restart=263
+run_started=264 reason=game_over
+game_over_restart=264
+run_started=265 reason=game_over
+hands=1710 runs=265 game_over_restarts=264 stuck_recoveries=0 forced_restarts=0 match=3101 mismatch=7 approximate=306 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.1
+hands=1720 runs=265 game_over_restarts=264 stuck_recoveries=0 forced_restarts=0 match=3119 mismatch=7 approximate=308 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=265
+run_started=266 reason=game_over
+hands=1730 runs=266 game_over_restarts=265 stuck_recoveries=0 forced_restarts=0 match=3135 mismatch=7 approximate=312 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=266
+run_started=267 reason=game_over
+hands=1740 runs=267 game_over_restarts=266 stuck_recoveries=0 forced_restarts=0 match=3155 mismatch=7 approximate=312 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.2
+game_over_restart=267
+run_started=268 reason=game_over
+hands=1750 runs=268 game_over_restarts=267 stuck_recoveries=0 forced_restarts=0 match=3173 mismatch=7 approximate=314 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+game_over_restart=268
+run_started=269 reason=game_over
+hands=1760 runs=269 game_over_restarts=268 stuck_recoveries=0 forced_restarts=0 match=3191 mismatch=7 approximate=316 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.0
+game_over_restart=269
+run_started=270 reason=game_over
+game_over_restart=270
+run_started=271 reason=game_over
+hands=1770 runs=271 game_over_restarts=270 stuck_recoveries=0 forced_restarts=0 match=3207 mismatch=7 approximate=320 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.0
+game_over_restart=271
+run_started=272 reason=game_over
+hands=1780 runs=272 game_over_restarts=271 stuck_recoveries=0 forced_restarts=0 match=3225 mismatch=7 approximate=322 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.2
+game_over_restart=272
+run_started=273 reason=game_over
+hands=1790 runs=273 game_over_restarts=272 stuck_recoveries=0 forced_restarts=0 match=3239 mismatch=7 approximate=328 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.3
+game_over_restart=273
+run_started=274 reason=game_over
+hands=1800 runs=274 game_over_restarts=273 stuck_recoveries=0 forced_restarts=0 match=3259 mismatch=7 approximate=328 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.1
+game_over_restart=274
+run_started=275 reason=game_over
+hands=1810 runs=275 game_over_restarts=274 stuck_recoveries=0 forced_restarts=0 match=3277 mismatch=7 approximate=330 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.2
+game_over_restart=275
+run_started=276 reason=game_over
+hands=1820 runs=276 game_over_restarts=275 stuck_recoveries=0 forced_restarts=0 match=3295 mismatch=7 approximate=332 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.5
+game_over_restart=276
+run_started=277 reason=game_over
+game_over_restart=277
+run_started=278 reason=game_over
+game_over_restart=278
+run_started=279 reason=game_over
+hands=1830 runs=279 game_over_restarts=278 stuck_recoveries=0 forced_restarts=0 match=3313 mismatch=7 approximate=334 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=5.9
+hands=1840 runs=279 game_over_restarts=278 stuck_recoveries=0 forced_restarts=0 match=3333 mismatch=7 approximate=334 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=279
+run_started=280 reason=game_over
+game_over_restart=280
+run_started=281 reason=game_over
+game_over_restart=281
+run_started=282 reason=game_over
+hands=1850 runs=282 game_over_restarts=281 stuck_recoveries=0 forced_restarts=0 match=3353 mismatch=7 approximate=334 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.3
+hands=1860 runs=282 game_over_restarts=281 stuck_recoveries=0 forced_restarts=0 match=3368 mismatch=8 approximate=338 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.1
+game_over_restart=282
+run_started=283 reason=game_over
+game_over_restart=283
+run_started=284 reason=game_over
+hands=1870 runs=284 game_over_restarts=283 stuck_recoveries=0 forced_restarts=0 match=3384 mismatch=8 approximate=342 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=284
+run_started=285 reason=game_over
+hands=1880 runs=285 game_over_restarts=284 stuck_recoveries=0 forced_restarts=0 match=3399 mismatch=9 approximate=346 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.8
+game_over_restart=285
+run_started=286 reason=game_over
+hands=1890 runs=286 game_over_restarts=285 stuck_recoveries=0 forced_restarts=0 match=3417 mismatch=9 approximate=348 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=5.9
+game_over_restart=286
+run_started=287 reason=game_over
+game_over_restart=287
+run_started=288 reason=game_over
+game_over_restart=288
+run_started=289 reason=game_over
+hands=1900 runs=289 game_over_restarts=288 stuck_recoveries=0 forced_restarts=0 match=3435 mismatch=9 approximate=350 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.6
+hands=1910 runs=289 game_over_restarts=288 stuck_recoveries=0 forced_restarts=0 match=3455 mismatch=9 approximate=350 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=289
+run_started=290 reason=game_over
+game_over_restart=290
+run_started=291 reason=game_over
+game_over_restart=291
+run_started=292 reason=game_over
+hands=1920 runs=292 game_over_restarts=291 stuck_recoveries=0 forced_restarts=0 match=3473 mismatch=9 approximate=352 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+hands=1930 runs=292 game_over_restarts=291 stuck_recoveries=0 forced_restarts=0 match=3485 mismatch=9 approximate=354 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.3
+game_over_restart=292
+run_started=293 reason=game_over
+game_over_restart=293
+run_started=294 reason=game_over
+game_over_restart=294
+run_started=295 reason=game_over
+game_over_restart=295
+run_started=296 reason=game_over
+hands=1940 runs=296 game_over_restarts=295 stuck_recoveries=0 forced_restarts=0 match=3505 mismatch=9 approximate=354 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=296
+run_started=297 reason=game_over
+game_over_restart=297
+run_started=298 reason=game_over
+hands=1950 runs=298 game_over_restarts=297 stuck_recoveries=0 forced_restarts=0 match=3519 mismatch=9 approximate=360 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.8
+game_over_restart=298
+run_started=299 reason=game_over
+game_over_restart=299
+run_started=300 reason=game_over
+hands=1960 runs=300 game_over_restarts=299 stuck_recoveries=0 forced_restarts=0 match=3539 mismatch=9 approximate=360 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=300
+run_started=301 reason=game_over
+hands=1970 runs=301 game_over_restarts=300 stuck_recoveries=0 forced_restarts=0 match=3557 mismatch=9 approximate=362 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.2
+game_over_restart=301
+run_started=302 reason=game_over
+game_over_restart=302
+run_started=303 reason=game_over
+hands=1980 runs=303 game_over_restarts=302 stuck_recoveries=0 forced_restarts=0 match=3569 mismatch=9 approximate=370 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+hands=1990 runs=303 game_over_restarts=302 stuck_recoveries=0 forced_restarts=0 match=3587 mismatch=9 approximate=372 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.6
+game_over_restart=303
+run_started=304 reason=game_over
+game_over_restart=304
+run_started=305 reason=game_over
+hands=2000 runs=305 game_over_restarts=304 stuck_recoveries=0 forced_restarts=0 match=3603 mismatch=9 approximate=376 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+hands=2010 runs=305 game_over_restarts=304 stuck_recoveries=0 forced_restarts=0 match=3623 mismatch=9 approximate=376 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=305
+run_started=306 reason=game_over
+game_over_restart=306
+run_started=307 reason=game_over
+game_over_restart=307
+run_started=308 reason=game_over
+game_over_restart=308
+run_started=309 reason=game_over
+hands=2020 runs=309 game_over_restarts=308 stuck_recoveries=0 forced_restarts=0 match=3641 mismatch=9 approximate=378 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.3
+hands=2030 runs=309 game_over_restarts=308 stuck_recoveries=0 forced_restarts=0 match=3661 mismatch=9 approximate=378 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.3
+game_over_restart=309
+run_started=310 reason=game_over
+hands=2040 runs=310 game_over_restarts=309 stuck_recoveries=0 forced_restarts=0 match=3679 mismatch=9 approximate=380 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=5.8
+game_over_restart=310
+run_started=311 reason=game_over
+hands=2050 runs=311 game_over_restarts=310 stuck_recoveries=0 forced_restarts=0 match=3695 mismatch=9 approximate=384 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=11.7
+hands=2060 runs=311 game_over_restarts=310 stuck_recoveries=0 forced_restarts=0 match=3713 mismatch=9 approximate=386 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.8
+game_over_restart=311
+run_started=312 reason=game_over
+hands=2070 runs=312 game_over_restarts=311 stuck_recoveries=0 forced_restarts=0 match=3733 mismatch=9 approximate=386 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=312
+run_started=313 reason=game_over
+game_over_restart=313
+run_started=314 reason=game_over
+game_over_restart=314
+run_started=315 reason=game_over
+game_over_restart=315
+run_started=316 reason=game_over
+hands=2080 runs=316 game_over_restarts=315 stuck_recoveries=0 forced_restarts=0 match=3751 mismatch=9 approximate=388 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+hands=2090 runs=316 game_over_restarts=315 stuck_recoveries=0 forced_restarts=0 match=3767 mismatch=9 approximate=392 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.6
+game_over_restart=316
+run_started=317 reason=game_over
+game_over_restart=317
+run_started=318 reason=game_over
+hands=2100 runs=318 game_over_restarts=317 stuck_recoveries=0 forced_restarts=0 match=3785 mismatch=9 approximate=394 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.5
+game_over_restart=318
+run_started=319 reason=game_over
+hands=2110 runs=319 game_over_restarts=318 stuck_recoveries=0 forced_restarts=0 match=3802 mismatch=10 approximate=396 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.7
+game_over_restart=319
+run_started=320 reason=game_over
+game_over_restart=320
+run_started=321 reason=game_over
+hands=2120 runs=321 game_over_restarts=320 stuck_recoveries=0 forced_restarts=0 match=3822 mismatch=10 approximate=396 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.4
+game_over_restart=321
+run_started=322 reason=game_over
+hands=2130 runs=322 game_over_restarts=321 stuck_recoveries=0 forced_restarts=0 match=3838 mismatch=10 approximate=400 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.9
+game_over_restart=322
+run_started=323 reason=game_over
+game_over_restart=323
+run_started=324 reason=game_over
+game_over_restart=324
+run_started=325 reason=game_over
+hands=2140 runs=325 game_over_restarts=324 stuck_recoveries=0 forced_restarts=0 match=3856 mismatch=10 approximate=402 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.1
+game_over_restart=325
+run_started=326 reason=game_over
+game_over_restart=326
+run_started=327 reason=game_over
+hands=2150 runs=327 game_over_restarts=326 stuck_recoveries=0 forced_restarts=0 match=3876 mismatch=10 approximate=402 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.5
+game_over_restart=327
+run_started=328 reason=game_over
+game_over_restart=328
+run_started=329 reason=game_over
+hands=2160 runs=329 game_over_restarts=328 stuck_recoveries=0 forced_restarts=0 match=3896 mismatch=10 approximate=402 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+hands=2170 runs=329 game_over_restarts=328 stuck_recoveries=0 forced_restarts=0 match=3912 mismatch=10 approximate=406 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.2
+game_over_restart=329
+run_started=330 reason=game_over
+game_over_restart=330
+run_started=331 reason=game_over
+hands=2180 runs=331 game_over_restarts=330 stuck_recoveries=0 forced_restarts=0 match=3928 mismatch=10 approximate=410 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.4
+hands=2190 runs=331 game_over_restarts=330 stuck_recoveries=0 forced_restarts=0 match=3946 mismatch=10 approximate=412 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.1
+game_over_restart=331
+run_started=332 reason=game_over
+game_over_restart=332
+run_started=333 reason=game_over
+hands=2200 runs=333 game_over_restarts=332 stuck_recoveries=0 forced_restarts=0 match=3962 mismatch=10 approximate=416 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.5
+game_over_restart=333
+run_started=334 reason=game_over
+game_over_restart=334
+run_started=335 reason=game_over
+game_over_restart=335
+run_started=336 reason=game_over
+hands=2210 runs=336 game_over_restarts=335 stuck_recoveries=0 forced_restarts=0 match=3980 mismatch=10 approximate=418 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=336
+run_started=337 reason=game_over
+game_over_restart=337
+run_started=338 reason=game_over
+hands=2220 runs=338 game_over_restarts=337 stuck_recoveries=0 forced_restarts=0 match=3998 mismatch=10 approximate=420 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.0
+game_over_restart=338
+run_started=339 reason=game_over
+game_over_restart=339
+run_started=340 reason=game_over
+hands=2230 runs=340 game_over_restarts=339 stuck_recoveries=0 forced_restarts=0 match=4016 mismatch=10 approximate=422 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.2
+game_over_restart=340
+run_started=341 reason=game_over
+game_over_restart=341
+run_started=342 reason=game_over
+hands=2240 runs=342 game_over_restarts=341 stuck_recoveries=0 forced_restarts=0 match=4034 mismatch=10 approximate=424 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.2
+game_over_restart=342
+run_started=343 reason=game_over
+hands=2250 runs=343 game_over_restarts=342 stuck_recoveries=0 forced_restarts=0 match=4050 mismatch=10 approximate=428 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+game_over_restart=343
+run_started=344 reason=game_over
+game_over_restart=344
+run_started=345 reason=game_over
+hands=2260 runs=345 game_over_restarts=344 stuck_recoveries=0 forced_restarts=0 match=4068 mismatch=10 approximate=430 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.2
+game_over_restart=345
+run_started=346 reason=game_over
+hands=2270 runs=346 game_over_restarts=345 stuck_recoveries=0 forced_restarts=0 match=4088 mismatch=10 approximate=430 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.4
+game_over_restart=346
+run_started=347 reason=game_over
+hands=2280 runs=347 game_over_restarts=346 stuck_recoveries=0 forced_restarts=0 match=4106 mismatch=10 approximate=432 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.1
+game_over_restart=347
+run_started=348 reason=game_over
+hands=2290 runs=348 game_over_restarts=347 stuck_recoveries=0 forced_restarts=0 match=4124 mismatch=10 approximate=434 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+game_over_restart=348
+run_started=349 reason=game_over
+hands=2300 runs=349 game_over_restarts=348 stuck_recoveries=0 forced_restarts=0 match=4140 mismatch=10 approximate=438 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.1
+hands=2310 runs=349 game_over_restarts=348 stuck_recoveries=0 forced_restarts=0 match=4160 mismatch=10 approximate=438 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=349
+run_started=350 reason=game_over
+game_over_restart=350
+run_started=351 reason=game_over
+game_over_restart=351
+run_started=352 reason=game_over
+game_over_restart=352
+run_started=353 reason=game_over
+hands=2320 runs=353 game_over_restarts=352 stuck_recoveries=0 forced_restarts=0 match=4180 mismatch=10 approximate=438 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=353
+run_started=354 reason=game_over
+hands=2330 runs=354 game_over_restarts=353 stuck_recoveries=0 forced_restarts=0 match=4198 mismatch=10 approximate=440 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=32.9
+game_over_restart=354
+run_started=355 reason=game_over
+game_over_restart=355
+run_started=356 reason=game_over
+game_over_restart=356
+run_started=357 reason=game_over
+hands=2340 runs=357 game_over_restarts=356 stuck_recoveries=0 forced_restarts=0 match=4216 mismatch=10 approximate=442 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=36.7
+game_over_restart=357
+run_started=358 reason=game_over
+hands=2350 runs=358 game_over_restarts=357 stuck_recoveries=0 forced_restarts=0 match=4234 mismatch=10 approximate=444 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.3
+game_over_restart=358
+run_started=359 reason=game_over
+game_over_restart=359
+run_started=360 reason=game_over
+game_over_restart=360
+run_started=361 reason=game_over
+hands=2360 runs=361 game_over_restarts=360 stuck_recoveries=0 forced_restarts=0 match=4252 mismatch=10 approximate=446 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=361
+run_started=362 reason=game_over
+hands=2370 runs=362 game_over_restarts=361 stuck_recoveries=0 forced_restarts=0 match=4272 mismatch=10 approximate=446 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.2
+game_over_restart=362
+run_started=363 reason=game_over
+game_over_restart=363
+run_started=364 reason=game_over
+hands=2380 runs=364 game_over_restarts=363 stuck_recoveries=0 forced_restarts=0 match=4288 mismatch=10 approximate=450 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.5
+game_over_restart=364
+run_started=365 reason=game_over
+hands=2390 runs=365 game_over_restarts=364 stuck_recoveries=0 forced_restarts=0 match=4308 mismatch=10 approximate=450 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+hands=2400 runs=365 game_over_restarts=364 stuck_recoveries=0 forced_restarts=0 match=4324 mismatch=10 approximate=454 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.3
+game_over_restart=365
+run_started=366 reason=game_over
+game_over_restart=366
+run_started=367 reason=game_over
+hands=2410 runs=367 game_over_restarts=366 stuck_recoveries=0 forced_restarts=0 match=4342 mismatch=10 approximate=456 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.4
+hands=2420 runs=367 game_over_restarts=366 stuck_recoveries=0 forced_restarts=0 match=4362 mismatch=10 approximate=456 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=367
+run_started=368 reason=game_over
+game_over_restart=368
+run_started=369 reason=game_over
+hands=2430 runs=369 game_over_restarts=368 stuck_recoveries=0 forced_restarts=0 match=4382 mismatch=10 approximate=456 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.5
+game_over_restart=369
+run_started=370 reason=game_over
+game_over_restart=370
+run_started=371 reason=game_over
+hands=2440 runs=371 game_over_restarts=370 stuck_recoveries=0 forced_restarts=0 match=4400 mismatch=10 approximate=458 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.4
+game_over_restart=371
+run_started=372 reason=game_over
+game_over_restart=372
+run_started=373 reason=game_over
+hands=2450 runs=373 game_over_restarts=372 stuck_recoveries=0 forced_restarts=0 match=4414 mismatch=10 approximate=464 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=373
+run_started=374 reason=game_over
+hands=2460 runs=374 game_over_restarts=373 stuck_recoveries=0 forced_restarts=0 match=4434 mismatch=10 approximate=464 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.2
+game_over_restart=374
+run_started=375 reason=game_over
+game_over_restart=375
+run_started=376 reason=game_over
+hands=2470 runs=376 game_over_restarts=375 stuck_recoveries=0 forced_restarts=0 match=4452 mismatch=10 approximate=466 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+game_over_restart=376
+run_started=377 reason=game_over
+hands=2480 runs=377 game_over_restarts=376 stuck_recoveries=0 forced_restarts=0 match=4468 mismatch=10 approximate=470 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.4
+game_over_restart=377
+run_started=378 reason=game_over
+hands=2490 runs=378 game_over_restarts=377 stuck_recoveries=0 forced_restarts=0 match=4486 mismatch=12 approximate=470 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.1
+game_over_restart=378
+run_started=379 reason=game_over
+game_over_restart=379
+run_started=380 reason=game_over
+hands=2500 runs=380 game_over_restarts=379 stuck_recoveries=0 forced_restarts=0 match=4504 mismatch=12 approximate=472 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.7
+hands=2510 runs=380 game_over_restarts=379 stuck_recoveries=0 forced_restarts=0 match=4522 mismatch=12 approximate=474 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.3
+game_over_restart=380
+run_started=381 reason=game_over
+game_over_restart=381
+run_started=382 reason=game_over
+hands=2520 runs=382 game_over_restarts=381 stuck_recoveries=0 forced_restarts=0 match=4540 mismatch=12 approximate=476 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+game_over_restart=382
+run_started=383 reason=game_over
+game_over_restart=383
+run_started=384 reason=game_over
+game_over_restart=384
+run_started=385 reason=game_over
+hands=2530 runs=385 game_over_restarts=384 stuck_recoveries=0 forced_restarts=0 match=4560 mismatch=12 approximate=476 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.1
+game_over_restart=385
+run_started=386 reason=game_over
+game_over_restart=386
+run_started=387 reason=game_over
+hands=2540 runs=387 game_over_restarts=386 stuck_recoveries=0 forced_restarts=0 match=4579 mismatch=13 approximate=476 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+hands=2550 runs=387 game_over_restarts=386 stuck_recoveries=0 forced_restarts=0 match=4597 mismatch=13 approximate=478 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+game_over_restart=387
+run_started=388 reason=game_over
+hands=2560 runs=388 game_over_restarts=387 stuck_recoveries=0 forced_restarts=0 match=4617 mismatch=13 approximate=478 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+game_over_restart=388
+run_started=389 reason=game_over
+hands=2570 runs=389 game_over_restarts=388 stuck_recoveries=0 forced_restarts=0 match=4635 mismatch=13 approximate=480 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=389
+run_started=390 reason=game_over
+hands=2580 runs=390 game_over_restarts=389 stuck_recoveries=0 forced_restarts=0 match=4655 mismatch=13 approximate=480 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.4
+hands=2590 runs=390 game_over_restarts=389 stuck_recoveries=0 forced_restarts=0 match=4673 mismatch=13 approximate=482 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.5
+game_over_restart=390
+run_started=391 reason=game_over
+hands=2600 runs=391 game_over_restarts=390 stuck_recoveries=0 forced_restarts=0 match=4691 mismatch=13 approximate=484 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=5.9
+game_over_restart=391
+run_started=392 reason=game_over
+game_over_restart=392
+run_started=393 reason=game_over
+hands=2610 runs=393 game_over_restarts=392 stuck_recoveries=0 forced_restarts=0 match=4711 mismatch=13 approximate=484 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.2
+game_over_restart=393
+run_started=394 reason=game_over
+game_over_restart=394
+run_started=395 reason=game_over
+hands=2620 runs=395 game_over_restarts=394 stuck_recoveries=0 forced_restarts=0 match=4725 mismatch=13 approximate=490 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.8
+game_over_restart=395
+run_started=396 reason=game_over
+game_over_restart=396
+run_started=397 reason=game_over
+game_over_restart=397
+run_started=398 reason=game_over
+hands=2630 runs=398 game_over_restarts=397 stuck_recoveries=0 forced_restarts=0 match=4745 mismatch=13 approximate=490 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.6
+game_over_restart=398
+run_started=399 reason=game_over
+hands=2640 runs=399 game_over_restarts=398 stuck_recoveries=0 forced_restarts=0 match=4759 mismatch=13 approximate=496 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+hands=2650 runs=399 game_over_restarts=398 stuck_recoveries=0 forced_restarts=0 match=4779 mismatch=13 approximate=496 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.7
+game_over_restart=399
+run_started=400 reason=game_over
+game_over_restart=400
+run_started=401 reason=game_over
+game_over_restart=401
+run_started=402 reason=game_over
+hands=2660 runs=402 game_over_restarts=401 stuck_recoveries=0 forced_restarts=0 match=4797 mismatch=13 approximate=498 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.5
+game_over_restart=402
+run_started=403 reason=game_over
+hands=2670 runs=403 game_over_restarts=402 stuck_recoveries=0 forced_restarts=0 match=4811 mismatch=13 approximate=504 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+game_over_restart=403
+run_started=404 reason=game_over
+game_over_restart=404
+run_started=405 reason=game_over
+hands=2680 runs=405 game_over_restarts=404 stuck_recoveries=0 forced_restarts=0 match=4831 mismatch=13 approximate=504 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+game_over_restart=405
+run_started=406 reason=game_over
+game_over_restart=406
+run_started=407 reason=game_over
+hands=2690 runs=407 game_over_restarts=406 stuck_recoveries=0 forced_restarts=0 match=4851 mismatch=13 approximate=504 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=407
+run_started=408 reason=game_over
+game_over_restart=408
+run_started=409 reason=game_over
+hands=2700 runs=409 game_over_restarts=408 stuck_recoveries=0 forced_restarts=0 match=4871 mismatch=13 approximate=504 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+game_over_restart=409
+run_started=410 reason=game_over
+game_over_restart=410
+run_started=411 reason=game_over
+game_over_restart=411
+run_started=412 reason=game_over
+hands=2710 runs=412 game_over_restarts=411 stuck_recoveries=0 forced_restarts=0 match=4891 mismatch=13 approximate=504 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.4
+game_over_restart=412
+run_started=413 reason=game_over
+hands=2720 runs=413 game_over_restarts=412 stuck_recoveries=0 forced_restarts=0 match=4905 mismatch=13 approximate=510 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+game_over_restart=413
+run_started=414 reason=game_over
+game_over_restart=414
+run_started=415 reason=game_over
+hands=2730 runs=415 game_over_restarts=414 stuck_recoveries=0 forced_restarts=0 match=4921 mismatch=13 approximate=514 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.2
+game_over_restart=415
+run_started=416 reason=game_over
+game_over_restart=416
+run_started=417 reason=game_over
+hands=2740 runs=417 game_over_restarts=416 stuck_recoveries=0 forced_restarts=0 match=4938 mismatch=14 approximate=516 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.8
+hands=2750 runs=417 game_over_restarts=416 stuck_recoveries=0 forced_restarts=0 match=4956 mismatch=14 approximate=518 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.1
+game_over_restart=417
+run_started=418 reason=game_over
+game_over_restart=418
+run_started=419 reason=game_over
+hands=2760 runs=419 game_over_restarts=418 stuck_recoveries=0 forced_restarts=0 match=4974 mismatch=14 approximate=520 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=419
+run_started=420 reason=game_over
+hands=2770 runs=420 game_over_restarts=419 stuck_recoveries=0 forced_restarts=0 match=4992 mismatch=14 approximate=522 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.7
+game_over_restart=420
+run_started=421 reason=game_over
+hands=2780 runs=421 game_over_restarts=420 stuck_recoveries=0 forced_restarts=0 match=5008 mismatch=14 approximate=526 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.6
+hands=2790 runs=421 game_over_restarts=420 stuck_recoveries=0 forced_restarts=0 match=5022 mismatch=14 approximate=532 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.8
+game_over_restart=421
+run_started=422 reason=game_over
+game_over_restart=422
+run_started=423 reason=game_over
+hands=2800 runs=423 game_over_restarts=422 stuck_recoveries=0 forced_restarts=0 match=5042 mismatch=14 approximate=532 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+game_over_restart=423
+run_started=424 reason=game_over
+game_over_restart=424
+run_started=425 reason=game_over
+game_over_restart=425
+run_started=426 reason=game_over
+game_over_restart=426
+run_started=427 reason=game_over
+game_over_restart=427
+run_started=428 reason=game_over
+hands=2810 runs=428 game_over_restarts=427 stuck_recoveries=0 forced_restarts=0 match=5062 mismatch=14 approximate=532 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.5
+game_over_restart=428
+run_started=429 reason=game_over
+hands=2820 runs=429 game_over_restarts=428 stuck_recoveries=0 forced_restarts=0 match=5078 mismatch=14 approximate=536 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.2
+game_over_restart=429
+run_started=430 reason=game_over
+hands=2830 runs=430 game_over_restarts=429 stuck_recoveries=0 forced_restarts=0 match=5096 mismatch=14 approximate=538 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.4
+game_over_restart=430
+run_started=431 reason=game_over
+game_over_restart=431
+run_started=432 reason=game_over
+hands=2840 runs=432 game_over_restarts=431 stuck_recoveries=0 forced_restarts=0 match=5112 mismatch=14 approximate=542 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.5
+game_over_restart=432
+run_started=433 reason=game_over
+hands=2850 runs=433 game_over_restarts=432 stuck_recoveries=0 forced_restarts=0 match=5132 mismatch=14 approximate=542 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.2
+game_over_restart=433
+run_started=434 reason=game_over
+game_over_restart=434
+run_started=435 reason=game_over
+hands=2860 runs=435 game_over_restarts=434 stuck_recoveries=0 forced_restarts=0 match=5150 mismatch=14 approximate=544 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.2
+game_over_restart=435
+run_started=436 reason=game_over
+game_over_restart=436
+run_started=437 reason=game_over
+hands=2870 runs=437 game_over_restarts=436 stuck_recoveries=0 forced_restarts=0 match=5170 mismatch=14 approximate=544 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.0
+game_over_restart=437
+run_started=438 reason=game_over
+game_over_restart=438
+run_started=439 reason=game_over
+hands=2880 runs=439 game_over_restarts=438 stuck_recoveries=0 forced_restarts=0 match=5188 mismatch=14 approximate=546 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.7
+game_over_restart=439
+run_started=440 reason=game_over
+game_over_restart=440
+run_started=441 reason=game_over
+hands=2890 runs=441 game_over_restarts=440 stuck_recoveries=0 forced_restarts=0 match=5208 mismatch=14 approximate=546 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.0
+game_over_restart=441
+run_started=442 reason=game_over
+hands=2900 runs=442 game_over_restarts=441 stuck_recoveries=0 forced_restarts=0 match=5226 mismatch=14 approximate=548 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=5.9
+game_over_restart=442
+run_started=443 reason=game_over
+game_over_restart=443
+run_started=444 reason=game_over
+hands=2910 runs=444 game_over_restarts=443 stuck_recoveries=0 forced_restarts=0 match=5246 mismatch=14 approximate=548 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.1
+game_over_restart=444
+run_started=445 reason=game_over
+hands=2920 runs=445 game_over_restarts=444 stuck_recoveries=0 forced_restarts=0 match=5260 mismatch=14 approximate=554 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.2
+hands=2930 runs=445 game_over_restarts=444 stuck_recoveries=0 forced_restarts=0 match=5278 mismatch=14 approximate=556 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.2
+game_over_restart=445
+run_started=446 reason=game_over
+game_over_restart=446
+run_started=447 reason=game_over
+hands=2940 runs=447 game_over_restarts=446 stuck_recoveries=0 forced_restarts=0 match=5292 mismatch=14 approximate=562 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.6
+game_over_restart=447
+run_started=448 reason=game_over
+hands=2950 runs=448 game_over_restarts=447 stuck_recoveries=0 forced_restarts=0 match=5310 mismatch=14 approximate=564 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=448
+run_started=449 reason=game_over
+hands=2960 runs=449 game_over_restarts=448 stuck_recoveries=0 forced_restarts=0 match=5330 mismatch=14 approximate=564 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.6
+hands=2970 runs=449 game_over_restarts=448 stuck_recoveries=0 forced_restarts=0 match=5348 mismatch=14 approximate=566 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.2
+game_over_restart=449
+run_started=450 reason=game_over
+hands=2980 runs=450 game_over_restarts=449 stuck_recoveries=0 forced_restarts=0 match=5368 mismatch=14 approximate=566 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.2
+game_over_restart=450
+run_started=451 reason=game_over
+game_over_restart=451
+run_started=452 reason=game_over
+hands=2990 runs=452 game_over_restarts=451 stuck_recoveries=0 forced_restarts=0 match=5388 mismatch=14 approximate=566 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.4
+game_over_restart=452
+run_started=453 reason=game_over
+hands=3000 runs=453 game_over_restarts=452 stuck_recoveries=0 forced_restarts=0 match=5404 mismatch=16 approximate=568 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.1
+hands=3010 runs=453 game_over_restarts=452 stuck_recoveries=0 forced_restarts=0 match=5418 mismatch=16 approximate=574 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.4
+game_over_restart=453
+run_started=454 reason=game_over
+hands=3020 runs=454 game_over_restarts=453 stuck_recoveries=0 forced_restarts=0 match=5436 mismatch=16 approximate=576 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=454
+run_started=455 reason=game_over
+hands=3030 runs=455 game_over_restarts=454 stuck_recoveries=0 forced_restarts=0 match=5452 mismatch=16 approximate=580 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=13.1
+game_over_restart=455
+run_started=456 reason=game_over
+game_over_restart=456
+run_started=457 reason=game_over
+game_over_restart=457
+run_started=458 reason=game_over
+hands=3040 runs=458 game_over_restarts=457 stuck_recoveries=0 forced_restarts=0 match=5472 mismatch=16 approximate=580 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=458
+run_started=459 reason=game_over
+hands=3050 runs=459 game_over_restarts=458 stuck_recoveries=0 forced_restarts=0 match=5492 mismatch=16 approximate=580 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=459
+run_started=460 reason=game_over
+game_over_restart=460
+run_started=461 reason=game_over
+hands=3060 runs=461 game_over_restarts=460 stuck_recoveries=0 forced_restarts=0 match=5510 mismatch=16 approximate=582 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=461
+run_started=462 reason=game_over
+hands=3070 runs=462 game_over_restarts=461 stuck_recoveries=0 forced_restarts=0 match=5528 mismatch=16 approximate=584 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.4
+game_over_restart=462
+run_started=463 reason=game_over
+game_over_restart=463
+run_started=464 reason=game_over
+hands=3080 runs=464 game_over_restarts=463 stuck_recoveries=0 forced_restarts=0 match=5548 mismatch=16 approximate=584 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=464
+run_started=465 reason=game_over
+game_over_restart=465
+run_started=466 reason=game_over
+hands=3090 runs=466 game_over_restarts=465 stuck_recoveries=0 forced_restarts=0 match=5566 mismatch=16 approximate=586 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.1
+game_over_restart=466
+run_started=467 reason=game_over
+hands=3100 runs=467 game_over_restarts=466 stuck_recoveries=0 forced_restarts=0 match=5582 mismatch=16 approximate=590 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.4
+game_over_restart=467
+run_started=468 reason=game_over
+hands=3110 runs=468 game_over_restarts=467 stuck_recoveries=0 forced_restarts=0 match=5600 mismatch=16 approximate=592 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.5
+game_over_restart=468
+run_started=469 reason=game_over
+game_over_restart=469
+run_started=470 reason=game_over
+hands=3120 runs=470 game_over_restarts=469 stuck_recoveries=0 forced_restarts=0 match=5616 mismatch=16 approximate=596 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.2
+game_over_restart=470
+run_started=471 reason=game_over
+hands=3130 runs=471 game_over_restarts=470 stuck_recoveries=0 forced_restarts=0 match=5634 mismatch=16 approximate=598 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+game_over_restart=471
+run_started=472 reason=game_over
+hands=3140 runs=472 game_over_restarts=471 stuck_recoveries=0 forced_restarts=0 match=5652 mismatch=16 approximate=600 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+hands=3150 runs=472 game_over_restarts=471 stuck_recoveries=0 forced_restarts=0 match=5670 mismatch=16 approximate=602 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=472
+run_started=473 reason=game_over
+game_over_restart=473
+run_started=474 reason=game_over
+hands=3160 runs=474 game_over_restarts=473 stuck_recoveries=0 forced_restarts=0 match=5690 mismatch=16 approximate=602 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=474
+run_started=475 reason=game_over
+hands=3170 runs=475 game_over_restarts=474 stuck_recoveries=0 forced_restarts=0 match=5708 mismatch=16 approximate=604 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=475
+run_started=476 reason=game_over
+hands=3180 runs=476 game_over_restarts=475 stuck_recoveries=0 forced_restarts=0 match=5726 mismatch=16 approximate=606 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=476
+run_started=477 reason=game_over
+hands=3190 runs=477 game_over_restarts=476 stuck_recoveries=0 forced_restarts=0 match=5746 mismatch=16 approximate=606 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.1
+hands=3200 runs=477 game_over_restarts=476 stuck_recoveries=0 forced_restarts=0 match=5764 mismatch=16 approximate=608 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.4
+game_over_restart=477
+run_started=478 reason=game_over
+hands=3210 runs=478 game_over_restarts=477 stuck_recoveries=0 forced_restarts=0 match=5782 mismatch=16 approximate=610 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.2
+game_over_restart=478
+run_started=479 reason=game_over
+game_over_restart=479
+run_started=480 reason=game_over
+game_over_restart=480
+run_started=481 reason=game_over
+hands=3220 runs=481 game_over_restarts=480 stuck_recoveries=0 forced_restarts=0 match=5802 mismatch=16 approximate=610 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.1
+game_over_restart=481
+run_started=482 reason=game_over
+game_over_restart=482
+run_started=483 reason=game_over
+hands=3230 runs=483 game_over_restarts=482 stuck_recoveries=0 forced_restarts=0 match=5816 mismatch=16 approximate=616 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=483
+run_started=484 reason=game_over
+game_over_restart=484
+run_started=485 reason=game_over
+hands=3240 runs=485 game_over_restarts=484 stuck_recoveries=0 forced_restarts=0 match=5835 mismatch=17 approximate=616 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.4
+game_over_restart=485
+run_started=486 reason=game_over
+hands=3250 runs=486 game_over_restarts=485 stuck_recoveries=0 forced_restarts=0 match=5853 mismatch=17 approximate=618 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.4
+game_over_restart=486
+run_started=487 reason=game_over
+game_over_restart=487
+run_started=488 reason=game_over
+game_over_restart=488
+run_started=489 reason=game_over
+game_over_restart=489
+run_started=490 reason=game_over
+hands=3260 runs=490 game_over_restarts=489 stuck_recoveries=0 forced_restarts=0 match=5873 mismatch=17 approximate=618 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.1
+game_over_restart=490
+run_started=491 reason=game_over
+game_over_restart=491
+run_started=492 reason=game_over
+hands=3270 runs=492 game_over_restarts=491 stuck_recoveries=0 forced_restarts=0 match=5889 mismatch=17 approximate=622 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.4
+game_over_restart=492
+run_started=493 reason=game_over
+game_over_restart=493
+run_started=494 reason=game_over
+game_over_restart=494
+run_started=495 reason=game_over
+game_over_restart=495
+run_started=496 reason=game_over
+hands=3280 runs=496 game_over_restarts=495 stuck_recoveries=0 forced_restarts=0 match=5909 mismatch=17 approximate=622 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=5.8
+game_over_restart=496
+run_started=497 reason=game_over
+hands=3290 runs=497 game_over_restarts=496 stuck_recoveries=0 forced_restarts=0 match=5923 mismatch=17 approximate=628 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.4
+game_over_restart=497
+run_started=498 reason=game_over
+game_over_restart=498
+run_started=499 reason=game_over
+game_over_restart=499
+run_started=500 reason=game_over
+hands=3300 runs=500 game_over_restarts=499 stuck_recoveries=0 forced_restarts=0 match=5941 mismatch=17 approximate=630 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.5
+game_over_restart=500
+run_started=501 reason=game_over
+hands=3310 runs=501 game_over_restarts=500 stuck_recoveries=0 forced_restarts=0 match=5961 mismatch=17 approximate=630 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+game_over_restart=501
+run_started=502 reason=game_over
+hands=3320 runs=502 game_over_restarts=501 stuck_recoveries=0 forced_restarts=0 match=5981 mismatch=17 approximate=630 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.0
+game_over_restart=502
+run_started=503 reason=game_over
+game_over_restart=503
+run_started=504 reason=game_over
+hands=3330 runs=504 game_over_restarts=503 stuck_recoveries=0 forced_restarts=0 match=6001 mismatch=17 approximate=630 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.6
+game_over_restart=504
+run_started=505 reason=game_over
+game_over_restart=505
+run_started=506 reason=game_over
+hands=3340 runs=506 game_over_restarts=505 stuck_recoveries=0 forced_restarts=0 match=6020 mismatch=18 approximate=630 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=506
+run_started=507 reason=game_over
+game_over_restart=507
+run_started=508 reason=game_over
+hands=3350 runs=508 game_over_restarts=507 stuck_recoveries=0 forced_restarts=0 match=6040 mismatch=18 approximate=630 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.5
+game_over_restart=508
+run_started=509 reason=game_over
+game_over_restart=509
+run_started=510 reason=game_over
+game_over_restart=510
+run_started=511 reason=game_over
+game_over_restart=511
+run_started=512 reason=game_over
+game_over_restart=512
+run_started=513 reason=game_over
+game_over_restart=513
+run_started=514 reason=game_over
+hands=3360 runs=514 game_over_restarts=513 stuck_recoveries=0 forced_restarts=0 match=6056 mismatch=18 approximate=634 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.2
+game_over_restart=514
+run_started=515 reason=game_over
+hands=3370 runs=515 game_over_restarts=514 stuck_recoveries=0 forced_restarts=0 match=6072 mismatch=18 approximate=638 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.4
+game_over_restart=515
+run_started=516 reason=game_over
+hands=3380 runs=516 game_over_restarts=515 stuck_recoveries=0 forced_restarts=0 match=6092 mismatch=18 approximate=638 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.7
+game_over_restart=516
+run_started=517 reason=game_over
+hands=3390 runs=517 game_over_restarts=516 stuck_recoveries=0 forced_restarts=0 match=6112 mismatch=18 approximate=638 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+hands=3400 runs=517 game_over_restarts=516 stuck_recoveries=0 forced_restarts=0 match=6128 mismatch=18 approximate=642 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.2
+game_over_restart=517
+run_started=518 reason=game_over
+hands=3410 runs=518 game_over_restarts=517 stuck_recoveries=0 forced_restarts=0 match=6146 mismatch=18 approximate=644 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.1
+game_over_restart=518
+run_started=519 reason=game_over
+game_over_restart=519
+run_started=520 reason=game_over
+game_over_restart=520
+run_started=521 reason=game_over
+hands=3420 runs=521 game_over_restarts=520 stuck_recoveries=0 forced_restarts=0 match=6162 mismatch=18 approximate=648 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.9
+game_over_restart=521
+run_started=522 reason=game_over
+game_over_restart=522
+run_started=523 reason=game_over
+game_over_restart=523
+run_started=524 reason=game_over
+hands=3430 runs=524 game_over_restarts=523 stuck_recoveries=0 forced_restarts=0 match=6182 mismatch=18 approximate=648 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.2
+game_over_restart=524
+run_started=525 reason=game_over
+game_over_restart=525
+run_started=526 reason=game_over
+game_over_restart=526
+run_started=527 reason=game_over
+hands=3440 runs=527 game_over_restarts=526 stuck_recoveries=0 forced_restarts=0 match=6202 mismatch=18 approximate=648 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=9.4
+game_over_restart=527
+run_started=528 reason=game_over
+hands=3450 runs=528 game_over_restarts=527 stuck_recoveries=0 forced_restarts=0 match=6220 mismatch=18 approximate=650 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.6
+game_over_restart=528
+run_started=529 reason=game_over
+hands=3460 runs=529 game_over_restarts=528 stuck_recoveries=0 forced_restarts=0 match=6240 mismatch=18 approximate=650 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.1
+game_over_restart=529
+run_started=530 reason=game_over
+hands=3470 runs=530 game_over_restarts=529 stuck_recoveries=0 forced_restarts=0 match=6260 mismatch=18 approximate=650 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.2
+hands=3480 runs=530 game_over_restarts=529 stuck_recoveries=0 forced_restarts=0 match=6280 mismatch=18 approximate=650 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.1
+game_over_restart=530
+run_started=531 reason=game_over
+game_over_restart=531
+run_started=532 reason=game_over
+game_over_restart=532
+run_started=533 reason=game_over
+hands=3490 runs=533 game_over_restarts=532 stuck_recoveries=0 forced_restarts=0 match=6298 mismatch=18 approximate=652 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+game_over_restart=533
+run_started=534 reason=game_over
+hands=3500 runs=534 game_over_restarts=533 stuck_recoveries=0 forced_restarts=0 match=6316 mismatch=18 approximate=654 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=534
+run_started=535 reason=game_over
+hands=3510 runs=535 game_over_restarts=534 stuck_recoveries=0 forced_restarts=0 match=6334 mismatch=18 approximate=656 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.5
+game_over_restart=535
+run_started=536 reason=game_over
+hands=3520 runs=536 game_over_restarts=535 stuck_recoveries=0 forced_restarts=0 match=6348 mismatch=18 approximate=662 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.4
+game_over_restart=536
+run_started=537 reason=game_over
+game_over_restart=537
+run_started=538 reason=game_over
+game_over_restart=538
+run_started=539 reason=game_over
+hands=3530 runs=539 game_over_restarts=538 stuck_recoveries=0 forced_restarts=0 match=6364 mismatch=18 approximate=666 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+game_over_restart=539
+run_started=540 reason=game_over
+game_over_restart=540
+run_started=541 reason=game_over
+game_over_restart=541
+run_started=542 reason=game_over
+game_over_restart=542
+run_started=543 reason=game_over
+game_over_restart=543
+run_started=544 reason=game_over
+hands=3540 runs=544 game_over_restarts=543 stuck_recoveries=0 forced_restarts=0 match=6384 mismatch=18 approximate=666 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.7
+game_over_restart=544
+run_started=545 reason=game_over
+game_over_restart=545
+run_started=546 reason=game_over
+game_over_restart=546
+run_started=547 reason=game_over
+hands=3550 runs=547 game_over_restarts=546 stuck_recoveries=0 forced_restarts=0 match=6404 mismatch=18 approximate=666 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=547
+run_started=548 reason=game_over
+game_over_restart=548
+run_started=549 reason=game_over
+hands=3560 runs=549 game_over_restarts=548 stuck_recoveries=0 forced_restarts=0 match=6418 mismatch=18 approximate=672 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=549
+run_started=550 reason=game_over
+hands=3570 runs=550 game_over_restarts=549 stuck_recoveries=0 forced_restarts=0 match=6434 mismatch=18 approximate=676 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+hands=3580 runs=550 game_over_restarts=549 stuck_recoveries=0 forced_restarts=0 match=6450 mismatch=18 approximate=680 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.6
+game_over_restart=550
+run_started=551 reason=game_over
+hands=3590 runs=551 game_over_restarts=550 stuck_recoveries=0 forced_restarts=0 match=6470 mismatch=18 approximate=680 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=551
+run_started=552 reason=game_over
+game_over_restart=552
+run_started=553 reason=game_over
+game_over_restart=553
+run_started=554 reason=game_over
+hands=3600 runs=554 game_over_restarts=553 stuck_recoveries=0 forced_restarts=0 match=6490 mismatch=18 approximate=680 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=554
+run_started=555 reason=game_over
+game_over_restart=555
+run_started=556 reason=game_over
+hands=3610 runs=556 game_over_restarts=555 stuck_recoveries=0 forced_restarts=0 match=6506 mismatch=18 approximate=684 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.9
+hands=3620 runs=556 game_over_restarts=555 stuck_recoveries=0 forced_restarts=0 match=6524 mismatch=18 approximate=686 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+game_over_restart=556
+run_started=557 reason=game_over
+game_over_restart=557
+run_started=558 reason=game_over
+hands=3630 runs=558 game_over_restarts=557 stuck_recoveries=0 forced_restarts=0 match=6544 mismatch=18 approximate=686 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+hands=3640 runs=558 game_over_restarts=557 stuck_recoveries=0 forced_restarts=0 match=6562 mismatch=18 approximate=688 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=558
+run_started=559 reason=game_over
+game_over_restart=559
+run_started=560 reason=game_over
+hands=3650 runs=560 game_over_restarts=559 stuck_recoveries=0 forced_restarts=0 match=6582 mismatch=18 approximate=688 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=560
+run_started=561 reason=game_over
+game_over_restart=561
+run_started=562 reason=game_over
+hands=3660 runs=562 game_over_restarts=561 stuck_recoveries=0 forced_restarts=0 match=6598 mismatch=18 approximate=692 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+game_over_restart=562
+run_started=563 reason=game_over
+game_over_restart=563
+run_started=564 reason=game_over
+hands=3670 runs=564 game_over_restarts=563 stuck_recoveries=0 forced_restarts=0 match=6618 mismatch=18 approximate=692 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.2
+game_over_restart=564
+run_started=565 reason=game_over
+hands=3680 runs=565 game_over_restarts=564 stuck_recoveries=0 forced_restarts=0 match=6636 mismatch=18 approximate=694 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+hands=3690 runs=565 game_over_restarts=564 stuck_recoveries=0 forced_restarts=0 match=6656 mismatch=18 approximate=694 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=565
+run_started=566 reason=game_over
+hands=3700 runs=566 game_over_restarts=565 stuck_recoveries=0 forced_restarts=0 match=6674 mismatch=20 approximate=694 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=566
+run_started=567 reason=game_over
+game_over_restart=567
+run_started=568 reason=game_over
+hands=3710 runs=568 game_over_restarts=567 stuck_recoveries=0 forced_restarts=0 match=6694 mismatch=20 approximate=694 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=568
+run_started=569 reason=game_over
+game_over_restart=569
+run_started=570 reason=game_over
+hands=3720 runs=570 game_over_restarts=569 stuck_recoveries=0 forced_restarts=0 match=6710 mismatch=20 approximate=698 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=72.7
+game_over_restart=570
+run_started=571 reason=game_over
+game_over_restart=571
+run_started=572 reason=game_over
+hands=3730 runs=572 game_over_restarts=571 stuck_recoveries=0 forced_restarts=0 match=6726 mismatch=20 approximate=702 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=30.5
+game_over_restart=572
+run_started=573 reason=game_over
+hands=3740 runs=573 game_over_restarts=572 stuck_recoveries=0 forced_restarts=0 match=6746 mismatch=20 approximate=702 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+game_over_restart=573
+run_started=574 reason=game_over
+hands=3750 runs=574 game_over_restarts=573 stuck_recoveries=0 forced_restarts=0 match=6764 mismatch=20 approximate=704 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.4
+game_over_restart=574
+run_started=575 reason=game_over
+hands=3760 runs=575 game_over_restarts=574 stuck_recoveries=0 forced_restarts=0 match=6782 mismatch=20 approximate=706 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=575
+run_started=576 reason=game_over
+hands=3770 runs=576 game_over_restarts=575 stuck_recoveries=0 forced_restarts=0 match=6802 mismatch=20 approximate=706 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+game_over_restart=576
+run_started=577 reason=game_over
+game_over_restart=577
+run_started=578 reason=game_over
+game_over_restart=578
+run_started=579 reason=game_over
+hands=3780 runs=579 game_over_restarts=578 stuck_recoveries=0 forced_restarts=0 match=6820 mismatch=20 approximate=708 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.5
+game_over_restart=579
+run_started=580 reason=game_over
+game_over_restart=580
+run_started=581 reason=game_over
+game_over_restart=581
+run_started=582 reason=game_over
+hands=3790 runs=582 game_over_restarts=581 stuck_recoveries=0 forced_restarts=0 match=6836 mismatch=20 approximate=712 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=5.9
+game_over_restart=582
+run_started=583 reason=game_over
+hands=3800 runs=583 game_over_restarts=582 stuck_recoveries=0 forced_restarts=0 match=6852 mismatch=20 approximate=716 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=583
+run_started=584 reason=game_over
+hands=3810 runs=584 game_over_restarts=583 stuck_recoveries=0 forced_restarts=0 match=6872 mismatch=20 approximate=716 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.1
+game_over_restart=584
+run_started=585 reason=game_over
+game_over_restart=585
+run_started=586 reason=game_over
+game_over_restart=586
+run_started=587 reason=game_over
+hands=3820 runs=587 game_over_restarts=586 stuck_recoveries=0 forced_restarts=0 match=6892 mismatch=20 approximate=716 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.2
+game_over_restart=587
+run_started=588 reason=game_over
+hands=3830 runs=588 game_over_restarts=587 stuck_recoveries=0 forced_restarts=0 match=6910 mismatch=20 approximate=718 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+game_over_restart=588
+run_started=589 reason=game_over
+game_over_restart=589
+run_started=590 reason=game_over
+hands=3840 runs=590 game_over_restarts=589 stuck_recoveries=0 forced_restarts=0 match=6928 mismatch=20 approximate=720 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=590
+run_started=591 reason=game_over
+hands=3850 runs=591 game_over_restarts=590 stuck_recoveries=0 forced_restarts=0 match=6948 mismatch=20 approximate=720 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=591
+run_started=592 reason=game_over
+game_over_restart=592
+run_started=593 reason=game_over
+hands=3860 runs=593 game_over_restarts=592 stuck_recoveries=0 forced_restarts=0 match=6964 mismatch=20 approximate=724 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.1
+game_over_restart=593
+run_started=594 reason=game_over
+game_over_restart=594
+run_started=595 reason=game_over
+hands=3870 runs=595 game_over_restarts=594 stuck_recoveries=0 forced_restarts=0 match=6984 mismatch=20 approximate=724 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.2
+game_over_restart=595
+run_started=596 reason=game_over
+game_over_restart=596
+run_started=597 reason=game_over
+hands=3880 runs=597 game_over_restarts=596 stuck_recoveries=0 forced_restarts=0 match=7004 mismatch=20 approximate=724 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.3
+game_over_restart=597
+run_started=598 reason=game_over
+game_over_restart=598
+run_started=599 reason=game_over
+hands=3890 runs=599 game_over_restarts=598 stuck_recoveries=0 forced_restarts=0 match=7024 mismatch=20 approximate=724 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.6
+game_over_restart=599
+run_started=600 reason=game_over
+hands=3900 runs=600 game_over_restarts=599 stuck_recoveries=0 forced_restarts=0 match=7043 mismatch=21 approximate=724 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=600
+run_started=601 reason=game_over
+hands=3910 runs=601 game_over_restarts=600 stuck_recoveries=0 forced_restarts=0 match=7063 mismatch=21 approximate=724 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.6
+game_over_restart=601
+run_started=602 reason=game_over
+hands=3920 runs=602 game_over_restarts=601 stuck_recoveries=0 forced_restarts=0 match=7079 mismatch=21 approximate=728 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.2
+game_over_restart=602
+run_started=603 reason=game_over
+game_over_restart=603
+run_started=604 reason=game_over
+hands=3930 runs=604 game_over_restarts=603 stuck_recoveries=0 forced_restarts=0 match=7097 mismatch=21 approximate=730 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.1
+hands=3940 runs=604 game_over_restarts=603 stuck_recoveries=0 forced_restarts=0 match=7116 mismatch=22 approximate=730 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=5.9
+game_over_restart=604
+run_started=605 reason=game_over
+hands=3950 runs=605 game_over_restarts=604 stuck_recoveries=0 forced_restarts=0 match=7130 mismatch=22 approximate=736 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.8
+game_over_restart=605
+run_started=606 reason=game_over
+hands=3960 runs=606 game_over_restarts=605 stuck_recoveries=0 forced_restarts=0 match=7146 mismatch=22 approximate=740 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.5
+game_over_restart=606
+run_started=607 reason=game_over
+hands=3970 runs=607 game_over_restarts=606 stuck_recoveries=0 forced_restarts=0 match=7164 mismatch=22 approximate=742 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=11.4
+game_over_restart=607
+run_started=608 reason=game_over
+game_over_restart=608
+run_started=609 reason=game_over
+hands=3980 runs=609 game_over_restarts=608 stuck_recoveries=0 forced_restarts=0 match=7180 mismatch=22 approximate=746 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+hands=3990 runs=609 game_over_restarts=608 stuck_recoveries=0 forced_restarts=0 match=7196 mismatch=22 approximate=750 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.3
+game_over_restart=609
+run_started=610 reason=game_over
+game_over_restart=610
+run_started=611 reason=game_over
+hands=4000 runs=611 game_over_restarts=610 stuck_recoveries=0 forced_restarts=0 match=7210 mismatch=22 approximate=756 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=611
+run_started=612 reason=game_over
+game_over_restart=612
+run_started=613 reason=game_over
+hands=4010 runs=613 game_over_restarts=612 stuck_recoveries=0 forced_restarts=0 match=7228 mismatch=22 approximate=758 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.7
+hands=4020 runs=613 game_over_restarts=612 stuck_recoveries=0 forced_restarts=0 match=7246 mismatch=22 approximate=760 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=613
+run_started=614 reason=game_over
+hands=4030 runs=614 game_over_restarts=613 stuck_recoveries=0 forced_restarts=0 match=7264 mismatch=22 approximate=762 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.2
+game_over_restart=614
+run_started=615 reason=game_over
+game_over_restart=615
+run_started=616 reason=game_over
+hands=4040 runs=616 game_over_restarts=615 stuck_recoveries=0 forced_restarts=0 match=7282 mismatch=22 approximate=764 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.1
+game_over_restart=616
+run_started=617 reason=game_over
+hands=4050 runs=617 game_over_restarts=616 stuck_recoveries=0 forced_restarts=0 match=7300 mismatch=22 approximate=766 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.2
+game_over_restart=617
+run_started=618 reason=game_over
+game_over_restart=618
+run_started=619 reason=game_over
+hands=4060 runs=619 game_over_restarts=618 stuck_recoveries=0 forced_restarts=0 match=7320 mismatch=22 approximate=766 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=619
+run_started=620 reason=game_over
+hands=4070 runs=620 game_over_restarts=619 stuck_recoveries=0 forced_restarts=0 match=7340 mismatch=22 approximate=766 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=620
+run_started=621 reason=game_over
+game_over_restart=621
+run_started=622 reason=game_over
+hands=4080 runs=622 game_over_restarts=621 stuck_recoveries=0 forced_restarts=0 match=7358 mismatch=22 approximate=768 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+hands=4090 runs=622 game_over_restarts=621 stuck_recoveries=0 forced_restarts=0 match=7378 mismatch=22 approximate=768 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.8
+game_over_restart=622
+run_started=623 reason=game_over
+game_over_restart=623
+run_started=624 reason=game_over
+hands=4100 runs=624 game_over_restarts=623 stuck_recoveries=0 forced_restarts=0 match=7398 mismatch=22 approximate=768 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=624
+run_started=625 reason=game_over
+hands=4110 runs=625 game_over_restarts=624 stuck_recoveries=0 forced_restarts=0 match=7418 mismatch=22 approximate=768 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=10.3
+game_over_restart=625
+run_started=626 reason=game_over
+hands=4120 runs=626 game_over_restarts=625 stuck_recoveries=0 forced_restarts=0 match=7438 mismatch=22 approximate=768 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+game_over_restart=626
+run_started=627 reason=game_over
+hands=4130 runs=627 game_over_restarts=626 stuck_recoveries=0 forced_restarts=0 match=7458 mismatch=22 approximate=768 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.1
+hands=4140 runs=627 game_over_restarts=626 stuck_recoveries=0 forced_restarts=0 match=7476 mismatch=22 approximate=770 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=627
+run_started=628 reason=game_over
+game_over_restart=628
+run_started=629 reason=game_over
+hands=4150 runs=629 game_over_restarts=628 stuck_recoveries=0 forced_restarts=0 match=7494 mismatch=22 approximate=772 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.7
+game_over_restart=629
+run_started=630 reason=game_over
+hands=4160 runs=630 game_over_restarts=629 stuck_recoveries=0 forced_restarts=0 match=7514 mismatch=22 approximate=772 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.0
+game_over_restart=630
+run_started=631 reason=game_over
+game_over_restart=631
+run_started=632 reason=game_over
+game_over_restart=632
+run_started=633 reason=game_over
+hands=4170 runs=633 game_over_restarts=632 stuck_recoveries=0 forced_restarts=0 match=7528 mismatch=22 approximate=778 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.5
+game_over_restart=633
+run_started=634 reason=game_over
+game_over_restart=634
+run_started=635 reason=game_over
+game_over_restart=635
+run_started=636 reason=game_over
+game_over_restart=636
+run_started=637 reason=game_over
+hands=4180 runs=637 game_over_restarts=636 stuck_recoveries=0 forced_restarts=0 match=7548 mismatch=22 approximate=778 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.1
+game_over_restart=637
+run_started=638 reason=game_over
+game_over_restart=638
+run_started=639 reason=game_over
+hands=4190 runs=639 game_over_restarts=638 stuck_recoveries=0 forced_restarts=0 match=7568 mismatch=22 approximate=778 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=639
+run_started=640 reason=game_over
+hands=4200 runs=640 game_over_restarts=639 stuck_recoveries=0 forced_restarts=0 match=7586 mismatch=22 approximate=780 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=640
+run_started=641 reason=game_over
+game_over_restart=641
+run_started=642 reason=game_over
+hands=4210 runs=642 game_over_restarts=641 stuck_recoveries=0 forced_restarts=0 match=7606 mismatch=22 approximate=780 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=10.6
+game_over_restart=642
+run_started=643 reason=game_over
+game_over_restart=643
+run_started=644 reason=game_over
+game_over_restart=644
+run_started=645 reason=game_over
+hands=4220 runs=645 game_over_restarts=644 stuck_recoveries=0 forced_restarts=0 match=7624 mismatch=22 approximate=782 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.1
+hands=4230 runs=645 game_over_restarts=644 stuck_recoveries=0 forced_restarts=0 match=7644 mismatch=22 approximate=782 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+game_over_restart=645
+run_started=646 reason=game_over
+game_over_restart=646
+run_started=647 reason=game_over
+hands=4240 runs=647 game_over_restarts=646 stuck_recoveries=0 forced_restarts=0 match=7658 mismatch=22 approximate=788 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.2
+game_over_restart=647
+run_started=648 reason=game_over
+game_over_restart=648
+run_started=649 reason=game_over
+hands=4250 runs=649 game_over_restarts=648 stuck_recoveries=0 forced_restarts=0 match=7678 mismatch=22 approximate=788 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=649
+run_started=650 reason=game_over
+hands=4260 runs=650 game_over_restarts=649 stuck_recoveries=0 forced_restarts=0 match=7696 mismatch=22 approximate=790 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.1
+game_over_restart=650
+run_started=651 reason=game_over
+game_over_restart=651
+run_started=652 reason=game_over
+game_over_restart=652
+run_started=653 reason=game_over
+hands=4270 runs=653 game_over_restarts=652 stuck_recoveries=0 forced_restarts=0 match=7716 mismatch=22 approximate=790 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=653
+run_started=654 reason=game_over
+game_over_restart=654
+run_started=655 reason=game_over
+hands=4280 runs=655 game_over_restarts=654 stuck_recoveries=0 forced_restarts=0 match=7734 mismatch=22 approximate=792 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.8
+game_over_restart=655
+run_started=656 reason=game_over
+hands=4290 runs=656 game_over_restarts=655 stuck_recoveries=0 forced_restarts=0 match=7752 mismatch=22 approximate=794 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=656
+run_started=657 reason=game_over
+hands=4300 runs=657 game_over_restarts=656 stuck_recoveries=0 forced_restarts=0 match=7770 mismatch=22 approximate=796 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.2
+game_over_restart=657
+run_started=658 reason=game_over
+game_over_restart=658
+run_started=659 reason=game_over
+game_over_restart=659
+run_started=660 reason=game_over
+hands=4310 runs=660 game_over_restarts=659 stuck_recoveries=0 forced_restarts=0 match=7788 mismatch=22 approximate=798 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+game_over_restart=660
+run_started=661 reason=game_over
+game_over_restart=661
+run_started=662 reason=game_over
+hands=4320 runs=662 game_over_restarts=661 stuck_recoveries=0 forced_restarts=0 match=7808 mismatch=22 approximate=798 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.0
+hands=4330 runs=662 game_over_restarts=661 stuck_recoveries=0 forced_restarts=0 match=7824 mismatch=22 approximate=802 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=662
+run_started=663 reason=game_over
+game_over_restart=663
+run_started=664 reason=game_over
+hands=4340 runs=664 game_over_restarts=663 stuck_recoveries=0 forced_restarts=0 match=7844 mismatch=22 approximate=802 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+game_over_restart=664
+run_started=665 reason=game_over
+game_over_restart=665
+run_started=666 reason=game_over
+hands=4350 runs=666 game_over_restarts=665 stuck_recoveries=0 forced_restarts=0 match=7864 mismatch=22 approximate=802 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.1
+game_over_restart=666
+run_started=667 reason=game_over
+hands=4360 runs=667 game_over_restarts=666 stuck_recoveries=0 forced_restarts=0 match=7884 mismatch=22 approximate=802 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=667
+run_started=668 reason=game_over
+game_over_restart=668
+run_started=669 reason=game_over
+game_over_restart=669
+run_started=670 reason=game_over
+hands=4370 runs=670 game_over_restarts=669 stuck_recoveries=0 forced_restarts=0 match=7904 mismatch=22 approximate=802 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.1
+game_over_restart=670
+run_started=671 reason=game_over
+game_over_restart=671
+run_started=672 reason=game_over
+game_over_restart=672
+run_started=673 reason=game_over
+hands=4380 runs=673 game_over_restarts=672 stuck_recoveries=0 forced_restarts=0 match=7924 mismatch=22 approximate=802 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.2
+game_over_restart=673
+run_started=674 reason=game_over
+hands=4390 runs=674 game_over_restarts=673 stuck_recoveries=0 forced_restarts=0 match=7944 mismatch=22 approximate=802 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=10.1
+game_over_restart=674
+run_started=675 reason=game_over
+hands=4400 runs=675 game_over_restarts=674 stuck_recoveries=0 forced_restarts=0 match=7964 mismatch=22 approximate=802 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.8
+game_over_restart=675
+run_started=676 reason=game_over
+game_over_restart=676
+run_started=677 reason=game_over
+game_over_restart=677
+run_started=678 reason=game_over
+game_over_restart=678
+run_started=679 reason=game_over
+hands=4410 runs=679 game_over_restarts=678 stuck_recoveries=0 forced_restarts=0 match=7981 mismatch=23 approximate=804 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.1
+game_over_restart=679
+run_started=680 reason=game_over
+game_over_restart=680
+run_started=681 reason=game_over
+game_over_restart=681
+run_started=682 reason=game_over
+game_over_restart=682
+run_started=683 reason=game_over
+game_over_restart=683
+run_started=684 reason=game_over
+hands=4420 runs=684 game_over_restarts=683 stuck_recoveries=0 forced_restarts=0 match=8001 mismatch=23 approximate=804 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.5
+hands=4430 runs=684 game_over_restarts=683 stuck_recoveries=0 forced_restarts=0 match=8021 mismatch=23 approximate=804 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.3
+game_over_restart=684
+run_started=685 reason=game_over
+hands=4440 runs=685 game_over_restarts=684 stuck_recoveries=0 forced_restarts=0 match=8040 mismatch=24 approximate=804 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.2
+game_over_restart=685
+run_started=686 reason=game_over
+game_over_restart=686
+run_started=687 reason=game_over
+hands=4450 runs=687 game_over_restarts=686 stuck_recoveries=0 forced_restarts=0 match=8058 mismatch=24 approximate=806 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=687
+run_started=688 reason=game_over
+game_over_restart=688
+run_started=689 reason=game_over
+game_over_restart=689
+run_started=690 reason=game_over
+hands=4460 runs=690 game_over_restarts=689 stuck_recoveries=0 forced_restarts=0 match=8077 mismatch=25 approximate=806 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+game_over_restart=690
+run_started=691 reason=game_over
+game_over_restart=691
+run_started=692 reason=game_over
+hands=4470 runs=692 game_over_restarts=691 stuck_recoveries=0 forced_restarts=0 match=8095 mismatch=25 approximate=808 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.4
+game_over_restart=692
+run_started=693 reason=game_over
+game_over_restart=693
+run_started=694 reason=game_over
+hands=4480 runs=694 game_over_restarts=693 stuck_recoveries=0 forced_restarts=0 match=8110 mismatch=26 approximate=812 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+game_over_restart=694
+run_started=695 reason=game_over
+hands=4490 runs=695 game_over_restarts=694 stuck_recoveries=0 forced_restarts=0 match=8130 mismatch=26 approximate=812 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=695
+run_started=696 reason=game_over
+game_over_restart=696
+run_started=697 reason=game_over
+hands=4500 runs=697 game_over_restarts=696 stuck_recoveries=0 forced_restarts=0 match=8146 mismatch=26 approximate=816 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+game_over_restart=697
+run_started=698 reason=game_over
+game_over_restart=698
+run_started=699 reason=game_over
+hands=4510 runs=699 game_over_restarts=698 stuck_recoveries=0 forced_restarts=0 match=8166 mismatch=26 approximate=816 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.4
+game_over_restart=699
+run_started=700 reason=game_over
+hands=4520 runs=700 game_over_restarts=699 stuck_recoveries=0 forced_restarts=0 match=8186 mismatch=26 approximate=816 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=700
+run_started=701 reason=game_over
+game_over_restart=701
+run_started=702 reason=game_over
+game_over_restart=702
+run_started=703 reason=game_over
+game_over_restart=703
+run_started=704 reason=game_over
+hands=4530 runs=704 game_over_restarts=703 stuck_recoveries=0 forced_restarts=0 match=8202 mismatch=26 approximate=820 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.2
+game_over_restart=704
+run_started=705 reason=game_over
+hands=4540 runs=705 game_over_restarts=704 stuck_recoveries=0 forced_restarts=0 match=8220 mismatch=26 approximate=822 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.6
+game_over_restart=705
+run_started=706 reason=game_over
+game_over_restart=706
+run_started=707 reason=game_over
+hands=4550 runs=707 game_over_restarts=706 stuck_recoveries=0 forced_restarts=0 match=8236 mismatch=26 approximate=826 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.2
+game_over_restart=707
+run_started=708 reason=game_over
+game_over_restart=708
+run_started=709 reason=game_over
+game_over_restart=709
+run_started=710 reason=game_over
+hands=4560 runs=710 game_over_restarts=709 stuck_recoveries=0 forced_restarts=0 match=8254 mismatch=26 approximate=828 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.1
+hands=4570 runs=710 game_over_restarts=709 stuck_recoveries=0 forced_restarts=0 match=8270 mismatch=26 approximate=832 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+game_over_restart=710
+run_started=711 reason=game_over
+game_over_restart=711
+run_started=712 reason=game_over
+game_over_restart=712
+run_started=713 reason=game_over
+hands=4580 runs=713 game_over_restarts=712 stuck_recoveries=0 forced_restarts=0 match=8290 mismatch=26 approximate=832 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.5
+game_over_restart=713
+run_started=714 reason=game_over
+hands=4590 runs=714 game_over_restarts=713 stuck_recoveries=0 forced_restarts=0 match=8298 mismatch=26 approximate=838 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.3
+game_over_restart=714
+run_started=715 reason=game_over
+hands=4600 runs=715 game_over_restarts=714 stuck_recoveries=0 forced_restarts=0 match=8317 mismatch=27 approximate=838 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.1
+game_over_restart=715
+run_started=716 reason=game_over
+hands=4610 runs=716 game_over_restarts=715 stuck_recoveries=0 forced_restarts=0 match=8337 mismatch=27 approximate=838 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.1
+game_over_restart=716
+run_started=717 reason=game_over
+game_over_restart=717
+run_started=718 reason=game_over
+hands=4620 runs=718 game_over_restarts=717 stuck_recoveries=0 forced_restarts=0 match=8356 mismatch=28 approximate=838 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.2
+game_over_restart=718
+run_started=719 reason=game_over
+hands=4630 runs=719 game_over_restarts=718 stuck_recoveries=0 forced_restarts=0 match=8376 mismatch=28 approximate=838 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=719
+run_started=720 reason=game_over
+game_over_restart=720
+run_started=721 reason=game_over
+game_over_restart=721
+run_started=722 reason=game_over
+hands=4640 runs=722 game_over_restarts=721 stuck_recoveries=0 forced_restarts=0 match=8396 mismatch=28 approximate=838 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.2
+game_over_restart=722
+run_started=723 reason=game_over
+hands=4650 runs=723 game_over_restarts=722 stuck_recoveries=0 forced_restarts=0 match=8414 mismatch=28 approximate=840 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=723
+run_started=724 reason=game_over
+hands=4660 runs=724 game_over_restarts=723 stuck_recoveries=0 forced_restarts=0 match=8430 mismatch=28 approximate=844 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=724
+run_started=725 reason=game_over
+hands=4670 runs=725 game_over_restarts=724 stuck_recoveries=0 forced_restarts=0 match=8448 mismatch=28 approximate=846 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.0
+game_over_restart=725
+run_started=726 reason=game_over
+game_over_restart=726
+run_started=727 reason=game_over
+game_over_restart=727
+run_started=728 reason=game_over
+game_over_restart=728
+run_started=729 reason=game_over
+hands=4680 runs=729 game_over_restarts=728 stuck_recoveries=0 forced_restarts=0 match=8466 mismatch=28 approximate=848 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.1
+game_over_restart=729
+run_started=730 reason=game_over
+game_over_restart=730
+run_started=731 reason=game_over
+game_over_restart=731
+run_started=732 reason=game_over
+game_over_restart=732
+run_started=733 reason=game_over
+hands=4690 runs=733 game_over_restarts=732 stuck_recoveries=0 forced_restarts=0 match=8482 mismatch=28 approximate=852 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=733
+run_started=734 reason=game_over
+game_over_restart=734
+run_started=735 reason=game_over
+game_over_restart=735
+run_started=736 reason=game_over
+hands=4700 runs=736 game_over_restarts=735 stuck_recoveries=0 forced_restarts=0 match=8498 mismatch=28 approximate=856 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+game_over_restart=736
+run_started=737 reason=game_over
+game_over_restart=737
+run_started=738 reason=game_over
+hands=4710 runs=738 game_over_restarts=737 stuck_recoveries=0 forced_restarts=0 match=8516 mismatch=28 approximate=858 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.5
+game_over_restart=738
+run_started=739 reason=game_over
+game_over_restart=739
+run_started=740 reason=game_over
+game_over_restart=740
+run_started=741 reason=game_over
+game_over_restart=741
+run_started=742 reason=game_over
+game_over_restart=742
+run_started=743 reason=game_over
+hands=4720 runs=743 game_over_restarts=742 stuck_recoveries=0 forced_restarts=0 match=8534 mismatch=28 approximate=860 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.5
+game_over_restart=743
+run_started=744 reason=game_over
+hands=4730 runs=744 game_over_restarts=743 stuck_recoveries=0 forced_restarts=0 match=8550 mismatch=28 approximate=864 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=10.3
+game_over_restart=744
+run_started=745 reason=game_over
+game_over_restart=745
+run_started=746 reason=game_over
+hands=4740 runs=746 game_over_restarts=745 stuck_recoveries=0 forced_restarts=0 match=8570 mismatch=28 approximate=864 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+game_over_restart=746
+run_started=747 reason=game_over
+game_over_restart=747
+run_started=748 reason=game_over
+hands=4750 runs=748 game_over_restarts=747 stuck_recoveries=0 forced_restarts=0 match=8586 mismatch=28 approximate=868 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=748
+run_started=749 reason=game_over
+hands=4760 runs=749 game_over_restarts=748 stuck_recoveries=0 forced_restarts=0 match=8602 mismatch=28 approximate=872 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.4
+game_over_restart=749
+run_started=750 reason=game_over
+hands=4770 runs=750 game_over_restarts=749 stuck_recoveries=0 forced_restarts=0 match=8622 mismatch=28 approximate=872 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.0
+game_over_restart=750
+run_started=751 reason=game_over
+game_over_restart=751
+run_started=752 reason=game_over
+hands=4780 runs=752 game_over_restarts=751 stuck_recoveries=0 forced_restarts=0 match=8642 mismatch=28 approximate=872 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=752
+run_started=753 reason=game_over
+game_over_restart=753
+run_started=754 reason=game_over
+game_over_restart=754
+run_started=755 reason=game_over
+hands=4790 runs=755 game_over_restarts=754 stuck_recoveries=0 forced_restarts=0 match=8662 mismatch=28 approximate=872 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=755
+run_started=756 reason=game_over
+hands=4800 runs=756 game_over_restarts=755 stuck_recoveries=0 forced_restarts=0 match=8682 mismatch=28 approximate=872 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+hands=4810 runs=756 game_over_restarts=755 stuck_recoveries=0 forced_restarts=0 match=8698 mismatch=28 approximate=876 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=9.1
+game_over_restart=756
+run_started=757 reason=game_over
+hands=4820 runs=757 game_over_restarts=756 stuck_recoveries=0 forced_restarts=0 match=8712 mismatch=28 approximate=882 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+game_over_restart=757
+run_started=758 reason=game_over
+game_over_restart=758
+run_started=759 reason=game_over
+game_over_restart=759
+run_started=760 reason=game_over
+hands=4830 runs=760 game_over_restarts=759 stuck_recoveries=0 forced_restarts=0 match=8732 mismatch=28 approximate=882 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.2
+hands=4840 runs=760 game_over_restarts=759 stuck_recoveries=0 forced_restarts=0 match=8749 mismatch=29 approximate=884 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.8
+game_over_restart=760
+run_started=761 reason=game_over
+game_over_restart=761
+run_started=762 reason=game_over
+game_over_restart=762
+run_started=763 reason=game_over
+hands=4850 runs=763 game_over_restarts=762 stuck_recoveries=0 forced_restarts=0 match=8767 mismatch=29 approximate=886 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+game_over_restart=763
+run_started=764 reason=game_over
+game_over_restart=764
+run_started=765 reason=game_over
+hands=4860 runs=765 game_over_restarts=764 stuck_recoveries=0 forced_restarts=0 match=8781 mismatch=29 approximate=892 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+hands=4870 runs=765 game_over_restarts=764 stuck_recoveries=0 forced_restarts=0 match=8801 mismatch=29 approximate=892 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.4
+game_over_restart=765
+run_started=766 reason=game_over
+game_over_restart=766
+run_started=767 reason=game_over
+hands=4880 runs=767 game_over_restarts=766 stuck_recoveries=0 forced_restarts=0 match=8817 mismatch=29 approximate=896 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.2
+game_over_restart=767
+run_started=768 reason=game_over
+hands=4890 runs=768 game_over_restarts=767 stuck_recoveries=0 forced_restarts=0 match=8835 mismatch=29 approximate=898 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=768
+run_started=769 reason=game_over
+game_over_restart=769
+run_started=770 reason=game_over
+hands=4900 runs=770 game_over_restarts=769 stuck_recoveries=0 forced_restarts=0 match=8851 mismatch=29 approximate=902 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=770
+run_started=771 reason=game_over
+game_over_restart=771
+run_started=772 reason=game_over
+hands=4910 runs=772 game_over_restarts=771 stuck_recoveries=0 forced_restarts=0 match=8869 mismatch=29 approximate=904 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.2
+game_over_restart=772
+run_started=773 reason=game_over
+hands=4920 runs=773 game_over_restarts=772 stuck_recoveries=0 forced_restarts=0 match=8887 mismatch=29 approximate=906 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=773
+run_started=774 reason=game_over
+game_over_restart=774
+run_started=775 reason=game_over
+hands=4930 runs=775 game_over_restarts=774 stuck_recoveries=0 forced_restarts=0 match=8903 mismatch=29 approximate=910 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.2
+game_over_restart=775
+run_started=776 reason=game_over
+game_over_restart=776
+run_started=777 reason=game_over
+game_over_restart=777
+run_started=778 reason=game_over
+hands=4940 runs=778 game_over_restarts=777 stuck_recoveries=0 forced_restarts=0 match=8921 mismatch=29 approximate=912 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=778
+run_started=779 reason=game_over
+game_over_restart=779
+run_started=780 reason=game_over
+hands=4950 runs=780 game_over_restarts=779 stuck_recoveries=0 forced_restarts=0 match=8939 mismatch=29 approximate=914 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.4
+game_over_restart=780
+run_started=781 reason=game_over
+game_over_restart=781
+run_started=782 reason=game_over
+game_over_restart=782
+run_started=783 reason=game_over
+hands=4960 runs=783 game_over_restarts=782 stuck_recoveries=0 forced_restarts=0 match=8957 mismatch=29 approximate=916 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+game_over_restart=783
+run_started=784 reason=game_over
+game_over_restart=784
+run_started=785 reason=game_over
+game_over_restart=785
+run_started=786 reason=game_over
+hands=4970 runs=786 game_over_restarts=785 stuck_recoveries=0 forced_restarts=0 match=8973 mismatch=29 approximate=920 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=786
+run_started=787 reason=game_over
+hands=4980 runs=787 game_over_restarts=786 stuck_recoveries=0 forced_restarts=0 match=8988 mismatch=30 approximate=924 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=787
+run_started=788 reason=game_over
+game_over_restart=788
+run_started=789 reason=game_over
+game_over_restart=789
+run_started=790 reason=game_over
+hands=4990 runs=790 game_over_restarts=789 stuck_recoveries=0 forced_restarts=0 match=9006 mismatch=30 approximate=926 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.8
+game_over_restart=790
+run_started=791 reason=game_over
+hands=5000 runs=791 game_over_restarts=790 stuck_recoveries=0 forced_restarts=0 match=9020 mismatch=30 approximate=932 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=791
+run_started=792 reason=game_over
+hands=5010 runs=792 game_over_restarts=791 stuck_recoveries=0 forced_restarts=0 match=9040 mismatch=30 approximate=932 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.5
+game_over_restart=792
+run_started=793 reason=game_over
+hands=5020 runs=793 game_over_restarts=792 stuck_recoveries=0 forced_restarts=0 match=9056 mismatch=30 approximate=936 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=793
+run_started=794 reason=game_over
+game_over_restart=794
+run_started=795 reason=game_over
+hands=5030 runs=795 game_over_restarts=794 stuck_recoveries=0 forced_restarts=0 match=9074 mismatch=30 approximate=938 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.1
+game_over_restart=795
+run_started=796 reason=game_over
+hands=5040 runs=796 game_over_restarts=795 stuck_recoveries=0 forced_restarts=0 match=9092 mismatch=30 approximate=940 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=796
+run_started=797 reason=game_over
+game_over_restart=797
+run_started=798 reason=game_over
+game_over_restart=798
+run_started=799 reason=game_over
+game_over_restart=799
+run_started=800 reason=game_over
+game_over_restart=800
+run_started=801 reason=game_over
+hands=5050 runs=801 game_over_restarts=800 stuck_recoveries=0 forced_restarts=0 match=9110 mismatch=30 approximate=942 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.4
+game_over_restart=801
+run_started=802 reason=game_over
+hands=5060 runs=802 game_over_restarts=801 stuck_recoveries=0 forced_restarts=0 match=9126 mismatch=30 approximate=946 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=802
+run_started=803 reason=game_over
+game_over_restart=803
+run_started=804 reason=game_over
+hands=5070 runs=804 game_over_restarts=803 stuck_recoveries=0 forced_restarts=0 match=9146 mismatch=30 approximate=946 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=804
+run_started=805 reason=game_over
+game_over_restart=805
+run_started=806 reason=game_over
+hands=5080 runs=806 game_over_restarts=805 stuck_recoveries=0 forced_restarts=0 match=9166 mismatch=30 approximate=946 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.1
+game_over_restart=806
+run_started=807 reason=game_over
+hands=5090 runs=807 game_over_restarts=806 stuck_recoveries=0 forced_restarts=0 match=9186 mismatch=30 approximate=946 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+game_over_restart=807
+run_started=808 reason=game_over
+hands=5100 runs=808 game_over_restarts=807 stuck_recoveries=0 forced_restarts=0 match=9202 mismatch=30 approximate=950 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=808
+run_started=809 reason=game_over
+hands=5110 runs=809 game_over_restarts=808 stuck_recoveries=0 forced_restarts=0 match=9216 mismatch=30 approximate=956 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.2
+game_over_restart=809
+run_started=810 reason=game_over
+hands=5120 runs=810 game_over_restarts=809 stuck_recoveries=0 forced_restarts=0 match=9234 mismatch=30 approximate=958 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+game_over_restart=810
+run_started=811 reason=game_over
+game_over_restart=811
+run_started=812 reason=game_over
+hands=5130 runs=812 game_over_restarts=811 stuck_recoveries=0 forced_restarts=0 match=9254 mismatch=30 approximate=958 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.5
+game_over_restart=812
+run_started=813 reason=game_over
+hands=5140 runs=813 game_over_restarts=812 stuck_recoveries=0 forced_restarts=0 match=9274 mismatch=30 approximate=958 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.4
+game_over_restart=813
+run_started=814 reason=game_over
+game_over_restart=814
+run_started=815 reason=game_over
+hands=5150 runs=815 game_over_restarts=814 stuck_recoveries=0 forced_restarts=0 match=9293 mismatch=31 approximate=958 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=815
+run_started=816 reason=game_over
+hands=5160 runs=816 game_over_restarts=815 stuck_recoveries=0 forced_restarts=0 match=9311 mismatch=31 approximate=960 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.3
+hands=5170 runs=816 game_over_restarts=815 stuck_recoveries=0 forced_restarts=0 match=9325 mismatch=31 approximate=966 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.5
+game_over_restart=816
+run_started=817 reason=game_over
+hands=5180 runs=817 game_over_restarts=816 stuck_recoveries=0 forced_restarts=0 match=9343 mismatch=31 approximate=968 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=817
+run_started=818 reason=game_over
+hands=5190 runs=818 game_over_restarts=817 stuck_recoveries=0 forced_restarts=0 match=9363 mismatch=31 approximate=968 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.0
+game_over_restart=818
+run_started=819 reason=game_over
+game_over_restart=819
+run_started=820 reason=game_over
+game_over_restart=820
+run_started=821 reason=game_over
+hands=5200 runs=821 game_over_restarts=820 stuck_recoveries=0 forced_restarts=0 match=9383 mismatch=31 approximate=968 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+hands=5210 runs=821 game_over_restarts=820 stuck_recoveries=0 forced_restarts=0 match=9399 mismatch=31 approximate=972 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.2
+game_over_restart=821
+run_started=822 reason=game_over
+game_over_restart=822
+run_started=823 reason=game_over
+hands=5220 runs=823 game_over_restarts=822 stuck_recoveries=0 forced_restarts=0 match=9415 mismatch=31 approximate=976 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=9.2
+game_over_restart=823
+run_started=824 reason=game_over
+game_over_restart=824
+run_started=825 reason=game_over
+game_over_restart=825
+run_started=826 reason=game_over
+hands=5230 runs=826 game_over_restarts=825 stuck_recoveries=0 forced_restarts=0 match=9435 mismatch=31 approximate=976 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.5
+game_over_restart=826
+run_started=827 reason=game_over
+hands=5240 runs=827 game_over_restarts=826 stuck_recoveries=0 forced_restarts=0 match=9450 mismatch=32 approximate=980 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+hands=5250 runs=827 game_over_restarts=826 stuck_recoveries=0 forced_restarts=0 match=9468 mismatch=32 approximate=982 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+game_over_restart=827
+run_started=828 reason=game_over
+hands=5260 runs=828 game_over_restarts=827 stuck_recoveries=0 forced_restarts=0 match=9486 mismatch=32 approximate=984 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=9.8
+game_over_restart=828
+run_started=829 reason=game_over
+hands=5270 runs=829 game_over_restarts=828 stuck_recoveries=0 forced_restarts=0 match=9506 mismatch=32 approximate=984 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=829
+run_started=830 reason=game_over
+game_over_restart=830
+run_started=831 reason=game_over
+game_over_restart=831
+run_started=832 reason=game_over
+game_over_restart=832
+run_started=833 reason=game_over
+hands=5280 runs=833 game_over_restarts=832 stuck_recoveries=0 forced_restarts=0 match=9524 mismatch=32 approximate=986 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.9
+game_over_restart=833
+run_started=834 reason=game_over
+game_over_restart=834
+run_started=835 reason=game_over
+game_over_restart=835
+run_started=836 reason=game_over
+hands=5290 runs=836 game_over_restarts=835 stuck_recoveries=0 forced_restarts=0 match=9542 mismatch=32 approximate=988 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+hands=5300 runs=836 game_over_restarts=835 stuck_recoveries=0 forced_restarts=0 match=9560 mismatch=32 approximate=990 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.2
+game_over_restart=836
+run_started=837 reason=game_over
+game_over_restart=837
+run_started=838 reason=game_over
+hands=5310 runs=838 game_over_restarts=837 stuck_recoveries=0 forced_restarts=0 match=9578 mismatch=32 approximate=992 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.4
+game_over_restart=838
+run_started=839 reason=game_over
+hands=5320 runs=839 game_over_restarts=838 stuck_recoveries=0 forced_restarts=0 match=9598 mismatch=32 approximate=992 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=9.2
+game_over_restart=839
+run_started=840 reason=game_over
+hands=5330 runs=840 game_over_restarts=839 stuck_recoveries=0 forced_restarts=0 match=9616 mismatch=32 approximate=994 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=840
+run_started=841 reason=game_over
+game_over_restart=841
+run_started=842 reason=game_over
+game_over_restart=842
+run_started=843 reason=game_over
+hands=5340 runs=843 game_over_restarts=842 stuck_recoveries=0 forced_restarts=0 match=9636 mismatch=32 approximate=994 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.4
+hands=5350 runs=843 game_over_restarts=842 stuck_recoveries=0 forced_restarts=0 match=9656 mismatch=32 approximate=994 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.5
+game_over_restart=843
+run_started=844 reason=game_over
+game_over_restart=844
+run_started=845 reason=game_over
+game_over_restart=845
+run_started=846 reason=game_over
+hands=5360 runs=846 game_over_restarts=845 stuck_recoveries=0 forced_restarts=0 match=9676 mismatch=32 approximate=994 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.7
+hands=5370 runs=846 game_over_restarts=845 stuck_recoveries=0 forced_restarts=0 match=9696 mismatch=32 approximate=994 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=846
+run_started=847 reason=game_over
+game_over_restart=847
+run_started=848 reason=game_over
+game_over_restart=848
+run_started=849 reason=game_over
+hands=5380 runs=849 game_over_restarts=848 stuck_recoveries=0 forced_restarts=0 match=9716 mismatch=32 approximate=994 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.1
+game_over_restart=849
+run_started=850 reason=game_over
+hands=5390 runs=850 game_over_restarts=849 stuck_recoveries=0 forced_restarts=0 match=9734 mismatch=32 approximate=996 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=850
+run_started=851 reason=game_over
+hands=5400 runs=851 game_over_restarts=850 stuck_recoveries=0 forced_restarts=0 match=9754 mismatch=32 approximate=996 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+game_over_restart=851
+run_started=852 reason=game_over
+hands=5410 runs=852 game_over_restarts=851 stuck_recoveries=0 forced_restarts=0 match=9773 mismatch=33 approximate=996 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=852
+run_started=853 reason=game_over
+game_over_restart=853
+run_started=854 reason=game_over
+hands=5420 runs=854 game_over_restarts=853 stuck_recoveries=0 forced_restarts=0 match=9791 mismatch=33 approximate=998 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.4
+hands=5430 runs=854 game_over_restarts=853 stuck_recoveries=0 forced_restarts=0 match=9809 mismatch=33 approximate=1000 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=34.3
+game_over_restart=854
+run_started=855 reason=game_over
+hands=5440 runs=855 game_over_restarts=854 stuck_recoveries=0 forced_restarts=0 match=9825 mismatch=33 approximate=1004 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.8
+game_over_restart=855
+run_started=856 reason=game_over
+game_over_restart=856
+run_started=857 reason=game_over
+hands=5450 runs=857 game_over_restarts=856 stuck_recoveries=0 forced_restarts=0 match=9841 mismatch=35 approximate=1006 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+game_over_restart=857
+run_started=858 reason=game_over
+game_over_restart=858
+run_started=859 reason=game_over
+hands=5460 runs=859 game_over_restarts=858 stuck_recoveries=0 forced_restarts=0 match=9861 mismatch=35 approximate=1006 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+game_over_restart=859
+run_started=860 reason=game_over
+game_over_restart=860
+run_started=861 reason=game_over
+game_over_restart=861
+run_started=862 reason=game_over
+hands=5470 runs=862 game_over_restarts=861 stuck_recoveries=0 forced_restarts=0 match=9879 mismatch=35 approximate=1008 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=862
+run_started=863 reason=game_over
+hands=5480 runs=863 game_over_restarts=862 stuck_recoveries=0 forced_restarts=0 match=9897 mismatch=35 approximate=1010 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=863
+run_started=864 reason=game_over
+hands=5490 runs=864 game_over_restarts=863 stuck_recoveries=0 forced_restarts=0 match=9913 mismatch=35 approximate=1014 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=864
+run_started=865 reason=game_over
+hands=5500 runs=865 game_over_restarts=864 stuck_recoveries=0 forced_restarts=0 match=9933 mismatch=35 approximate=1014 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.3
+hands=5510 runs=865 game_over_restarts=864 stuck_recoveries=0 forced_restarts=0 match=9949 mismatch=35 approximate=1018 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.5
+game_over_restart=865
+run_started=866 reason=game_over
+game_over_restart=866
+run_started=867 reason=game_over
+hands=5520 runs=867 game_over_restarts=866 stuck_recoveries=0 forced_restarts=0 match=9967 mismatch=35 approximate=1020 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+game_over_restart=867
+run_started=868 reason=game_over
+hands=5530 runs=868 game_over_restarts=867 stuck_recoveries=0 forced_restarts=0 match=9985 mismatch=35 approximate=1022 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=868
+run_started=869 reason=game_over
+hands=5540 runs=869 game_over_restarts=868 stuck_recoveries=0 forced_restarts=0 match=9999 mismatch=35 approximate=1028 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.8
+game_over_restart=869
+run_started=870 reason=game_over
+game_over_restart=870
+run_started=871 reason=game_over
+game_over_restart=871
+run_started=872 reason=game_over
+hands=5550 runs=872 game_over_restarts=871 stuck_recoveries=0 forced_restarts=0 match=10017 mismatch=35 approximate=1030 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.2
+game_over_restart=872
+run_started=873 reason=game_over
+hands=5560 runs=873 game_over_restarts=872 stuck_recoveries=0 forced_restarts=0 match=10035 mismatch=35 approximate=1032 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=873
+run_started=874 reason=game_over
+game_over_restart=874
+run_started=875 reason=game_over
+hands=5570 runs=875 game_over_restarts=874 stuck_recoveries=0 forced_restarts=0 match=10050 mismatch=36 approximate=1036 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.2
+game_over_restart=875
+run_started=876 reason=game_over
+game_over_restart=876
+run_started=877 reason=game_over
+hands=5580 runs=877 game_over_restarts=876 stuck_recoveries=0 forced_restarts=0 match=10068 mismatch=36 approximate=1038 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=877
+run_started=878 reason=game_over
+game_over_restart=878
+run_started=879 reason=game_over
+game_over_restart=879
+run_started=880 reason=game_over
+hands=5590 runs=880 game_over_restarts=879 stuck_recoveries=0 forced_restarts=0 match=10088 mismatch=36 approximate=1038 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=880
+run_started=881 reason=game_over
+game_over_restart=881
+run_started=882 reason=game_over
+game_over_restart=882
+run_started=883 reason=game_over
+hands=5600 runs=883 game_over_restarts=882 stuck_recoveries=0 forced_restarts=0 match=10106 mismatch=36 approximate=1040 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.2
+game_over_restart=883
+run_started=884 reason=game_over
+hands=5610 runs=884 game_over_restarts=883 stuck_recoveries=0 forced_restarts=0 match=10126 mismatch=36 approximate=1040 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.2
+game_over_restart=884
+run_started=885 reason=game_over
+hands=5620 runs=885 game_over_restarts=884 stuck_recoveries=0 forced_restarts=0 match=10142 mismatch=36 approximate=1044 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=885
+run_started=886 reason=game_over
+hands=5630 runs=886 game_over_restarts=885 stuck_recoveries=0 forced_restarts=0 match=10162 mismatch=36 approximate=1044 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.5
+game_over_restart=886
+run_started=887 reason=game_over
+hands=5640 runs=887 game_over_restarts=886 stuck_recoveries=0 forced_restarts=0 match=10182 mismatch=36 approximate=1044 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.1
+game_over_restart=887
+run_started=888 reason=game_over
+hands=5650 runs=888 game_over_restarts=887 stuck_recoveries=0 forced_restarts=0 match=10202 mismatch=36 approximate=1044 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.2
+hands=5660 runs=888 game_over_restarts=887 stuck_recoveries=0 forced_restarts=0 match=10222 mismatch=36 approximate=1044 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=888
+run_started=889 reason=game_over
+game_over_restart=889
+run_started=890 reason=game_over
+hands=5670 runs=890 game_over_restarts=889 stuck_recoveries=0 forced_restarts=0 match=10240 mismatch=36 approximate=1046 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.7
+hands=5680 runs=890 game_over_restarts=889 stuck_recoveries=0 forced_restarts=0 match=10260 mismatch=36 approximate=1046 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+game_over_restart=890
+run_started=891 reason=game_over
+hands=5690 runs=891 game_over_restarts=890 stuck_recoveries=0 forced_restarts=0 match=10274 mismatch=36 approximate=1052 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.1
+game_over_restart=891
+run_started=892 reason=game_over
+hands=5700 runs=892 game_over_restarts=891 stuck_recoveries=0 forced_restarts=0 match=10294 mismatch=36 approximate=1052 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.1
+game_over_restart=892
+run_started=893 reason=game_over
+hands=5710 runs=893 game_over_restarts=892 stuck_recoveries=0 forced_restarts=0 match=10312 mismatch=36 approximate=1054 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=893
+run_started=894 reason=game_over
+game_over_restart=894
+run_started=895 reason=game_over
+game_over_restart=895
+run_started=896 reason=game_over
+game_over_restart=896
+run_started=897 reason=game_over
+hands=5720 runs=897 game_over_restarts=896 stuck_recoveries=0 forced_restarts=0 match=10330 mismatch=36 approximate=1056 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.1
+hands=5730 runs=897 game_over_restarts=896 stuck_recoveries=0 forced_restarts=0 match=10348 mismatch=36 approximate=1058 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=897
+run_started=898 reason=game_over
+hands=5740 runs=898 game_over_restarts=897 stuck_recoveries=0 forced_restarts=0 match=10366 mismatch=36 approximate=1060 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=898
+run_started=899 reason=game_over
+game_over_restart=899
+run_started=900 reason=game_over
+hands=5750 runs=900 game_over_restarts=899 stuck_recoveries=0 forced_restarts=0 match=10384 mismatch=36 approximate=1062 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+hands=5760 runs=900 game_over_restarts=899 stuck_recoveries=0 forced_restarts=0 match=10404 mismatch=36 approximate=1062 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.0
+game_over_restart=900
+run_started=901 reason=game_over
+game_over_restart=901
+run_started=902 reason=game_over
+hands=5770 runs=902 game_over_restarts=901 stuck_recoveries=0 forced_restarts=0 match=10422 mismatch=36 approximate=1064 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.4
+game_over_restart=902
+run_started=903 reason=game_over
+hands=5780 runs=903 game_over_restarts=902 stuck_recoveries=0 forced_restarts=0 match=10440 mismatch=36 approximate=1066 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=903
+run_started=904 reason=game_over
+game_over_restart=904
+run_started=905 reason=game_over
+hands=5790 runs=905 game_over_restarts=904 stuck_recoveries=0 forced_restarts=0 match=10458 mismatch=36 approximate=1068 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.7
+game_over_restart=905
+run_started=906 reason=game_over
+game_over_restart=906
+run_started=907 reason=game_over
+game_over_restart=907
+run_started=908 reason=game_over
+hands=5800 runs=908 game_over_restarts=907 stuck_recoveries=0 forced_restarts=0 match=10478 mismatch=36 approximate=1068 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=908
+run_started=909 reason=game_over
+game_over_restart=909
+run_started=910 reason=game_over
+hands=5810 runs=910 game_over_restarts=909 stuck_recoveries=0 forced_restarts=0 match=10494 mismatch=36 approximate=1072 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+hands=5820 runs=910 game_over_restarts=909 stuck_recoveries=0 forced_restarts=0 match=10514 mismatch=36 approximate=1072 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.7
+game_over_restart=910
+run_started=911 reason=game_over
+game_over_restart=911
+run_started=912 reason=game_over
+game_over_restart=912
+run_started=913 reason=game_over
+hands=5830 runs=913 game_over_restarts=912 stuck_recoveries=0 forced_restarts=0 match=10534 mismatch=36 approximate=1072 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.2
+game_over_restart=913
+run_started=914 reason=game_over
+game_over_restart=914
+run_started=915 reason=game_over
+hands=5840 runs=915 game_over_restarts=914 stuck_recoveries=0 forced_restarts=0 match=10552 mismatch=36 approximate=1074 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.6
+game_over_restart=915
+run_started=916 reason=game_over
+game_over_restart=916
+run_started=917 reason=game_over
+game_over_restart=917
+run_started=918 reason=game_over
+hands=5850 runs=918 game_over_restarts=917 stuck_recoveries=0 forced_restarts=0 match=10570 mismatch=36 approximate=1076 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=918
+run_started=919 reason=game_over
+game_over_restart=919
+run_started=920 reason=game_over
+hands=5860 runs=920 game_over_restarts=919 stuck_recoveries=0 forced_restarts=0 match=10589 mismatch=37 approximate=1076 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=920
+run_started=921 reason=game_over
+hands=5870 runs=921 game_over_restarts=920 stuck_recoveries=0 forced_restarts=0 match=10605 mismatch=37 approximate=1080 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=921
+run_started=922 reason=game_over
+hands=5880 runs=922 game_over_restarts=921 stuck_recoveries=0 forced_restarts=0 match=10623 mismatch=37 approximate=1082 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.4
+game_over_restart=922
+run_started=923 reason=game_over
+hands=5890 runs=923 game_over_restarts=922 stuck_recoveries=0 forced_restarts=0 match=10643 mismatch=37 approximate=1082 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=923
+run_started=924 reason=game_over
+hands=5900 runs=924 game_over_restarts=923 stuck_recoveries=0 forced_restarts=0 match=10661 mismatch=37 approximate=1084 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.0
+game_over_restart=924
+run_started=925 reason=game_over
+hands=5910 runs=925 game_over_restarts=924 stuck_recoveries=0 forced_restarts=0 match=10679 mismatch=37 approximate=1086 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.3
+game_over_restart=925
+run_started=926 reason=game_over
+hands=5920 runs=926 game_over_restarts=925 stuck_recoveries=0 forced_restarts=0 match=10699 mismatch=37 approximate=1086 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+game_over_restart=926
+run_started=927 reason=game_over
+game_over_restart=927
+run_started=928 reason=game_over
+hands=5930 runs=928 game_over_restarts=927 stuck_recoveries=0 forced_restarts=0 match=10717 mismatch=37 approximate=1088 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.7
+game_over_restart=928
+run_started=929 reason=game_over
+game_over_restart=929
+run_started=930 reason=game_over
+hands=5940 runs=930 game_over_restarts=929 stuck_recoveries=0 forced_restarts=0 match=10737 mismatch=37 approximate=1088 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.2
+hands=5950 runs=930 game_over_restarts=929 stuck_recoveries=0 forced_restarts=0 match=10757 mismatch=37 approximate=1088 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.3
+game_over_restart=930
+run_started=931 reason=game_over
+game_over_restart=931
+run_started=932 reason=game_over
+hands=5960 runs=932 game_over_restarts=931 stuck_recoveries=0 forced_restarts=0 match=10777 mismatch=37 approximate=1088 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.6
+hands=5970 runs=932 game_over_restarts=931 stuck_recoveries=0 forced_restarts=0 match=10797 mismatch=37 approximate=1088 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+game_over_restart=932
+run_started=933 reason=game_over
+game_over_restart=933
+run_started=934 reason=game_over
+hands=5980 runs=934 game_over_restarts=933 stuck_recoveries=0 forced_restarts=0 match=10815 mismatch=37 approximate=1090 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.4
+game_over_restart=934
+run_started=935 reason=game_over
+game_over_restart=935
+run_started=936 reason=game_over
+hands=5990 runs=936 game_over_restarts=935 stuck_recoveries=0 forced_restarts=0 match=10835 mismatch=37 approximate=1090 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+game_over_restart=936
+run_started=937 reason=game_over
+hands=6000 runs=937 game_over_restarts=936 stuck_recoveries=0 forced_restarts=0 match=10855 mismatch=37 approximate=1090 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=937
+run_started=938 reason=game_over
+game_over_restart=938
+run_started=939 reason=game_over
+hands=6010 runs=939 game_over_restarts=938 stuck_recoveries=0 forced_restarts=0 match=10869 mismatch=37 approximate=1096 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.5
+game_over_restart=939
+run_started=940 reason=game_over
+game_over_restart=940
+run_started=941 reason=game_over
+hands=6020 runs=941 game_over_restarts=940 stuck_recoveries=0 forced_restarts=0 match=10887 mismatch=37 approximate=1098 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=941
+run_started=942 reason=game_over
+hands=6030 runs=942 game_over_restarts=941 stuck_recoveries=0 forced_restarts=0 match=10903 mismatch=37 approximate=1102 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=942
+run_started=943 reason=game_over
+game_over_restart=943
+run_started=944 reason=game_over
+game_over_restart=944
+run_started=945 reason=game_over
+hands=6040 runs=945 game_over_restarts=944 stuck_recoveries=0 forced_restarts=0 match=10921 mismatch=37 approximate=1104 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.5
+game_over_restart=945
+run_started=946 reason=game_over
+game_over_restart=946
+run_started=947 reason=game_over
+game_over_restart=947
+run_started=948 reason=game_over
+game_over_restart=948
+run_started=949 reason=game_over
+hands=6050 runs=949 game_over_restarts=948 stuck_recoveries=0 forced_restarts=0 match=10939 mismatch=37 approximate=1106 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.6
+game_over_restart=949
+run_started=950 reason=game_over
+game_over_restart=950
+run_started=951 reason=game_over
+game_over_restart=951
+run_started=952 reason=game_over
+hands=6060 runs=952 game_over_restarts=951 stuck_recoveries=0 forced_restarts=0 match=10959 mismatch=37 approximate=1106 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+game_over_restart=952
+run_started=953 reason=game_over
+hands=6070 runs=953 game_over_restarts=952 stuck_recoveries=0 forced_restarts=0 match=10977 mismatch=37 approximate=1108 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+game_over_restart=953
+run_started=954 reason=game_over
+game_over_restart=954
+run_started=955 reason=game_over
+hands=6080 runs=955 game_over_restarts=954 stuck_recoveries=0 forced_restarts=0 match=10993 mismatch=37 approximate=1112 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.8
+hands=6090 runs=955 game_over_restarts=954 stuck_recoveries=0 forced_restarts=0 match=11013 mismatch=37 approximate=1112 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.2
+game_over_restart=955
+run_started=956 reason=game_over
+game_over_restart=956
+run_started=957 reason=game_over
+game_over_restart=957
+run_started=958 reason=game_over
+game_over_restart=958
+run_started=959 reason=game_over
+hands=6100 runs=959 game_over_restarts=958 stuck_recoveries=0 forced_restarts=0 match=11033 mismatch=37 approximate=1112 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.0
+hands=6110 runs=959 game_over_restarts=958 stuck_recoveries=0 forced_restarts=0 match=11049 mismatch=37 approximate=1116 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.1
+game_over_restart=959
+run_started=960 reason=game_over
+game_over_restart=960
+run_started=961 reason=game_over
+hands=6120 runs=961 game_over_restarts=960 stuck_recoveries=0 forced_restarts=0 match=11065 mismatch=37 approximate=1120 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=961
+run_started=962 reason=game_over
+game_over_restart=962
+run_started=963 reason=game_over
+game_over_restart=963
+run_started=964 reason=game_over
+hands=6130 runs=964 game_over_restarts=963 stuck_recoveries=0 forced_restarts=0 match=11081 mismatch=37 approximate=1124 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.6
+game_over_restart=964
+run_started=965 reason=game_over
+hands=6140 runs=965 game_over_restarts=964 stuck_recoveries=0 forced_restarts=0 match=11099 mismatch=37 approximate=1126 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+game_over_restart=965
+run_started=966 reason=game_over
+hands=6150 runs=966 game_over_restarts=965 stuck_recoveries=0 forced_restarts=0 match=11115 mismatch=37 approximate=1130 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.8
+game_over_restart=966
+run_started=967 reason=game_over
+hands=6160 runs=967 game_over_restarts=966 stuck_recoveries=0 forced_restarts=0 match=11131 mismatch=37 approximate=1134 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.5
+game_over_restart=967
+run_started=968 reason=game_over
+game_over_restart=968
+run_started=969 reason=game_over
+game_over_restart=969
+run_started=970 reason=game_over
+hands=6170 runs=970 game_over_restarts=969 stuck_recoveries=0 forced_restarts=0 match=11151 mismatch=37 approximate=1134 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.5
+game_over_restart=970
+run_started=971 reason=game_over
+game_over_restart=971
+run_started=972 reason=game_over
+game_over_restart=972
+run_started=973 reason=game_over
+hands=6180 runs=973 game_over_restarts=972 stuck_recoveries=0 forced_restarts=0 match=11171 mismatch=37 approximate=1134 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.9
+game_over_restart=973
+run_started=974 reason=game_over
+hands=6190 runs=974 game_over_restarts=973 stuck_recoveries=0 forced_restarts=0 match=11185 mismatch=37 approximate=1140 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.2
+game_over_restart=974
+run_started=975 reason=game_over
+hands=6200 runs=975 game_over_restarts=974 stuck_recoveries=0 forced_restarts=0 match=11205 mismatch=37 approximate=1140 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.1
+game_over_restart=975
+run_started=976 reason=game_over
+hands=6210 runs=976 game_over_restarts=975 stuck_recoveries=0 forced_restarts=0 match=11223 mismatch=37 approximate=1142 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.9
+game_over_restart=976
+run_started=977 reason=game_over
+hands=6220 runs=977 game_over_restarts=976 stuck_recoveries=0 forced_restarts=0 match=11241 mismatch=37 approximate=1144 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.7
+hands=6230 runs=977 game_over_restarts=976 stuck_recoveries=0 forced_restarts=0 match=11261 mismatch=37 approximate=1144 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=9.6
+game_over_restart=977
+run_started=978 reason=game_over
+hands=6240 runs=978 game_over_restarts=977 stuck_recoveries=0 forced_restarts=0 match=11279 mismatch=37 approximate=1146 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=978
+run_started=979 reason=game_over
+hands=6250 runs=979 game_over_restarts=978 stuck_recoveries=0 forced_restarts=0 match=11297 mismatch=37 approximate=1148 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.2
+game_over_restart=979
+run_started=980 reason=game_over
+game_over_restart=980
+run_started=981 reason=game_over
+hands=6260 runs=981 game_over_restarts=980 stuck_recoveries=0 forced_restarts=0 match=11317 mismatch=37 approximate=1148 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.6
+hands=6270 runs=981 game_over_restarts=980 stuck_recoveries=0 forced_restarts=0 match=11337 mismatch=37 approximate=1148 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=981
+run_started=982 reason=game_over
+game_over_restart=982
+run_started=983 reason=game_over
+hands=6280 runs=983 game_over_restarts=982 stuck_recoveries=0 forced_restarts=0 match=11355 mismatch=37 approximate=1150 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+hands=6290 runs=983 game_over_restarts=982 stuck_recoveries=0 forced_restarts=0 match=11371 mismatch=37 approximate=1154 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.3
+game_over_restart=983
+run_started=984 reason=game_over
+game_over_restart=984
+run_started=985 reason=game_over
+game_over_restart=985
+run_started=986 reason=game_over
+game_over_restart=986
+run_started=987 reason=game_over
+hands=6300 runs=987 game_over_restarts=986 stuck_recoveries=0 forced_restarts=0 match=11387 mismatch=37 approximate=1158 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=8.1
+game_over_restart=987
+run_started=988 reason=game_over
+hands=6310 runs=988 game_over_restarts=987 stuck_recoveries=0 forced_restarts=0 match=11403 mismatch=37 approximate=1162 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.5
+hands=6320 runs=988 game_over_restarts=987 stuck_recoveries=0 forced_restarts=0 match=11423 mismatch=37 approximate=1162 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.1
+game_over_restart=988
+run_started=989 reason=game_over
+hands=6330 runs=989 game_over_restarts=988 stuck_recoveries=0 forced_restarts=0 match=11443 mismatch=37 approximate=1162 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+game_over_restart=989
+run_started=990 reason=game_over
+hands=6340 runs=990 game_over_restarts=989 stuck_recoveries=0 forced_restarts=0 match=11461 mismatch=37 approximate=1164 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.1
+game_over_restart=990
+run_started=991 reason=game_over
+hands=6350 runs=991 game_over_restarts=990 stuck_recoveries=0 forced_restarts=0 match=11481 mismatch=37 approximate=1164 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.5
+game_over_restart=991
+run_started=992 reason=game_over
+game_over_restart=992
+run_started=993 reason=game_over
+hands=6360 runs=993 game_over_restarts=992 stuck_recoveries=0 forced_restarts=0 match=11499 mismatch=37 approximate=1166 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=993
+run_started=994 reason=game_over
+hands=6370 runs=994 game_over_restarts=993 stuck_recoveries=0 forced_restarts=0 match=11513 mismatch=37 approximate=1172 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+game_over_restart=994
+run_started=995 reason=game_over
+hands=6380 runs=995 game_over_restarts=994 stuck_recoveries=0 forced_restarts=0 match=11529 mismatch=37 approximate=1176 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=995
+run_started=996 reason=game_over
+game_over_restart=996
+run_started=997 reason=game_over
+game_over_restart=997
+run_started=998 reason=game_over
+hands=6390 runs=998 game_over_restarts=997 stuck_recoveries=0 forced_restarts=0 match=11547 mismatch=37 approximate=1178 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.3
+hands=6400 runs=998 game_over_restarts=997 stuck_recoveries=0 forced_restarts=0 match=11565 mismatch=37 approximate=1180 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.9
+game_over_restart=998
+run_started=999 reason=game_over
+game_over_restart=999
+run_started=1000 reason=game_over
+hands=6410 runs=1000 game_over_restarts=999 stuck_recoveries=0 forced_restarts=0 match=11583 mismatch=37 approximate=1182 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=1000
+run_started=1001 reason=game_over
+hands=6420 runs=1001 game_over_restarts=1000 stuck_recoveries=0 forced_restarts=0 match=11601 mismatch=37 approximate=1184 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.1
+game_over_restart=1001
+run_started=1002 reason=game_over
+hands=6430 runs=1002 game_over_restarts=1001 stuck_recoveries=0 forced_restarts=0 match=11619 mismatch=37 approximate=1186 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=1002
+run_started=1003 reason=game_over
+hands=6440 runs=1003 game_over_restarts=1002 stuck_recoveries=0 forced_restarts=0 match=11637 mismatch=37 approximate=1188 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.2
+game_over_restart=1003
+run_started=1004 reason=game_over
+game_over_restart=1004
+run_started=1005 reason=game_over
+hands=6450 runs=1005 game_over_restarts=1004 stuck_recoveries=0 forced_restarts=0 match=11651 mismatch=37 approximate=1194 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.0
+game_over_restart=1005
+run_started=1006 reason=game_over
+game_over_restart=1006
+run_started=1007 reason=game_over
+hands=6460 runs=1007 game_over_restarts=1006 stuck_recoveries=0 forced_restarts=0 match=11671 mismatch=37 approximate=1194 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.4
+game_over_restart=1007
+run_started=1008 reason=game_over
+hands=6470 runs=1008 game_over_restarts=1007 stuck_recoveries=0 forced_restarts=0 match=11687 mismatch=37 approximate=1198 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.2
+game_over_restart=1008
+run_started=1009 reason=game_over
+game_over_restart=1009
+run_started=1010 reason=game_over
+hands=6480 runs=1010 game_over_restarts=1009 stuck_recoveries=0 forced_restarts=0 match=11707 mismatch=37 approximate=1198 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+game_over_restart=1010
+run_started=1011 reason=game_over
+hands=6490 runs=1011 game_over_restarts=1010 stuck_recoveries=0 forced_restarts=0 match=11727 mismatch=37 approximate=1198 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.4
+game_over_restart=1011
+run_started=1012 reason=game_over
+game_over_restart=1012
+run_started=1013 reason=game_over
+hands=6500 runs=1013 game_over_restarts=1012 stuck_recoveries=0 forced_restarts=0 match=11747 mismatch=37 approximate=1198 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=1013
+run_started=1014 reason=game_over
+game_over_restart=1014
+run_started=1015 reason=game_over
+hands=6510 runs=1015 game_over_restarts=1014 stuck_recoveries=0 forced_restarts=0 match=11765 mismatch=37 approximate=1200 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.3
+game_over_restart=1015
+run_started=1016 reason=game_over
+game_over_restart=1016
+run_started=1017 reason=game_over
+hands=6520 runs=1017 game_over_restarts=1016 stuck_recoveries=0 forced_restarts=0 match=11785 mismatch=37 approximate=1200 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.2
+game_over_restart=1017
+run_started=1018 reason=game_over
+hands=6530 runs=1018 game_over_restarts=1017 stuck_recoveries=0 forced_restarts=0 match=11803 mismatch=37 approximate=1202 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.6
+game_over_restart=1018
+run_started=1019 reason=game_over
+hands=6540 runs=1019 game_over_restarts=1018 stuck_recoveries=0 forced_restarts=0 match=11819 mismatch=37 approximate=1206 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.9
+game_over_restart=1019
+run_started=1020 reason=game_over
+game_over_restart=1020
+run_started=1021 reason=game_over
+hands=6550 runs=1021 game_over_restarts=1020 stuck_recoveries=0 forced_restarts=0 match=11835 mismatch=37 approximate=1210 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=1021
+run_started=1022 reason=game_over
+game_over_restart=1022
+run_started=1023 reason=game_over
+hands=6560 runs=1023 game_over_restarts=1022 stuck_recoveries=0 forced_restarts=0 match=11855 mismatch=37 approximate=1210 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=1023
+run_started=1024 reason=game_over
+game_over_restart=1024
+run_started=1025 reason=game_over
+game_over_restart=1025
+run_started=1026 reason=game_over
+hands=6570 runs=1026 game_over_restarts=1025 stuck_recoveries=0 forced_restarts=0 match=11875 mismatch=37 approximate=1210 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.6
+hands=6580 runs=1026 game_over_restarts=1025 stuck_recoveries=0 forced_restarts=0 match=11891 mismatch=37 approximate=1214 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.2
+game_over_restart=1026
+run_started=1027 reason=game_over
+game_over_restart=1027
+run_started=1028 reason=game_over
+hands=6590 runs=1028 game_over_restarts=1027 stuck_recoveries=0 forced_restarts=0 match=11909 mismatch=37 approximate=1216 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=1028
+run_started=1029 reason=game_over
+game_over_restart=1029
+run_started=1030 reason=game_over
+hands=6600 runs=1030 game_over_restarts=1029 stuck_recoveries=0 forced_restarts=0 match=11927 mismatch=37 approximate=1218 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.4
+game_over_restart=1030
+run_started=1031 reason=game_over
+game_over_restart=1031
+run_started=1032 reason=game_over
+game_over_restart=1032
+run_started=1033 reason=game_over
+hands=6610 runs=1033 game_over_restarts=1032 stuck_recoveries=0 forced_restarts=0 match=11945 mismatch=37 approximate=1220 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=1033
+run_started=1034 reason=game_over
+hands=6620 runs=1034 game_over_restarts=1033 stuck_recoveries=0 forced_restarts=0 match=11963 mismatch=37 approximate=1222 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.9
+game_over_restart=1034
+run_started=1035 reason=game_over
+hands=6630 runs=1035 game_over_restarts=1034 stuck_recoveries=0 forced_restarts=0 match=11981 mismatch=37 approximate=1224 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.0
+game_over_restart=1035
+run_started=1036 reason=game_over
+hands=6640 runs=1036 game_over_restarts=1035 stuck_recoveries=0 forced_restarts=0 match=11997 mismatch=37 approximate=1228 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=1036
+run_started=1037 reason=game_over
+game_over_restart=1037
+run_started=1038 reason=game_over
+hands=6650 runs=1038 game_over_restarts=1037 stuck_recoveries=0 forced_restarts=0 match=12017 mismatch=37 approximate=1228 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+hands=6660 runs=1038 game_over_restarts=1037 stuck_recoveries=0 forced_restarts=0 match=12035 mismatch=37 approximate=1230 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=1038
+run_started=1039 reason=game_over
+hands=6670 runs=1039 game_over_restarts=1038 stuck_recoveries=0 forced_restarts=0 match=12053 mismatch=37 approximate=1232 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=9.2
+game_over_restart=1039
+run_started=1040 reason=game_over
+hands=6680 runs=1040 game_over_restarts=1039 stuck_recoveries=0 forced_restarts=0 match=12073 mismatch=37 approximate=1232 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=7.5
+game_over_restart=1040
+run_started=1041 reason=game_over
+hands=6690 runs=1041 game_over_restarts=1040 stuck_recoveries=0 forced_restarts=0 match=12089 mismatch=37 approximate=1236 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+hands=6700 runs=1041 game_over_restarts=1040 stuck_recoveries=0 forced_restarts=0 match=12105 mismatch=37 approximate=1240 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=1041
+run_started=1042 reason=game_over
+hands=6710 runs=1042 game_over_restarts=1041 stuck_recoveries=0 forced_restarts=0 match=12123 mismatch=37 approximate=1242 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.7
+game_over_restart=1042
+run_started=1043 reason=game_over
+hands=6720 runs=1043 game_over_restarts=1042 stuck_recoveries=0 forced_restarts=0 match=12141 mismatch=37 approximate=1244 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.8
+game_over_restart=1043
+run_started=1044 reason=game_over
+game_over_restart=1044
+run_started=1045 reason=game_over
+hands=6730 runs=1045 game_over_restarts=1044 stuck_recoveries=0 forced_restarts=0 match=12155 mismatch=37 approximate=1250 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.6
+game_over_restart=1045
+run_started=1046 reason=game_over
+hands=6740 runs=1046 game_over_restarts=1045 stuck_recoveries=0 forced_restarts=0 match=12172 mismatch=38 approximate=1252 jokers_seen=150 rng_plays_changed=0 worst_frame_ms=6.4
