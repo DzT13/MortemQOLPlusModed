@@ -1106,3 +1106,20 @@ fn effective_wild_stone_has_suit_but_no_rank() {
     assert_eq!(r.hand, "High Card");
     assert_eq!(r.scored, vec![1, 2]);
 }
+
+#[test]
+fn known_live_version_does_not_disable_unknown_version_guard() {
+    let mut v = snap_json("AS");
+    for version in ["0.3.1", "0.3.2", "future"] {
+        v["reshuffled"] = json!({"enabled":true,"runtime":{"version":version}});
+        let r = score(&to_snapshot(&v), &[0]);
+        assert_eq!(
+            r.approximate.contains(&format!("unknown_reshuffled_version:{version}")),
+            version != "0.3.2"
+        );
+        assert_eq!(
+            r.confidence()["score"],
+            if version == "0.3.2" { "deterministic" } else { "unsupported" }
+        );
+    }
+}
