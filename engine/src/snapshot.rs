@@ -94,7 +94,17 @@ pub struct Card {
 
 impl Card {
     pub fn has_enh(&self, key: &str) -> bool {
-        self.enh.as_deref() == Some(key)
+        self.enh.as_deref() == Some(key) || self.extras().any(|e| e == key)
+    }
+    pub fn extras(&self) -> impl Iterator<Item = &str> {
+        self.enhancements
+            .iter()
+            .map(String::as_str)
+            .filter(|&key| !self.enhancement_cache_missing && Some(key) != self.enh.as_deref())
+    }
+    pub fn replace_primary(&mut self, key: Option<String>) {
+        self.enhancements.retain(|k| Some(k) != self.enh.as_ref());
+        self.enh = key;
     }
     pub fn is_stone(&self) -> bool {
         self.has_enh("m_stone")

@@ -59,7 +59,10 @@ pub fn is_suit(card: &Card, suit: &str, rules: &Rules) -> bool {
 
 /// Card:is_suit with its bypass_debuff argument.
 pub fn is_suit_bypass(card: &Card, suit: &str, bypass_debuff: bool, rules: &Rules) -> bool {
-    if card.hidden || (card.debuff && !bypass_debuff) || card.is_stone() {
+    if card.hidden
+        || (card.debuff && !bypass_debuff)
+        || (card.is_stone() && !card.has_enh("m_wild"))
+    {
         return false;
     }
     if card.has_enh("m_wild") {
@@ -76,7 +79,7 @@ pub fn is_suit_bypass(card: &Card, suit: &str, bypass_debuff: bool, rules: &Rule
 /// The blind's bypass_debuff path above instead checks an active enhancement
 /// even when applying a new debuff to an already debuffed card.
 pub fn flush_matches(card: &Card, suit: &str, rules: &Rules) -> bool {
-    if card.hidden || card.is_stone() {
+    if card.hidden || (card.is_stone() && !card.has_enh("m_wild")) {
         return false;
     }
     (!card.debuff && card.has_enh("m_wild"))

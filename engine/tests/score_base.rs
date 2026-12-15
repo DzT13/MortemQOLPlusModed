@@ -1077,3 +1077,32 @@ fn gold_space_retries_only_after_levelup() {
     close(r.expected, 0.75 * 16. + 0.1875 * 52. + 0.0625 * 108.);
     close(r.ceiling, 108.);
 }
+
+#[test]
+fn warm_effective_enhancements_preserve_order_and_single_edition() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({"enabled":true});
+    v["hand"][0]["ed"] = json!("e_holo");
+    v["hand"][0]["enhancements"] = json!(["m_mult", "m_glass"]);
+    let r = score(&to_snapshot(&v), &[0]);
+    close(r.expected, (5. + 3. * 11.) * (1. + 10. + 4.) * 2.);
+    assert_eq!(r.confidence()["score"], "unsupported");
+    v["hand"][0]["enhancements"] = json!(["m_glass", "m_mult"]);
+    close(score(&to_snapshot(&v), &[0]).expected, 38. * 26.);
+    v["hand"][0]["enhancement_cache_missing"] = json!(true);
+    close(score(&to_snapshot(&v), &[0]).expected, 16. * 11.);
+}
+
+#[test]
+fn effective_wild_stone_has_suit_but_no_rank() {
+    use mortemqol_engine::hand::{flush_matches, rank_of, Rules};
+    let mut v = snap_json("AS AH");
+    v["hand"][0]["enh"] = json!("m_stone");
+    v["hand"][0]["enhancements"] = json!(["m_wild", "m_stone"]);
+    let s = to_snapshot(&v);
+    assert!(flush_matches(&s.hand[0], "Hearts", &Rules::default()));
+    assert_eq!(rank_of(&s.hand[0]), None);
+    let r = score(&s, &[0, 1]);
+    assert_eq!(r.hand, "High Card");
+    assert_eq!(r.scored, vec![1, 2]);
+}

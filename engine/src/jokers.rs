@@ -312,7 +312,7 @@ pub fn before(ctx: &mut ScoreCtx) {
                         && !(s.reshuffled.runtime["lock"] == true && ctx.played[i].enh.is_some())
                     {
                         let card = ctx.played[i].to_mut();
-                        card.enh = Some("m_gold".to_string());
+                        card.replace_primary(Some("m_gold".to_string()));
                         if blinds::debuffs_after_ability_change(ctx.s, card, &ctx.rules) {
                             card.debuff = true;
                         }
@@ -330,7 +330,7 @@ pub fn before(ctx: &mut ScoreCtx) {
                             continue;
                         }
                         let card = ctx.played[i].to_mut();
-                        card.enh = None;
+                        card.replace_primary(None);
                         if blinds::debuffs_after_ability_change(ctx.s, card, &ctx.rules) {
                             card.debuff = true;
                         }

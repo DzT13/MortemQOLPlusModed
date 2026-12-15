@@ -56,7 +56,13 @@ local function hand_card(card)
   for key, active in pairs(cached or {}) do
     if active and key ~= primary and key ~= "c_base" then enhancements[#enhancements+1] = key end
   end
-  table.sort(enhancements)
+  -- Match SMODS.calculate_quantum_enhancements without evaluating callbacks.
+  table.sort(enhancements, function(a,b)
+    local centers = G.P_CENTERS or {}
+    local x,y = (centers[a] or {}).order or math.huge, (centers[b] or {}).order or math.huge
+    if x == y then return a < b end
+    return x < y
+  end)
   local missing = SMODS and SMODS.optional_features and SMODS.optional_features.quantum_enhancements and not cached
   local perma_x = number_or(ability.perma_x_mult, 0)
   local perma_x_chips = not ability.extra_enhancement and number_or(ability.perma_x_chips, 0) or 0

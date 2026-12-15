@@ -472,7 +472,7 @@ fn reshuffled_enhancement_repetitions(ctx: &ScoreCtx, card: &Card) -> u32 {
         return 0;
     }
     let flags = &ctx.s.reshuffled.effects;
-    let repeat = match card.enh.as_deref() {
+    let repeat = |key| match key {
         Some("m_bonus") => flags.retrigger_bonus,
         Some("m_mult") => flags.retrigger_mult,
         Some("m_stone") => flags.retrigger_stone,
@@ -481,12 +481,75 @@ fn reshuffled_enhancement_repetitions(ctx: &ScoreCtx, card: &Card) -> u32 {
         Some("m_lucky") => flags.retrigger_lucky,
         _ => false,
     };
-    u32::from(repeat)
+    u32::from(repeat(card.enh.as_deref()))
+        + card.extras().filter(|&key| repeat(Some(key))).count() as u32
 }
 
 // Glass shatters through Card:shatter(), not Card:start_dissolve().
 // Reshuffled's destroy_dollars hook pays only for playing-card dissolves,
 // so hand scoring must not invent a payout when Glass shatters.
+
+fn apply_enhancement(ctx: &mut ScoreCtx, i: usize, card: &Card, key: Option<&str>) -> f64 {
+    let mut lucky_p = 0.0;
+    let extra = key != card.enh.as_deref();
+    let flags = &ctx.s.reshuffled.effects;
+    // win_bonus_effects.lua overrides get_chip_bonus, including for a
+    // temporary quantum center. Vanilla SMODS only adds its own bonus.
+    if extra && ctx.s.reshuffled.enabled {
+        ctx.chips += card.perma.bonus
+            + ctx.perma_add[i]
+            + if key == Some("m_stone") {
+                flags.stone_flat
+            } else if card.nominal > 0. {
+                card.nominal
+            } else {
+                match card.rank {
+                    14 => 11.,
+                    n => n.clamp(0, 10) as f64,
+                }
+            };
+    }
+    match key {
+        Some("m_bonus") if extra => {
+            ctx.chips += 30. * if ctx.s.reshuffled.enabled { flags.bonus_card } else { 1. }
+        }
+        Some("m_stone") if extra && !ctx.s.reshuffled.enabled => ctx.chips += 50.,
+        Some("m_mult") if ctx.s.reshuffled.enabled => {
+            ctx.mult +=
+                (if extra { 4. } else { card.enhancement_data["mult"].as_f64().unwrap_or(4.0) })
+                    * ctx.s.reshuffled.effects.mult_card;
+        }
+        Some("m_mult") => ctx.mult += 4.0,
+        Some("m_lucky") => {
+            let lucky_twice = ctx.s.reshuffled.enabled && ctx.s.reshuffled.effects.lucky_twice;
+            let (p_mult, p_money) = (
+                ctx.prob(if lucky_twice { 2.5 } else { 5.0 }),
+                ctx.prob(if lucky_twice { 7.5 } else { 15.0 }),
+            );
+            ctx.chance_mult(p_mult, 20.0);
+            lucky_p = 1.0 - (1.0 - p_mult) * (1.0 - p_money);
+            ctx.chance_dollars(p_money, 20.0);
+        }
+        Some("m_glass") if ctx.s.reshuffled.enabled => {
+            ctx.x_mult(ctx.s.reshuffled.effects.glass_xmult);
+        }
+        Some("m_glass") => ctx.x_mult(2.0),
+        Some("m_steel")
+            if ctx.s.reshuffled.enabled && ctx.s.reshuffled.effects.steel_when_played =>
+        {
+            ctx.x_mult(ctx.s.reshuffled.effects.steel_xmult);
+        }
+        Some("m_stone") if ctx.s.reshuffled.enabled => {
+            ctx.x_chips(
+                ctx.s.reshuffled.effects.stone_card
+                    * (1.0 + if extra { 0. } else { card.perma.x_chips }),
+            );
+        }
+        Some("m_wild") if ctx.s.reshuffled.enabled => ctx.reshuffled_wild_card(),
+        _ => {}
+    }
+    lucky_p
+}
 
 fn score_played_card(ctx: &mut ScoreCtx, i: usize) {
     let card = ctx.played[i].clone();
@@ -501,38 +564,7 @@ fn score_played_card(ctx: &mut ScoreCtx, i: usize) {
     for _ in 0..reps {
         ctx.chips += card_chips(&card, ctx.s) + ctx.perma_add[i];
         ctx.mult += card.perma.mult;
-        let mut lucky_p = 0.0;
-        match card.enh.as_deref() {
-            Some("m_mult") if ctx.s.reshuffled.enabled => {
-                ctx.mult += card.enhancement_data["mult"].as_f64().unwrap_or(4.0)
-                    * ctx.s.reshuffled.effects.mult_card;
-            }
-            Some("m_mult") => ctx.mult += 4.0,
-            Some("m_lucky") => {
-                let lucky_twice = ctx.s.reshuffled.enabled && ctx.s.reshuffled.effects.lucky_twice;
-                let (p_mult, p_money) = (
-                    ctx.prob(if lucky_twice { 2.5 } else { 5.0 }),
-                    ctx.prob(if lucky_twice { 7.5 } else { 15.0 }),
-                );
-                ctx.chance_mult(p_mult, 20.0);
-                lucky_p = 1.0 - (1.0 - p_mult) * (1.0 - p_money);
-                ctx.chance_dollars(p_money, 20.0);
-            }
-            Some("m_glass") if ctx.s.reshuffled.enabled => {
-                ctx.x_mult(ctx.s.reshuffled.effects.glass_xmult);
-            }
-            Some("m_glass") => ctx.x_mult(2.0),
-            Some("m_steel")
-                if ctx.s.reshuffled.enabled && ctx.s.reshuffled.effects.steel_when_played =>
-            {
-                ctx.x_mult(ctx.s.reshuffled.effects.steel_xmult);
-            }
-            Some("m_stone") if ctx.s.reshuffled.enabled => {
-                ctx.x_chips(ctx.s.reshuffled.effects.stone_card * (1.0 + card.perma.x_chips));
-            }
-            Some("m_wild") if ctx.s.reshuffled.enabled => ctx.reshuffled_wild_card(),
-            _ => {}
-        }
+        let mut lucky_p = apply_enhancement(ctx, i, &card, card.enh.as_deref());
         if card.perma.x_mult != 1.0 && card.perma.x_mult > 0.0 {
             ctx.x_mult(card.perma.x_mult);
         }
@@ -540,6 +572,11 @@ fn score_played_card(ctx: &mut ScoreCtx, i: usize) {
             ctx.dollars += 3.0;
         }
         apply_edition(ctx, card.ed.as_deref());
+        // Each extra is a separate eval after the primary effects, with
+        // neither edition nor seal replayed (SMODS better_calc.toml).
+        for key in card.extras() {
+            lucky_p += apply_enhancement(ctx, i, &card, Some(key));
+        }
         jokers::per_card(ctx, i, lucky_p);
     }
 }
