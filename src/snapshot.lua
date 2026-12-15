@@ -182,7 +182,10 @@ end
 -- emit a disabled profile so old Vanilla saves and other mods retain their original behavior.
 local function reshuffled_data(game)
   local brs = rawget(_G, "BRS")
-  if type(brs) ~= "table" or type(brs.get_unlocked_effect_flags) ~= "function" then
+  if type(brs) == "table" and type(brs.get_unlocked_effect_flags) ~= "function" then
+    return { enabled = true, invalid_rules = true }
+  end
+  if type(brs) ~= "table" then
     return { enabled = false, max_played_cards = 5 }
   end
 
@@ -193,10 +196,22 @@ local function reshuffled_data(game)
   if not profile or profile.brs then ok, value = pcall(brs.get_unlocked_effect_flags) end
   if ok and type(value) == "table" then flags = value end
 
+  local malformed = not ok or type(value) ~= "table"
+  for _,key in ipairs({"mult_card","bonus_card","gold_card","stone_card","stone_flat","steel_xmult",
+    "glass_xmult","glass_odds","destroy_dollars","discard_dollars","wild_pick","edition_foil_xchips",
+    "edition_holo_xmult","edition_poly_emult","interest_mult"}) do
+    if flags[key] ~= nil and type(flags[key]) ~= "number" then malformed = true end
+  end
+  for _,key in ipairs({"retrigger_bonus","retrigger_mult","retrigger_stone","retrigger_glass","retrigger_steel",
+    "retrigger_lucky","retrigger_gold","lucky_twice","steel_no_debuff","steel_when_played","glass_never_break",
+    "double_base_chips","double_base_mult","planet_subhands"}) do
+    if flags[key] ~= nil and type(flags[key]) ~= "boolean" then malformed = true end
+  end
   local wrap_around = false
   local smods = rawget(_G, "SMODS")
   if type(smods) == "table" and type(smods.wrap_around_straight) == "function" then
     local wrap_ok, result = pcall(smods.wrap_around_straight)
+    malformed = malformed or not wrap_ok or type(result) ~= "boolean"
     wrap_around = wrap_ok and result == true
   end
 
@@ -209,8 +224,9 @@ local function reshuffled_data(game)
   return {
     enabled = true,
     rules_version = 1,
-    invalid_rules = not ok or type(value) ~= "table" or play < 1 or discard < 0 or highlight < 1
-      or (flags.wild_pick ~= nil and type(flags.wild_pick) ~= "number"),
+    invalid_rules = malformed or play < 1 or discard < 0 or highlight < 1
+      or (starting.play_limit ~= nil and type(starting.play_limit) ~= "number")
+      or (starting.discard_limit ~= nil and type(starting.discard_limit) ~= "number"),
     runtime = {
       version = mod and mod.version, smods = smods and smods.version, game = G.VERSION,
       flags = sanitize(flags, {}, 0), stake = game.stake, hand_order = sanitize(G.handlist, {}, 0),

@@ -142,3 +142,21 @@ fn deck_contents_parse() {
 fn missing_deck_contents_is_empty() {
     assert!(parse(snap_json("AS").to_string().as_bytes()).unwrap().deck.contents.is_empty());
 }
+
+#[test]
+fn old_and_versioned_reshuffled_rules() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({"enabled":true});
+    let old = parse(v.to_string().as_bytes()).unwrap();
+    assert_eq!(old.reshuffled.max_discard, 5);
+    for bad in [
+        json!({"enabled":true,"rules_version":2}),
+        json!({"enabled":true,"invalid_rules":true}),
+        json!({"enabled":true,"effects":{"wild_pick":0}}),
+        json!({"enabled":true,"effects":{"new_multiplier":4}}),
+        json!({"enabled":true,"highlight_limit":5,"max_played_cards":8}),
+    ] {
+        v["reshuffled"] = bad;
+        assert!(parse(v.to_string().as_bytes()).is_err());
+    }
+}

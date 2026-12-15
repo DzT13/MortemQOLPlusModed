@@ -363,6 +363,11 @@ pub fn approximate_tags(s: &Snapshot, scored_wild: Option<bool>) -> Vec<String> 
         push_unique(&mut tags, "lobby".to_string());
     }
     if s.reshuffled.enabled {
+        if let Some(version) = s.reshuffled.runtime["version"].as_str() {
+            if version != "0.3.2" {
+                push_unique(&mut tags, format!("unknown_reshuffled_version:{version}"));
+            }
+        }
         let wild_is_scored = scored_wild
             .unwrap_or_else(|| s.hand.iter().any(|card| card.has_enh("m_wild") && !card.debuff));
         if wild_is_scored {

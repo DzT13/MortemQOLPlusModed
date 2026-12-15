@@ -278,6 +278,7 @@ pub struct Consumable {
 
 /// Optional Balatro: Reshuffled run data. Absent in Vanilla snapshots.
 #[derive(Debug, Clone, Deserialize, Default)]
+#[serde(deny_unknown_fields)]
 pub struct Reshuffled {
     #[serde(default)]
     pub rules_version: u32,
@@ -312,6 +313,7 @@ fn five() -> usize {
 }
 
 #[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct ReshuffledEffects {
     #[serde(default = "two")]
     pub stone_card: f64,
