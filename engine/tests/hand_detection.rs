@@ -149,3 +149,21 @@ fn reshuffled_straights_use_longest_matching_run() {
 fn vanilla_rules_do_not_enable_extended_hands() {
     assert_eq!(name("AS AH KS KH QS QH"), "Two Pair");
 }
+
+#[test]
+fn extended_ace_low_and_wrap_select_only_the_run_in_play_order() {
+    let mut rules = Rules { reshuffled: true, ..Default::default() };
+    assert_eq!(run("AS 2H QD 3D 4C 5S 6H", &rules), ("Straighter".into(), vec![0, 1, 3, 4, 5, 6]));
+    assert_eq!(run("7H AS 2H 3D 4C 5S 6H", &rules), ("Straightest".into(), (0..7).collect()));
+    assert_eq!(run("KS AS 2H 3D 4C 5S", &rules).0, "Straight");
+    rules.wrap_around = true;
+    assert_eq!(run("KS AS 2H 3D 4C 5S", &rules).0, "Straighter");
+}
+
+#[test]
+fn extra_cards_three_pair_and_splash() {
+    let mut rules = Rules { reshuffled: true, ..Default::default() };
+    assert_eq!(run("AS 2H KH AD QS KC QD", &rules), ("Three Pair".into(), vec![0, 2, 3, 4, 5, 6]));
+    rules.splash = true;
+    assert_eq!(run("AS 2H KH AD QS KC QD", &rules).1, (0..7).collect::<Vec<_>>());
+}

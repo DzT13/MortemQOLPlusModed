@@ -27,7 +27,7 @@ pub trait Chance {
     /// Whether any chance effect was met.
     fn used(&self) -> bool;
 
-    /// Applies a conservative Reshuffled Wild Card outcome for the current range mode.
+    /// Applies one legal Wild subset selected by the branch index.
     /// Other Chance implementations may leave this unsupported.
     fn reshuffled_wild_card(&mut self, _chips: &mut f64, _mult: &mut f64, _dollars: &mut f64) {}
 
@@ -97,11 +97,10 @@ impl Chance for ModeChance {
     }
 
     fn used(&self) -> bool {
-        self.used
+        self.used || self.wild_calls > 0
     }
 
     fn reshuffled_wild_card(&mut self, chips: &mut f64, mult: &mut f64, dollars: &mut f64) {
-        self.used = true;
         self.wild_calls += 1;
         let radix = self.choices.len() as u64;
         let mask = self.choices[(self.branch % radix) as usize];
@@ -703,6 +702,9 @@ pub fn score_play(s: &Snapshot, play: &[usize], order: &[usize]) -> Scored {
         money_ceiling: 0.0,
         wild_outcomes: Vec::new(),
     };
+    if s.reshuffled.enabled && !s.levels.contains_key(det.name) {
+        push_unique(&mut out.approximate, "unknown_hand_level".into());
+    }
     if s.reshuffled.enabled
         && s.reshuffled.effects.destroy_dollars > 0.0
         && play.iter().any(|&i| s.hand[i].border.as_deref() == Some("brs_infected"))
@@ -774,11 +776,12 @@ pub fn score_play(s: &Snapshot, play: &[usize], order: &[usize]) -> Scored {
             chance.reshuffled_wild_card_used(),
             chance.reshuffled_polychrome_used(),
             sampled,
+            chance.used,
         )
     };
     if triggers == 0 || p >= 1.0 {
         let k = if p >= 1.0 { triggers } else { 0 };
-        let (expected, used, wild_used, poly_used, sampled) =
+        let (expected, used, wild_used, poly_used, sampled, other_chance) =
             run_at(Mode::Expected, k, &mut out.wild_outcomes);
         if sampled {
             push_unique(&mut out.approximate, "wild_budget".into());
@@ -792,6 +795,22 @@ pub fn score_play(s: &Snapshot, play: &[usize], order: &[usize]) -> Scored {
         if poly_used {
             push_unique(&mut out.approximate, "reshuffled_polychrome_runtime_mult".to_string());
         }
+        // Avoid three complete traversals when Wilds are the only random input.
+        if wild_used && !other_chance {
+            out.floor = f64::INFINITY;
+            out.ceiling = f64::NEG_INFINITY;
+            out.money_floor = f64::INFINITY;
+            out.money_ceiling = f64::NEG_INFINITY;
+            for v in &out.wild_outcomes {
+                out.floor = out.floor.min(v.score);
+                out.ceiling = out.ceiling.max(v.score);
+                out.money_floor = out.money_floor.min(v.money);
+                out.money_ceiling = out.money_ceiling.max(v.money);
+            }
+            return out;
+        }
+        // Mixed chance paths are conditional estimates, not a joint distribution.
+        out.wild_outcomes.clear();
         let (floor, ceiling) = if used {
             (run_at(Mode::Floor, k, &mut Vec::new()).0, run_at(Mode::Ceiling, k, &mut Vec::new()).0)
         } else {
@@ -815,7 +834,7 @@ pub fn score_play(s: &Snapshot, play: &[usize], order: &[usize]) -> Scored {
     let mut wild_used = false;
     let mut poly_used = false;
     let mean = weighted_mean(triggers, p, |k| {
-        let (result, _, wild, poly, sampled) = run_at(Mode::Expected, k, &mut Vec::new());
+        let (result, _, wild, poly, sampled, _) = run_at(Mode::Expected, k, &mut Vec::new());
         if sampled {
             push_unique(&mut out.approximate, "wild_budget".into());
         }

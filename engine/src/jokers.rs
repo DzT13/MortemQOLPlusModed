@@ -697,6 +697,11 @@ pub fn main_phase(ctx: &mut ScoreCtx) {
                 joker_main(ctx, t);
             }
         }
+        // Stickers finish the joker_main effect table. Other-Joker and
+        // post-Joker edition effects occupy subsequent tables.
+        if !joker.hidden && !joker.debuff {
+            apply_reshuffled_sticker(ctx, joker.stake.as_deref());
+        }
         if joker.rarity == 2 {
             for (other, _) in resolved_jokers(s, order, Context::OtherJoker) {
                 if s.jokers[other].is("j_baseball") && other != index {
@@ -706,9 +711,6 @@ pub fn main_phase(ctx: &mut ScoreCtx) {
         }
         if !joker.debuff {
             apply_joker_edition(ctx, joker.ed.as_deref(), false);
-            if !joker.hidden {
-                apply_reshuffled_sticker(ctx, joker.stake.as_deref());
-            }
         }
     }
 }

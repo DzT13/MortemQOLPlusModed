@@ -915,3 +915,26 @@ fn infected_forecast_excludes_secured_and_does_not_pay_glass() {
     assert_eq!(result["confidence"]["score"], "deterministic");
     assert_eq!(result["confidence"]["money"], "unsupported");
 }
+
+#[test]
+fn red_sticker_precedes_post_joker_polychrome() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({"enabled":true});
+    v["jokers"] =
+        json!([{"id":100,"key":"j_joker","stake":"red","ed":"e_polychrome","ab":{"mult":4}}]);
+    exact(&v, &[0], 144.0);
+}
+
+#[test]
+fn two_wild_cards_have_joint_score_cash_outcomes() {
+    let mut v = snap_json("AS AH");
+    v["reshuffled"] = json!({"enabled":true});
+    for c in v["hand"].as_array_mut().unwrap() {
+        c["enh"] = json!("m_wild");
+    }
+    let r = score(&to_snapshot(&v), &[0, 1]);
+    assert_eq!(r.wild_outcomes.len(), 16);
+    assert_eq!(r.wild_outcomes.iter().filter(|p| p.money == 6.0).count(), 1);
+    close(r.money_expected, 1.5);
+    close(r.money_ceiling, 6.0);
+}

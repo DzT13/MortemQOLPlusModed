@@ -120,7 +120,7 @@ fn next_ranks(rank: i32, first_step: bool, skip: bool, wrap: bool) -> Vec<i32> {
     }
     let step = next_rank(rank);
     let mut out = vec![step];
-    if skip && step != 14 {
+    if skip && (wrap || step != 14) {
         out.push(next_rank(step));
     }
     out
@@ -153,14 +153,8 @@ fn get_straight_length(
         if sequence.len() >= best.as_ref().map_or(0, Vec::len) {
             *best = Some(sequence.clone());
         }
-        // Without wrap-around, an Ace-low run is exactly A-2-3-4-5, never a 6/7-card run.
-        if !rules.wrap_around
-            && sequence.first() == Some(&14)
-            && sequence.get(1) == Some(&2)
-            && sequence.len() >= 5
-        {
-            return;
-        }
+        // Steamodded allows an Ace at the start to continue through 6 and 7.
+        // next_ranks enforces the edge only on a later visit.
         let last = *sequence.last().unwrap();
         for next in next_ranks(last, sequence.len() == 1, rules.shortcut, rules.wrap_around) {
             if !present(next) || sequence.contains(&next) {
