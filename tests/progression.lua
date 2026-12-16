@@ -51,6 +51,8 @@ SMODS={current_mod={},version="26.1002.0",Mods={balatro_reshuffled={version="0.3
   has_enhancement=function(c,k) return c.config.center.key==k end,
   pseudorandom_probability=function(_,key,n,d) prob={key,n,d}; return roll end}
 local jokers,planets,borders,spectrals={},{},{},{}
+SMODS.change_booster_limit=function(n) G.GAME.packs=(G.GAME.packs or 0)+n end
+SMODS.change_voucher_limit=function(n) G.GAME.vouchers=(G.GAME.vouchers or 0)+n end
 SMODS.Atlas,SMODS.Tag,SMODS.DrawStep=function() end,function() end,function() end
 SMODS.Planet=function(def) planets[def.key]=def end
 SMODS.Joker={take_ownership=function(_,k,v) jokers[k]=v end}
@@ -68,7 +70,7 @@ end
 load("deck_modifier_data")
 fresh()
 for _,m in ipairs({"sticker_effects","item_rarity","deck_run_rules","win_bonus_effects","base_values",
-  "new_planets","joker_tweaks","spectral_no_negatives","secret_borders","secret_content","secret_deck_mechanics"}) do load(m) end
+  "new_planets","joker_tweaks","win_bonus_extras","spectral_no_negatives","secret_borders","secret_content","secret_deck_mechanics"}) do load(m) end
 assert(#BRS.WIN_BONUSES==96)
 local function run(deck,i)
   fresh()
@@ -136,6 +138,18 @@ local function matrix(e)
       queued_delays=queued,interest_per=rt.interest_per,rarity=BRS.get_item_rarity(),infinite_ante=rt.infinite_ante},
     test="tests/progression.lua",live="pending"})
 end
+local function cross_profile()
+  local flags=encode(BRS.get_unlocked_effect_flags())
+  for _,e in ipairs(BRS.WIN_BONUSES) do
+    run(e.deck,G.P_STAKES[e.stake].order)
+    local r=check()
+    assert(encode(r.runtime.flags)==flags,"active deck affected global rewards")
+    local f=r.runtime.flags
+    assert((G.GAME.packs or 0)==(f.extra_pack_slot and 1 or 0))
+    assert((G.GAME.vouchers or 0)==(f.extra_boss_voucher and 1 or 0))
+    assert(G.GAME.interest_amount==f.interest_mult)
+  end
+end
 assert(#BRS.get_unlocked_win_bonuses()==0)
 for _,e in ipairs(BRS.WIN_BONUSES) do matrix(e) end
 local function effects()
@@ -184,6 +198,7 @@ profile.brs.disabled_upgrades={}
 run("b_magic",1)
 assert(#BRS.get_unlocked_win_bonuses()==13)
 effects()
+cross_profile()
 profile.all_unlocked=true
 run("b_blue",6)
 local f=BRS.get_unlocked_effect_flags()
@@ -191,10 +206,12 @@ assert(#BRS.get_unlocked_win_bonuses()==96 and f.mult_card==4 and f.wild_pick==2
 assert(f.destroy_dollars==10 and f.unlocked_tags.tag_brs_spiritual and f.unlocked_spectrals.c_brs_ward)
 assert(G.GAME.interest_amount==2 and G.GAME.starting_params.play_limit==7)
 effects()
+cross_profile()
 profile.brs.disabled_upgrades["b_brs_death|stake_gold"]=true
 run("b_red",8)
 assert(#BRS.get_unlocked_win_bonuses()==95 and not BRS.get_unlocked_effect_flags().jokers_respawn)
 effects()
+cross_profile()
 for stake,v in pairs({white={"chips",5},red={"mult",1},green={"dollars",1},purple={"dollars",3},
   blue={"x_chips",1.1},orange={"x_mult",1.1},black={},gold={}}) do
   local j=fake.joker(42,"j_joker",{brs_stake=stake})
