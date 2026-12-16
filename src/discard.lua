@@ -1301,7 +1301,10 @@ function M.evaluate(snapshot, result, plan)
 		probability = best.probability,
 		outs = best.outs,
 		draw_count = best.draw_count,
-		reason = T("discard.seek", best.target_label, pct, best.outs),
+		confidence = best.confidence,
+        winning_combinations = best.winning_combinations,
+        reason = best.draw_count==2 and best.winning_combinations and T("discard.pairs", best.target_label, pct, best.winning_combinations)
+          or T("discard.seek", best.target_label, pct, best.outs),
 	}
 end
 

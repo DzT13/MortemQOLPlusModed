@@ -158,6 +158,7 @@ local EN = {
 	["discard.burnt_reason"] = "Discard %s: +1 level (Burnt)",
 	["discard.improve"] = "Improve %s (%s)",
 	["discard.hand_suit"] = "%s (%s)",
+	["discard.pairs"] = "Draw two for %s (%d%%, %d combinations)",
 	["discard.seek"] = "Draw to %s (%d%%, %d outs)",
 
 	-- Tarots
@@ -331,6 +332,7 @@ local ES = {
 	["discard.burnt_reason"] = "Descarta %s: +1 nivel (Quemado)",
 	["discard.improve"] = "Mejora %s (%s)",
 	["discard.hand_suit"] = "%s (%s)",
+	["discard.pairs"] = "Roba dos para %s (%d%%, %d combinaciones)",
 	["discard.seek"] = "Busca %s (%d%%, %d outs)",
 
 	-- Tarots

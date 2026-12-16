@@ -572,3 +572,25 @@ fn discard_counts_three_pair_outs_once() {
         && d["target_hand"] == "Three Pair"
         && d["probability"] == 0.75));
 }
+
+#[test]
+fn extended_draws_use_unordered_pairs_without_replacement() {
+    let mut v = snap_json("AS AH KS KH 3C 2S");
+    v["reshuffled"] = json!({"enabled":true,"max_played_cards":6,"max_discard":2});
+    v["levels"]["Three Pair"] = v["levels"]["Pair"].clone();
+    v["deck"] = json!({"remaining":4,"contents":[{"rank":12,"suit":"Diamonds","count":2},
+        {"rank":12,"suit":"Hearts","count":1},{"rank":9,"suit":"Clubs","count":1}]});
+    let draws = |v: &serde_json::Value| mortemqol_engine::discard::extended(&to_snapshot(v));
+    let row =
+        |d: &serde_json::Value| d["cards"] == json!([5, 6]) && d["target_hand"] == "Three Pair";
+    let d = draws(&v).into_iter().find(row).unwrap();
+    assert_eq!(d["probability"], 0.5);
+    assert_eq!(d["winning_combinations"], 3.);
+    v["blind"] = json!({"key":"bl_psychic"});
+    assert!(draws(&v).is_empty());
+    v["blind"] = json!({"key":"bl_serpent"});
+    assert!(draws(&v).is_empty());
+    v["blind"] = json!({});
+    v["hand"][4]["forced"] = json!(true);
+    assert!(!draws(&v).iter().any(row));
+}
