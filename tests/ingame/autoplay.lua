@@ -58,6 +58,7 @@ local WAIT_AFTER_SETUP = 0.6
 local session = assert(SMODS.load_file("tests/ingame/soak_session.lua"))().open()
 local rng, stats, log = session.rng, session.data, session.log
 local profile=stats.target.profile
+local baseline=profile=="baseline" and not stats.target.deck
 local function pick(list) return list[rng:random(#list)] end
 local phase, timer, stuck = "boot", 0, 0
 local function finish(reason, err)
@@ -76,7 +77,7 @@ local function start_run(reason)
 end
 
 local function randomize_card(card)
-  if profile=="baseline" then return end
+  if baseline then return end
   if profile=="borders" or profile=="mixed_effects" or rng:random()<0.18 then
     BRS.set_border(card,pick({BRS.BORDER.mirrored,BRS.BORDER.secured,BRS.BORDER.infected,BRS.BORDER.repeating}),true)
   end
@@ -132,7 +133,7 @@ local function setup_hand()
   active = nil
   for i = #G.jokers.cards, 1, -1 do G.jokers.cards[i]:remove() end
   G.jokers.config.card_limit = 8
-  for _ = 1, profile=="baseline" and 0 or rng:random(profile=="stickers" and 1 or 0, 6) do
+  for _ = 1, baseline and 0 or rng:random(profile=="stickers" and 1 or 0, 6) do
     local key = pick(KEYS)
     local card = SMODS.add_card({ key = key, set = "Joker", edition = "e_base" })
     if card then

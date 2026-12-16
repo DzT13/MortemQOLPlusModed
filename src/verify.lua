@@ -200,6 +200,7 @@ function M.after_score(actual)
   if not entry then return end
   money_pending = entry
   entry.actual = actual
+  if type(actual)=="number" then entry.raw_score=string.format("%.17g",actual) end
   guard(function()
     local p = entry.prediction
     local selected, valid = {}, #entry.play <= (entry.snapshot.reshuffled.max_played_cards or 5)
@@ -259,8 +260,8 @@ function M.tick()
     numeric(entry, "money", entry.actual_money)
     entry.joint=joint(entry)
     settled = {play_id=entry.play_id,snapshot_id=entry.snapshot_id,actual_money=entry.actual_money,
-      actual_score=entry.actual_score,legality=entry.legality,submission=entry.submission,joint=entry.joint,
-      hand=entry.actual_hand,score=entry.score_result,money=entry.money_result,
+      actual_score=entry.actual_score,raw_score=entry.raw_score,legality=entry.legality,submission=entry.submission,joint=entry.joint,
+      hand=entry.actual_hand,actual_scored=entry.actual_scored,actual_legal=entry.actual_legal,score=entry.score_result,money=entry.money_result,
       hand_result=entry.hand_result,scoring_cards=entry.scoring_cards_result}
   end)
 end

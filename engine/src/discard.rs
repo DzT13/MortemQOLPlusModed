@@ -1,9 +1,6 @@
 //! One or two draws into extended hands. Count a draw once per reachable
 //! target, regardless of how many playing subsets make it.
-use crate::{
-    blinds, hand, jokers,
-    snapshot::{Card, Snapshot},
-};
+use crate::{blinds, hand, snapshot::Snapshot};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -39,14 +36,9 @@ pub fn extended(s: &Snapshot) -> Vec<Value> {
     {
         return result;
     }
-    let draws: Vec<Card> = groups
-        .iter()
-        .map(|g| {
-            serde_json::from_value(json!({"id":-1,"rank":g.rank,"suit":g.suit,"enh":g.enh}))
-                .unwrap()
-        })
-        .collect();
-    let rules = jokers::rules(s);
+    let entry = crate::entry::Entry::new(s);
+    let draws = entry.draws();
+    let rules = entry.rules;
     let full = (1usize << n) - 1;
     let forced =
         s.hand.iter().enumerate().fold(0, |mask, (i, c)| mask | ((c.forced as usize) << i));
@@ -66,7 +58,7 @@ pub fn extended(s: &Snapshot) -> Vec<Value> {
             }
             let indices: Vec<_> = (0..n).filter(|i| discard & (1 << i) != 0).collect();
             let ids: Vec<_> = indices.iter().map(|&i| s.hand[i].id).collect();
-            let mut cards: Vec<_> = s.hand.iter().collect();
+            let mut cards: Vec<_> = (0..n).map(|i| entry.played(i)).collect();
             let mut wins = BTreeMap::new();
             for (i, g) in groups.iter().enumerate() {
                 cards[indices[0]] = &draws[i];

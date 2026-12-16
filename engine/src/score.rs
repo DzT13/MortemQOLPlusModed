@@ -637,7 +637,7 @@ fn planet_hand(key: &str) -> Option<&'static str> {
 /// Immutable for all chance branches of one play in one Joker order.
 /// Every branch still gets private mutable state for before/individual effects.
 struct Evaluation<'a> {
-    s: &'a Snapshot,
+    s: &'a crate::entry::Entry<'a>,
     play: &'a [usize],
     order: &'a [usize],
     det: &'a Detected,
@@ -649,7 +649,7 @@ struct Evaluation<'a> {
 
 impl<'a> Evaluation<'a> {
     fn new(
-        s: &'a Snapshot,
+        s: &'a crate::entry::Entry<'a>,
         play: &'a [usize],
         order: &'a [usize],
         det: &'a Detected,
@@ -670,7 +670,7 @@ impl<'a> Evaluation<'a> {
 
     fn run(&self, chance: &mut dyn Chance, level_ups: u32) -> Expected {
         let Self { s, play, order, det, rules, .. } = *self;
-        let played: Vec<Cow<Card>> = play.iter().map(|&i| Cow::Borrowed(&s.hand[i])).collect();
+        let played: Vec<Cow<Card>> = play.iter().map(|&i| Cow::Borrowed(s.played(i))).collect();
         let held: Vec<Cow<Card>> = s
             .hand
             .iter()
@@ -845,8 +845,12 @@ fn wild_paths(
 /// Scores `play` (indexes into `s.hand`, in play order) with jokers in `order` (indexes into
 /// `s.jokers`).
 pub fn score_play(s: &Snapshot, play: &[usize], order: &[usize]) -> Scored {
-    let rules = jokers::rules(s);
-    let refs: Vec<&Card> = play.iter().map(|&i| &s.hand[i]).collect();
+    score_entry(&crate::entry::Entry::new(s), play, order)
+}
+
+pub(crate) fn score_entry(s: &crate::entry::Entry, play: &[usize], order: &[usize]) -> Scored {
+    let rules = s.rules;
+    let refs: Vec<&Card> = play.iter().map(|&i| s.played(i)).collect();
     let det = hand::detect(&refs, &rules);
     let hand_blocked = blinds::debuffs_hand(s, det.name, play.len());
     let scored = det.scoring.iter().map(|&i| refs[i].id).collect();
@@ -1014,17 +1018,20 @@ fn weighted_mean(
 
 /// Just the expected score and money, for the search's hot loop.
 pub fn score_expected(s: &Snapshot, play: &[usize], order: &[usize]) -> Expected {
+    expected_entry(&crate::entry::Entry::new(s), play, order)
+}
+pub(crate) fn expected_entry(s: &crate::entry::Entry, play: &[usize], order: &[usize]) -> Expected {
     prepare_expected(s, play)(order)
 }
 
 /// Poker hand and scoring identities are invariant under Joker permutation.
 /// Copy resolution, before-state changes and chance still run per order.
 pub(crate) fn prepare_expected<'a>(
-    s: &'a Snapshot,
+    s: &'a crate::entry::Entry<'a>,
     play: &'a [usize],
 ) -> impl Fn(&[usize]) -> Expected + 'a {
-    let rules = jokers::rules(s);
-    let refs: Vec<&Card> = play.iter().map(|&i| &s.hand[i]).collect();
+    let rules = s.rules;
+    let refs: Vec<&Card> = play.iter().map(|&i| s.played(i)).collect();
     let det = hand::detect(&refs, &rules);
     let wild = s.reshuffled.enabled && det.scoring.iter().any(|&i| refs[i].has_enh("m_wild"));
     move |order| {
@@ -1064,8 +1071,9 @@ pub fn run_with(
     order: &[usize],
     chance: &mut dyn Chance,
 ) -> Expected {
-    let rules = jokers::rules(s);
-    let refs: Vec<&Card> = play.iter().map(|&i| &s.hand[i]).collect();
+    let s = &crate::entry::Entry::new(s);
+    let rules = s.rules;
+    let refs: Vec<&Card> = play.iter().map(|&i| s.played(i)).collect();
     let det = hand::detect(&refs, &rules);
     if blinds::debuffs_hand(s, det.name, play.len()) {
         return Expected { score: 0.0, money: jokers::debuffed_hand_money(s, order) };
@@ -1084,6 +1092,8 @@ pub fn run_with(
 struct ScoreRequest {
     #[serde(default)]
     extended_draws: bool,
+    #[serde(default)]
+    entry_views: bool,
     snapshot: Value,
     play: Vec<i64>,
 }
@@ -1095,6 +1105,12 @@ pub fn score_request(json: &[u8]) -> Result<Vec<u8>, String> {
     if req.extended_draws {
         return serde_json::to_vec(&crate::discard::extended(&s)).map_err(|e| e.to_string());
     }
+    let entry = crate::entry::Entry::new(&s);
+    if req.entry_views {
+        let view = json!({"hand": (0..s.hand.len()).map(|i|crate::entry::Entry::describe(entry.played(i))).collect::<Vec<_>>(),
+            "draws":entry.draws().iter().map(crate::entry::Entry::describe).collect::<Vec<_>>()});
+        return serde_json::to_vec(&view).map_err(|e| e.to_string());
+    }
     let mut play = Vec::with_capacity(req.play.len());
     for id in req.play {
         if play.iter().any(|&i: &usize| s.hand[i].id == id) {
@@ -1104,25 +1120,28 @@ pub fn score_request(json: &[u8]) -> Result<Vec<u8>, String> {
         play.push(index.ok_or_else(|| format!("card {id} is not in hand"))?);
     }
     let order: Vec<usize> = (0..s.jokers.len()).collect();
-    let scored = score_play(&s, &play, &order);
+    let scored = score_entry(&entry, &play, &order);
     let mut response = scored.to_json();
     // Historical plays may exceed the reported limit. Keep their observed scoring path.
     response["within_play_limit"] =
         json!(play.len() <= if s.reshuffled.enabled { s.reshuffled.max_played_cards } else { 5 });
     if s.reshuffled.enabled {
-        response["transitions"] = Value::Array(transition_candidates(&s, &play));
+        response["scoring_entry"] = Value::Array(
+            play.iter().map(|&i| crate::entry::Entry::describe(entry.played(i))).collect(),
+        );
+        response["transitions"] = Value::Array(transition_candidates(&entry, &play));
     }
     serde_json::to_vec(&response).map_err(|e| e.to_string())
 }
 
-// Conditional after-play events on visible pre-play cards. An event may be
+// Conditional after-play events on scoring-entry cards. An event may be
 // cancelled by an intervening shatter/removal or a probability modifier.
-fn transition_candidates(s: &Snapshot, play: &[usize]) -> Vec<Value> {
+fn transition_candidates(s: &crate::entry::Entry, play: &[usize]) -> Vec<Value> {
     let mut events = Vec::new();
     let oops = s.jokers.iter().filter(|j| j.is("j_oops") && !j.debuff).count();
     let chance = (2f64.powi(oops as i32) / 4.0).min(1.0);
     for &index in play {
-        let c = &s.hand[index];
+        let c = s.played(index);
         if c.hidden || c.secured {
             continue;
         }
@@ -1141,7 +1160,7 @@ fn transition_candidates(s: &Snapshot, play: &[usize]) -> Vec<Value> {
             Some("brs_infected") => {
                 let targets: Vec<_> = play
                     .iter()
-                    .map(|&i| &s.hand[i])
+                    .map(|&i| s.played(i))
                     .filter(|t| t.id != c.id && !t.secured && !t.hidden)
                     .map(|t| t.id)
                     .collect();

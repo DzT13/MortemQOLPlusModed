@@ -172,6 +172,17 @@ pub fn rules(s: &Snapshot) -> Rules {
         pareidolia: has("j_pareidolia"),
         splash: has("j_splash"),
         reshuffled: s.reshuffled.enabled,
+        suit_order: s.reshuffled.runtime["suit_order"].as_array().and_then(|suits| {
+            let mut order = Vec::new();
+            for name in suits {
+                if let Some(i) = crate::hand::SUITS.iter().position(|&suit| name == suit) {
+                    if !order.contains(&i) {
+                        order.push(i)
+                    }
+                }
+            }
+            order.try_into().ok()
+        }),
         wrap_around: s.reshuffled.enabled && s.reshuffled.wrap_around,
     }
 }
@@ -432,7 +443,10 @@ pub fn per_card(ctx: &mut ScoreCtx, i: usize, lucky_p: f64) {
             "j_even_steven" if is_rank(&card, &[2, 4, 6, 8, 10]) => ctx.mult += j.extra(4.0),
             "j_odd_todd" if is_rank(&card, &[3, 5, 7, 9, 14]) => ctx.chips += j.extra(31.0),
             "j_greedy_joker" | "j_lusty_joker" | "j_wrathful_joker" | "j_gluttenous_joker"
-                if hand::is_suit(&card, j.extra_str("suit").unwrap_or(""), &rules) =>
+                // The Broken overlay replaces "Suit Mult" on these four
+                // Jokers (glass_joker_visual.lua:16). See plays 471 and 878.
+                if !(ctx.s.reshuffled.enabled && j.ab["brs_glass"]==true && j.ab["effect"]=="Glass Card")
+                    && hand::is_suit(&card, j.extra_str("suit").unwrap_or(""), &rules) =>
             {
                 ctx.mult += j.extra_num("s_mult", 3.0)
             }

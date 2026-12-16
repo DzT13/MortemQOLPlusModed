@@ -14,6 +14,13 @@ local function card(c)
   if not id(c) then return end
   local v={object=id(c),area=area(c.area)}
   if c.facing~="back" then
+    local ability,center=c.ability or {},(c.config or {}).center or {}
+    v.center,v.set,v.debuff=center.key,ability.set,c.debuff
+    v.enh= center.set=="Enhanced" and center.key or nil
+    v.seal,v.ed=c.seal,(c.edition or {}).key
+    v.rank,v.suit=(c.base or {}).id,(c.base or {}).suit
+    v.perma_bonus,v.perma_mult,v.x_mult=ability.perma_bonus,ability.perma_mult,ability.x_mult
+    v.effect,v.glass=ability.effect,ability.brs_glass
     v.node,v.sort,v.border,v.returning=c.ID,c.sort_id,(c.ability or {}).brs_border,(c.ability or {}).brs_return_to_hand
   end
   for _,key in ipairs({"hand","play","discard","jokers","selected"}) do
@@ -57,6 +64,16 @@ function M.install(emit,hit,details)
     hooks[#hooks+1]=function() if t[k]==wrapped then t[k]=old end end
     t[k]=wrapped
   end
+  local function precise(n) if type(n)=="number" then return string.format("%.17g",n) end end
+  wrap(SMODS,"calculate_round_score",function(flames)
+    if not flames and G.play and #(G.play.cards or {})>0 then return balance() end
+  end,function(before,result)
+    if before then emit("round_score",{parameters=before,raw=precise(result)}) end
+  end)
+  wrap(G.FUNCS,"evaluate_play",nil,function()
+    emit("last_score",{raw=precise(SMODS.last_hand_score),total=precise(G.GAME.chips),
+      format_probe=string.format("%d",4294967296)})
+  end)
   wrap(_G,"draw_card",function(from,to,_,_,_,c)
     emit("schedule",{from=area(from),to=area(to),card=card(c)})
   end)
@@ -72,6 +89,15 @@ function M.install(emit,hit,details)
       if op=="load" or op=="unhighlight_all" or (row.after and (row.after.hand or 0)>1) then row.hand=M.hand() end
       emit(op,row)
     end)
+  end
+  if details then
+    for _,op in ipairs({"start_dissolve","shatter"}) do
+      wrap(Card,op,function(c)
+        if id(c) and c.facing~="back" then return {card=card(c),before=balance()} end
+      end,function(row)
+        if row then row.after=balance(); emit(op,row) end
+      end)
+    end
   end
   wrap(_G,"copy_card",nil,function(_,res,c,dest)
     if id(c) then emit("copy",{source=card(c),destination=id(dest),result=card(res)}) end
@@ -94,7 +120,13 @@ function M.install(emit,hit,details)
   end
   for _,op in ipairs({"calculate_joker","calculate_sticker","calculate_edition","calculate_enhancement","calculate_seal"}) do
     wrap(Card,op,details and balance,function(before,result,c,ctx,key)
-      if not result or not id(c) or c.facing=="back" then return end
+      if not id(c) or c.facing=="back" then return end
+      if not result then
+        if details and op=="calculate_joker" and ctx and ctx.individual then
+          emit("joker_no_effect",{card=card(c),context=context(ctx),before=before,after=balance()})
+        end
+        return
+      end
       local center=((c.config or {}).center or {}).key
       local name=op=="calculate_sticker" and (key=="brs_stake" and c.ability.brs_stake or key)
         or op=="calculate_seal" and c.seal or op=="calculate_edition" and (c.edition or {}).key or center
@@ -117,10 +149,10 @@ function M.install(emit,hit,details)
       end
     end)
     wrap(SMODS,"calculate_context",function(ctx)
-      if ctx and (ctx.before or ctx.after or ctx.initial_scoring_step or ctx.money_altered) then
+      if ctx and (ctx.before or ctx.after or ctx.initial_scoring_step or ctx.debuffed_hand or ctx.money_altered) then
         local ids={}
         for i,c in ipairs(ctx.scoring_hand or {}) do ids[i]=id(c) end
-        emit("context",{context=context(ctx),scored=ids,balance=balance(),money_altered=ctx.money_altered})
+        emit("context",{context=context(ctx),hand=ctx.scoring_name,blocked=not not ctx.debuffed_hand,scored=ids,balance=balance(),money_altered=ctx.money_altered})
       end
     end)
   end

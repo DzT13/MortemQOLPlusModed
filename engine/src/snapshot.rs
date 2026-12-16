@@ -66,6 +66,8 @@ pub struct Card {
     #[serde(default)]
     pub enh: Option<String>,
     #[serde(default)]
+    pub entry_blocked: bool,
+    #[serde(default)]
     pub extra_enhancement: bool,
     #[serde(default)]
     pub enhancements: Vec<String>,
@@ -252,6 +254,8 @@ pub struct Deck {
 /// How many remaining deck cards share these traits. Grouping and sorting mean this holds no order.
 #[derive(Debug, Clone, Deserialize)]
 pub struct DeckGroup {
+    #[serde(default)]
+    pub secured: bool,
     #[serde(default, deserialize_with = "lenient_int")]
     pub rank: i32,
     #[serde(default)]

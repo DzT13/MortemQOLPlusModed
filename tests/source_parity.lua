@@ -81,7 +81,7 @@ for _,name in ipairs({"Straighter","Straightest"}) do
 end
 -- Exercise actual upstream evaluators with an explicit Card:is_suit stub.
 -- The stub also asserts the use of the flush argument on each invocation.
-SMODS.Suit={obj_buffer={"Spades","Hearts","Clubs","Diamonds"}}
+SMODS.Suit={obj_buffer={"Diamonds","Clubs","Hearts","Spades"}}
 local uf=assert(io.open(arg[3].."/src/utils.lua"))
 local utils=uf:read("*a")
 uf:close()
@@ -131,6 +131,14 @@ for name,ranks in pairs(families) do
     count=count+1
   end
 end
-print(count.." flush-family comparisons matched")
+-- Death 772. Four Wilds tie the natural Diamond and Spade for five.
+local tied={}
+for i,suit in ipairs({"Clubs","Clubs","Spades","Diamonds","Spades","Diamonds"}) do
+  tied[i]={id=i,is_suit=function(_,target) return i~=3 and i~=6 or suit==target end}
+end
+G.play.cards=tied
+local ordered=scoring_pass(get_flush(tied)[1])
+for i,id in ipairs({1,2,4,5,6}) do assert(ordered[i].id==id) end
+print(count.." flush-family comparisons and Death 772 tie matched")
 native.cleanup(tmp)
 print("17 straight sequences matched")

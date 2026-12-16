@@ -11,7 +11,8 @@ end
 
 local function encode_number(n)
   if n ~= n or n == math.huge or n == -math.huge then return '"naneinf"' end
-  if n == math.floor(n) and math.abs(n) < 1e15 then return string.format("%d", n) end
+  -- Keep large scores off integer formatting paths with a 32-bit argument.
+  if n == math.floor(n) and math.abs(n) < 2147483648 then return string.format("%d", n) end
   return string.format("%.17g", n)
 end
 

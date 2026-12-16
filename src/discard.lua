@@ -430,6 +430,7 @@ end
 
 -- Score how reluctant we are to discard a card (higher = keep in hand).
 local function hold_retention_score(card, jflags, round, boss)
+  card=card.visible or card
 	if card.hidden then return 0.5 end
 	if card.forced then return -10.0 end
 	if is_card_debuffed(card, boss, jflags) then return -3.5 end
@@ -1238,6 +1239,10 @@ function M.evaluate(snapshot, result, plan)
 		return nil
 	end
 
+  if MQOL.snapshot and MQOL.snapshot.entry_views then
+    local played,draws=MQOL.snapshot.entry_views(snapshot)
+    if played then hand,deck_contents=played,draws end
+  end
 	local levels = snapshot.levels or {}
 	local consumables = snapshot.consumables or {}
 	local vouchers = snapshot.vouchers or {}

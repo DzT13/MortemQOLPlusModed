@@ -256,7 +256,7 @@ local function build_stone_fill_sim(spec, snapshot, best_play)
 end
 
 -- Build simulation candidate for Suit-changing Tarots (Star, Moon, Sun, World) or Lovers (Wild).
-local function build_suit_sim(spec, snapshot, target_suit_override)
+local function build_suit_sim(spec, snapshot, target_suit_override, played)
 	local target_suit = target_suit_override or spec.suit
 	local req = has_joker(snapshot.jokers, "j_four_fingers") and 4 or 5
 	local smeared = has_joker(snapshot.jokers, "j_smeared")
@@ -278,7 +278,7 @@ local function build_suit_sim(spec, snapshot, target_suit_override)
 
 	local on_suit = {}
 	local off_suit = {}
-	for _, c in ipairs(snapshot.hand or {}) do
+	for _, c in ipairs(played or snapshot.hand or {}) do
 		if not c.hidden and c.enh ~= "m_stone" then
 			if matches_target(c) then
 				on_suit[#on_suit + 1] = c
@@ -774,6 +774,7 @@ function M.evaluate(snapshot, result, plan)
 
 	-- Deduplicate official Tarots currently held in consumable slots.
 	local unique_specs, candidates, limits = {}, {}, {}
+  local played=MQOL.snapshot and MQOL.snapshot.entry_views and MQOL.snapshot.entry_views(snapshot)
   local locked = ((snapshot.reshuffled or {}).runtime or {}).lock
 	local seen_keys = {}
 	for index, item in ipairs(consumables) do
@@ -798,7 +799,7 @@ function M.evaluate(snapshot, result, plan)
 			if sim then candidates[#candidates + 1] = sim end
 			if spec.key == "c_lovers" then
 				for _, suit in ipairs({ "Spades", "Hearts", "Clubs", "Diamonds" }) do
-					local flush_sim = build_suit_sim(spec, snapshot, suit)
+					local flush_sim = build_suit_sim(spec, snapshot, suit, played)
 					if flush_sim then candidates[#candidates + 1] = flush_sim end
 				end
 			end
@@ -809,7 +810,7 @@ function M.evaluate(snapshot, result, plan)
 			local sim = build_stone_fill_sim(spec, snapshot, best_play)
 			if sim then candidates[#candidates + 1] = sim end
 		elseif spec.kind == "suit" then
-			local sim = build_suit_sim(spec, snapshot)
+			local sim = build_suit_sim(spec, snapshot, nil, played)
 			if sim then candidates[#candidates + 1] = sim end
 		elseif spec.kind == "strength" then
 			local sim = build_strength_sim(spec, snapshot, plan.boss)

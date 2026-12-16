@@ -13,6 +13,7 @@ pub struct Rules {
     pub reshuffled: bool,
     /// Reshuffled's optional Ace wrap-around rule.
     pub wrap_around: bool,
+    pub suit_order: Option<[usize; 4]>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -30,7 +31,7 @@ impl Detected {
     }
 }
 
-const SUITS: [&str; 4] = ["Spades", "Hearts", "Clubs", "Diamonds"];
+pub(crate) const SUITS: [&str; 4] = ["Spades", "Hearts", "Clubs", "Diamonds"];
 
 fn is_red(suit: &str) -> bool {
     suit == "Hearts" || suit == "Diamonds"
@@ -93,7 +94,11 @@ fn get_flush(played: &[&Card], rules: &Rules) -> Option<Vec<usize>> {
         return None;
     }
     let mut best: Option<Vec<usize>> = None;
-    for suit in SUITS {
+    // Reshuffled keeps the first maximum in SMODS.Suit.obj_buffer.
+    let order =
+        if rules.reshuffled { rules.suit_order.unwrap_or([3, 2, 1, 0]) } else { [0, 1, 2, 3] };
+    for index in order {
+        let suit = SUITS[index];
         let found: Vec<usize> =
             (0..played.len()).filter(|&i| flush_matches(played[i], suit, rules)).collect();
         if found.len() < need {

@@ -111,6 +111,9 @@ local function hand_card(card)
     nominal = number_or(card.base and card.base.nominal, 0),
     played_this_ante = ability.played_this_ante and true or false,
     enh = center and center.set == "Enhanced" and center.key or nil,
+    entry_blocked = (ability.set ~= "Default" and ability.set ~= "Enhanced")
+      or (G.GAME.brs_lock_card_mods and card.config and card.config.center_key
+        and card.config.center_key ~= "c_base" and card.config.center_key ~= "m_glass") or nil,
     enhancements = enhancements,
     enhancement_cache_missing = missing or false,
     enhancement_data = { bonus = ability.bonus, mult = ability.mult, h_dollars = ability.h_dollars,
@@ -200,10 +203,11 @@ local function deck_contents()
     local enh = center and center.set == "Enhanced" and center.key or nil
     local ed = edition_key(card)
     local seal = card.seal
-    local key = table.concat({ rank, suit, sort_text(enh), sort_text(ed), sort_text(seal) }, "|")
+    local secured = G.GAME.brs_everything_glass and card.facing ~= "back" and is_secured(card) or nil
+    local key = table.concat({ rank, suit, sort_text(enh), sort_text(ed), sort_text(seal), tostring(secured) }, "|")
     local group = by_key[key]
     if not group then
-      group = { rank = rank, suit = suit, enh = enh, ed = ed, seal = seal, count = 0 }
+      group = { rank = rank, suit = suit, enh = enh, ed = ed, seal = seal, secured = secured, count = 0 }
       by_key[key] = group
       groups[#groups + 1] = group
     end
@@ -214,6 +218,7 @@ local function deck_contents()
     if a.suit ~= b.suit then return a.suit < b.suit end
     if sort_text(a.enh) ~= sort_text(b.enh) then return sort_text(a.enh) < sort_text(b.enh) end
     if sort_text(a.ed) ~= sort_text(b.ed) then return sort_text(a.ed) < sort_text(b.ed) end
+    if a.seal == b.seal then return not a.secured and b.secured or false end
     return sort_text(a.seal) < sort_text(b.seal)
   end)
   return groups
@@ -286,6 +291,10 @@ local function reshuffled_data(game)
       interest_amount = game.interest_amount,
       no_interest = game.brs_no_interest or (game.modifiers and game.modifiers.no_interest),
       tax = game.brs_ante_dollar_tax, lose_at_zero = game.brs_lose_at_zero,
+      everything_glass = not not game.brs_everything_glass,
+      glass_center = not not (G.P_CENTERS and G.P_CENTERS.m_glass),
+      secured_bypass = (game.brs_allow_secured_mod or 0) > 0,
+      suit_order = smods and smods.Suit and sanitize(smods.Suit.obj_buffer, {}, 0),
       glass_jokers = game.brs_everything_glass, glass_odds = game.brs_glass_joker_odds,
       remove_each_round = game.brs_remove_card_each_round, deck_cap = game.brs_max_deck_size,
       normal = game.probabilities and game.probabilities.normal,
@@ -403,6 +412,29 @@ function M.selected_ids()
     if chosen[card] then ids[#ids + 1] = M.id(card) end
   end
   return ids
+end
+
+-- Short-lived views for tactical candidate selection only. Simulations
+-- edit the visible snapshot first, then Rust projects the chosen subset.
+function M.entry_views(snapshot)
+  local rules=snapshot.reshuffled or {}
+  local rt=rules.runtime or {}
+  if not rules.enabled or not (rt.everything_glass or (rt.everything_glass==nil and rt.glass_jokers)) then return end
+  if not MQOL.bridge or not MQOL.bridge.available() then return end
+  local code,data=MQOL.bridge.score(MQOL.json.encode({snapshot=snapshot,play={},entry_views=true}))
+  if code~=1 then return end
+  local result=MQOL.json.decode(data)
+  local function overlay(visible,views)
+    local out={}
+    for i,c in ipairs(visible) do
+      local view=views[i]
+      if not c.hidden and view and view.enh and view.enh~=c.enh then
+        out[i]=setmetatable({enh=view.enh,debuff=view.debuff,visible=c},{__index=c})
+      else out[i]=c end
+    end
+    return out
+  end
+  return overlay(snapshot.hand,result.hand),overlay((snapshot.deck or {}).contents or {},result.draws)
 end
 
 return M

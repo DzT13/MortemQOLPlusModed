@@ -216,5 +216,9 @@ fn suit_contexts_and_thresholds() {
     let mut cs = cards("AS KH 9S 7H 4D 2C");
     cs[4].enh = Some("m_wild".into());
     cs[5].enh = Some("m_wild".into());
+    // Steamodded registers Hearts before Spades. Also retain the old
+    // Spades-first control for a runtime with that explicit buffer.
+    assert_eq!(detect(&cs.iter().collect::<Vec<_>>(), &rules).scoring, vec![1, 3, 4, 5]);
+    rules.suit_order = Some([0, 1, 2, 3]);
     assert_eq!(detect(&cs.iter().collect::<Vec<_>>(), &rules).scoring, vec![0, 2, 4, 5]);
 }

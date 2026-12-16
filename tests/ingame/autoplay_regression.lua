@@ -15,7 +15,10 @@ for _, case in ipairs(load_cases("tests/ingame/regression_cases.lua")) do
   CASES[#CASES + 1] = case
 end
 local FOCUS = rawget(_G, "MQOL_REGRESSION_FOCUS")
-if FOCUS == "focused" then
+local original_glass,fixture_game
+if FOCUS=="broken" then
+  CASES=load_cases("tests/ingame/broken_cases.lua")
+elseif FOCUS == "focused" then
   CASES = load_cases("tests/ingame/focused_cases.lua")
 elseif FOCUS == "parity" then
   CASES = load_cases("tests/ingame/parity_cases.lua")
@@ -149,7 +152,7 @@ local function accumulator(key)
 end
 
 local function install_poly_trace()
-  if FOCUS ~= "polychrome" and FOCUS ~= "focused" then return end
+  if FOCUS ~= "polychrome" and FOCUS ~= "focused" and FOCUS ~= "broken" then return end
   local center = G.P_CENTERS and G.P_CENTERS.e_polychrome
   log("POLY_CENTER exists=" .. tostring(center ~= nil)
     .. " owner=" .. tostring(center and center.mod and center.mod.id)
@@ -287,8 +290,11 @@ local function reset_logs()
     local path = DIR .. "/" .. file
     assert(love.filesystem.append(path, contents))
   end
-  if FOCUS=="focused" then
+  if FOCUS=="focused" or FOCUS=="broken" then
     restore_events=trace.install(function(event,row)
+      if active and active.entries and event=="emplace" and row.area=="play" and row.after then
+        active.entries[row.after.object]=row
+      end
       row.event,row.case,row.phase=event,active and active.name,PHASE
       row.play_id=active and active.submitted and active.submitted.play_id
       MQOL.verify._write("events.jsonl",MQOL.json.encode(row).."\n")
@@ -319,6 +325,7 @@ local function add_joker(spec)
   local joker = SMODS.add_card({ key = spec.key, set = "Joker", area = G.jokers, edition = "e_base" })
   assert(joker, "failed to create Joker " .. tostring(spec.key))
   for key, value in pairs(spec.ab or {}) do joker.ability[key] = copy_table(value) end
+  if spec.glass then BRS.make_joker_glass(joker) end
   if spec.stake then joker.ability.brs_stake = spec.stake end
   if spec.debuff then joker.debuff = true end
   if spec.hidden then joker.facing = "back" end
@@ -360,6 +367,7 @@ local function create_card(spec)
   if spec.enh then card:set_ability(assert(G.P_CENTERS[spec.enh], "missing enhancement " .. spec.enh), nil, true) end
   if spec.ed then card:set_edition(copy_table(assert(EDITIONS[spec.ed], "unknown edition " .. spec.ed)), true, true) end
   if spec.seal then card:set_seal(spec.seal, true, true) end
+  if spec.border then BRS.set_border(card,spec.border,true) end
   card.ability.perma_bonus = spec.perma_bonus or 0
   card.ability.perma_mult = spec.perma_mult or 0
   card.ability.perma_x_mult = spec.perma_x_mult or 0
@@ -403,6 +411,11 @@ local function selected_cards_from_indices(indices)
 end
 
 local function set_case_state(spec)
+  if FOCUS=="broken" then
+    if fixture_game~=G.GAME then fixture_game,original_glass=G.GAME,G.GAME.brs_everything_glass end
+    G.GAME.brs_everything_glass=false
+    spec.entries={}
+  end
   set_case_flags(spec)
   -- Replenish before removing the previous case's hand, so the game can never
   -- observe both an empty hand and an empty deck during the setup transition.
@@ -453,6 +466,7 @@ local function set_case_state(spec)
   for _, index in ipairs(spec.secured_card_indices or {}) do
     secured_card = assert(created[index], "missing secured card index " .. tostring(index))
   end
+  if FOCUS=="broken" then G.GAME.brs_everything_glass=true end
   active.watch_cards = created
   active.sort_collisions = 0
   local sort_ids = {}
@@ -640,6 +654,19 @@ local function finish_case()
       .. " returned_multmod=" .. tostring(t.returned_multmod or 0)
       .. " returned_none=" .. tostring(t.returned_none or 0))
   end
+  if active.entries and active.submitted then
+    record(#active.submitted.prediction.scoring_entry==#active.submitted.play,"incomplete scoring-entry prediction")
+    for _,view in ipairs(active.submitted.prediction.scoring_entry) do
+      local move=active.entries[view.id]
+      record(move and move.before and move.before.object==view.id and move.after.enh==view.enh
+        and (not not move.after.debuff)==view.debuff,"scoring entry differs for "..view.id)
+      if active.name~="infected" then
+        for _,c in ipairs(active.watch_cards) do
+          if MQOL.snapshot.id(c)==view.id then record(not c.shattered,"protected Glass shattered") end
+        end
+      end
+    end
+  end
   check_after_state(active)
   local after = current_counts()
   local d = count_delta(after, counts_before)
@@ -706,6 +733,7 @@ local function finalize(reason)
   log(summary)
   love.filesystem.write(DIR .. "/complete", (passed and "PASS\n" or "FAIL\n") .. summary .. "\n")
   if original_rng then pseudorandom=original_rng end
+  if fixture_game then fixture_game.brs_everything_glass=original_glass end
   restore_poly_trace()
   if restore_events then restore_events() end
   restore_reshuffled_test_hooks()

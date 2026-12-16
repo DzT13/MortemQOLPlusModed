@@ -1,5 +1,8 @@
 //! Finds the best play: all plays first, then joker orders, then card orders.
-use crate::score::{approximate_tags, score_expected, score_play, to_json_number, Expected};
+use crate::score::{
+    approximate_tags, expected_entry as score_expected, score_entry as score_play, to_json_number,
+    Expected,
+};
 use crate::snapshot::{Objective, Snapshot};
 use serde_json::{json, Value};
 
@@ -279,7 +282,11 @@ fn joker_orders(s: &Snapshot) -> Vec<Vec<usize>> {
 }
 
 /// Improves an order by swapping pairs until no swap helps.
-fn hill_climb(s: &Snapshot, play: &[usize], cancel: &dyn Fn() -> bool) -> (Vec<usize>, Expected) {
+fn hill_climb(
+    s: &crate::entry::Entry,
+    play: &[usize],
+    cancel: &dyn Fn() -> bool,
+) -> (Vec<usize>, Expected) {
     let objective = s.options.objective;
     let mut order: Vec<usize> = (0..s.jokers.len()).collect();
     let mut best = score_expected(s, play, &order);
@@ -318,7 +325,7 @@ fn top_first(objective: Objective, candidates: &mut [Candidate]) {
 }
 
 struct Progress<'a> {
-    s: &'a Snapshot,
+    s: &'a crate::entry::Entry<'a>,
     current_order_expected: f64,
     budget_hit: bool,
     order_exact: bool,
@@ -399,6 +406,7 @@ impl Progress<'_> {
 /// Runs the search, publishing after each stage. Stops without a final result when `cancel`
 /// returns true.
 pub fn run(s: &Snapshot, cancel: &dyn Fn() -> bool, publish: &mut dyn FnMut(SearchResult)) {
+    let s = &crate::entry::Entry::new(s);
     let objective = s.options.objective;
     let identity: Vec<usize> = (0..s.jokers.len()).collect();
     let mut progress = Progress {
@@ -407,7 +415,10 @@ pub fn run(s: &Snapshot, cancel: &dyn Fn() -> bool, publish: &mut dyn FnMut(Sear
         budget_hit: false,
         order_exact: s.jokers.len() <= MAX_EXACT_JOKERS,
         card_order_matters: false,
-        tags: approximate_tags(s, None),
+        tags: approximate_tags(
+            s,
+            Some((0..s.hand.len()).any(|i| s.played(i).has_enh("m_wild") && !s.played(i).debuff)),
+        ),
     };
 
     // Stage 1: every play with the current joker order.
@@ -451,7 +462,7 @@ pub fn run(s: &Snapshot, cancel: &dyn Fn() -> bool, publish: &mut dyn FnMut(Sear
         };
         let mut cost: usize = 1;
         for &i in play {
-            if s.hand[i].has_enh("m_wild") {
+            if s.played(i).has_enh("m_wild") {
                 cost = (cost * radix).min(256);
                 if s.hand[i].is_seal("Red") {
                     cost = (cost * radix).min(256);

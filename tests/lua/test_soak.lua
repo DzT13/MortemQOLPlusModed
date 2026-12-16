@@ -12,6 +12,18 @@ love={filesystem=fs,timer={getTime=function() return clock end},
   math={newRandomGenerator=function() return {random=function(_,a,b) return b or a or 0.99 end} end}}
 local module=dofile("tests/ingame/soak_session.lua")
 SMODS={load_file=loadfile,Mods={},add_card=function() end}
+for _,deck in ipairs({"b_brs_broken","b_brs_death"}) do
+  for _,profile in ipairs({"baseline","all"}) do
+    options={MQOL_DECK=deck,MQOL_STAKE="8",MQOL_PROFILE=profile}
+    local t=module.open().data.target
+    assert(t.deck==deck and t.stake==8 and t.profile==profile)
+  end
+end
+options={MQOL_STAKE="9"}
+assert(not pcall(module.open))
+options={MQOL_MATRIX="1",MQOL_DECK="b_brs_broken"}
+assert(not pcall(module.open))
+options={}
 local first=module.open()
 assert(first.data.target.hands==1000)
 options.MQOL_HANDS,options.MQOL_SECONDS,options.MQOL_RUNS="0","5","2"
@@ -31,7 +43,7 @@ assert(not module.legal(sample,{2}) and not module.legal(sample,{1,1}))
 assert(not module.legal(sample,{1,2},true) and module.legal(sample,{1,2},false))
 
 local function test(maximum)
-  options={MQOL_HANDS="1",MQOL_SEED="42"}
+  options={MQOL_HANDS="1",MQOL_SEED="42",MQOL_SLOW_MS="200"}
   G=fake.new()
   G.STATES.MENU=9
   G.STATE=9
@@ -75,9 +87,12 @@ local function test(maximum)
   end
   local dir="MortemQOLPlus/soak/"..MQOL.verify.session.."/"
   assert(G.STATE==G.STATES.HAND_PLAYED and MQOL.verify.pending())
-  MQOL.bridge.search_start()
+  MQOL.bridge.search_start('{"schema":1}')
   clock=clock+0.25
-  MQOL.bridge.search_poll()
+  MQOL.bridge.search_poll(2)
+  assert(not files[dir.."slow.jsonl"])
+  MQOL.bridge.search_poll(1)
+  assert(MQOL.json.decode(files[dir.."slow.jsonl"]).request.schema==1)
   local a,b=pseudorandom(4)
   assert(a==4 and b==9)
   MQOL.verify.observe({initial_scoring_step=true,scoring_name="High Card",scoring_hand={G.hand.cards[1]}})

@@ -45,10 +45,22 @@ end
 Card={get_chip_mult=function(c) return c.ability.mult or 0 end,get_chip_x_mult=function() return 0 end,
   get_end_of_round_effect=function() return {h_dollars=3} end}
 CardArea,UIElement,Blind={},{},{modify_hand=function(_,_,_,_,m,c) return m,c,false end}
+-- Only the host methods are stubs. The guards and order come from both
+-- upstream set_ability wrappers and the upstream CardArea.emplace wrapper.
+function CardArea:emplace(c)
+  c.area=self
+  return "inserted"
+end
+function Card:set_ability(center,initial,delay)
+  assert(self.area and not initial and delay)
+  self.config.center,self.config.center_key=center,center.key
+  self.ability.set,self.ability.x_mult=center.set,2
+  self.debuff=self.base.suit==G.GAME.blind.debuff.suit
+end
 SMODS={current_mod={},version="26.1002.0",Mods={balatro_reshuffled={version="0.3.2"}},
   Sticker=function(s) sticker=s end, Enhancement={take_ownership=function(_,k,v) enh[k]=v end},
   Edition={take_ownership=function(_,k,v) ed[k]=v end},
-  has_enhancement=function(c,k) return c.config.center.key==k end,
+  has_enhancement=function(c,k) return c.config.center.key==k or c.extra==k end,
   pseudorandom_probability=function(_,key,n,d) prob={key,n,d}; return roll end}
 local jokers,planets,borders,spectrals={},{},{},{}
 SMODS.change_booster_limit=function(n) G.GAME.packs=(G.GAME.packs or 0)+n end
@@ -70,7 +82,7 @@ end
 load("deck_modifier_data")
 fresh()
 for _,m in ipairs({"sticker_effects","item_rarity","deck_run_rules","win_bonus_effects","base_values",
-  "new_planets","joker_tweaks","win_bonus_extras","spectral_no_negatives","secret_borders","secret_content","secret_deck_mechanics"}) do load(m) end
+  "new_planets","joker_tweaks","win_bonus_extras","spectral_no_negatives","secret_borders","secret_content","glass_joker_visual","secret_deck_mechanics"}) do load(m) end
 assert(#BRS.WIN_BONUSES==96)
 local function run(deck,i)
   fresh()
@@ -136,7 +148,7 @@ local function matrix(e)
     reward=reward,deck_line=assert(deck_lines[e.deck]),reward_line=assert(lines[key]),file="deck_modifier_data.lua",
     runtime={shop_ban=rt.shop_ban,only_packs=rt.only_packs,playing_only=rt.playing_only,shop_cost_mult=rt.shop_cost_mult,
       queued_delays=queued,interest_per=rt.interest_per,rarity=BRS.get_item_rarity(),infinite_ante=rt.infinite_ante},
-    test="tests/progression.lua",live="pending"})
+    test="tests/progression.lua",live="d96dc1d baseline only",candidate_live="pending"})
 end
 local function cross_profile()
   local flags=encode(BRS.get_unlocked_effect_flags())
@@ -152,6 +164,56 @@ local function cross_profile()
 end
 assert(#BRS.get_unlocked_win_bonuses()==0)
 for _,e in ipairs(BRS.WIN_BONUSES) do matrix(e) end
+
+local function movement(options)
+  run("b_brs_broken",1)
+  G.GAME.blind.debuff={suit="Spades"}
+  G.GAME.brs_lock_card_mods=options.lock
+  G.GAME.brs_allow_secured_mod=options.bypass and 1
+  G.P_CENTERS.m_glass={set="Enhanced",key="m_glass"}
+  if options.missing then G.P_CENTERS.m_glass=nil end
+  local c=G.hand.cards[1]
+  setmetatable(c,{__index=Card})
+  local key=options.key or "m_stone"
+  local set=options.set or "Enhanced"
+  c.ability={set=set,brs_border=options.border,perma_bonus=4}
+  c.config={center={key=key,set=set},center_key=key}
+  c.seal,c.extra="Gold",options.extra
+  if c.extra then
+    SMODS.optional_features={quantum_enhancements=true}
+    SMODS.enh_cache={data={[c]={[key]=true,[c.extra]=true}}}
+  end
+  local s=MQOL.snapshot.build()
+  local ok,data=MQOL.bridge.score(encode({snapshot=s,play={s.hand[1].id}}))
+  assert(ok==1,data)
+  local p=MQOL.json.decode(data)
+  local entry=p.scoring_entry[1]
+  assert(c.config.center.key==key and not c.area and entry.id==MQOL.snapshot.id(c))
+  assert(CardArea.emplace(G.play,c)=="inserted")
+  local actual=c.config.center.set=="Enhanced" and c.config.center.key or nil
+  assert(entry.enh==actual and entry.debuff==c.debuff and c.seal=="Gold" and c.ability.perma_bonus==4)
+  if options.convert then
+    assert(actual=="m_glass" and c.ability.x_mult==BRS.get_unlocked_effect_flags().glass_xmult)
+    assert(c.debuff and p.money_expected==0)
+  else assert(c.config.center.key==key) end
+  SMODS.optional_features,SMODS.enh_cache=nil,nil
+end
+for _,k in ipairs({"m_bonus","m_mult","m_lucky","m_stone","m_steel","m_gold","m_wild"}) do
+  movement({key=k,convert=true})
+end
+movement({key="m_glass"})
+movement({key="c_base",set="Default",lock=true,convert=true})
+movement({border="brs_secured"})
+movement({border="brs_secured",bypass=true,convert=true})
+movement({border="brs_infected",convert=true})
+movement({lock=true})
+movement({extra="m_glass"})
+movement({missing=true})
+movement({set="Tarot"})
+local suit={ability={set="Joker",effect="Suit Mult"}}
+BRS.make_joker_glass(suit)
+assert(suit.ability.brs_glass and suit.ability.effect=="Glass Card")
+print("16 upstream play-entry guards and Glass Joker overlay passed")
 local function effects()
   local r,m,chips=check()
   local c=G.hand.cards[1]

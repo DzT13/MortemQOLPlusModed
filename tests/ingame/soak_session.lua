@@ -23,6 +23,18 @@ function M.open()
   config.profile=os.getenv("MQOL_PROFILE") or "mixed"
   assert(profiles[config.profile],"unknown MQOL_PROFILE")
   config.matrix=number("MATRIX",0)==1
+  config.deck=os.getenv("MQOL_DECK")
+  if config.deck then
+    local valid=false
+    for _,key in ipairs(decks) do if key==config.deck then valid=true end end
+    assert(valid,"invalid MQOL_DECK")
+  end
+  if os.getenv("MQOL_STAKE") then
+    config.stake=number("STAKE",0)
+    assert(config.stake>=1 and config.stake<=8,"invalid MQOL_STAKE")
+  end
+  assert(not config.matrix or not (config.deck or config.stake),"clear MQOL_DECK and MQOL_STAKE for the matrix")
+  config.slow_ms=number("SLOW_MS",1000)
   config.trace=number("TRACE",0)==1
   if config.matrix then hands,config.hands=96,96 end
   assert(hands+config.runs+config.seconds>0, "set at least one stop condition")
@@ -100,15 +112,22 @@ function M.open()
       if inflight then calls=calls+1 end
       return old_rng(...)
     end
+    local search_id
     MQOL.bridge.search_start=function(...)
       search_start, search_time, search_request=now(),nil,select(1,...)
-      return start(...)
+      search_id=start(...)
+      return search_id
     end
     MQOL.bridge.search_poll=function(...)
       local code,data=poll(...)
-      if code==1 and search_start then
+      if code==1 and search_start and search_id==select(1,...) then
         search_time=(now()-search_start)*1000
         measure(t.search,search_time)
+        if search_time>=config.slow_ms and search_request then
+          s.row("slow.jsonl",{id=t.session.."/poll/"..t.search.samples,ms=search_time,search_id=tostring(search_id),
+            run=t.runs,index=t.hands+1,request=MQOL.json.decode(search_request),
+            result=data and MQOL.json.decode(data)})
+        end
         search_start=nil
       end
       return code,data
@@ -132,8 +151,8 @@ function M.open()
     end
     BRS.get_unlocked_win_bonuses=function() return upgrades end
     local index=config.matrix and math.floor(t.hands/8)+1 or s.rng:random(config.profile=="secret" and 9 or 1,#decks)
-    local deck=decks[index]
-    local run={run=t.runs,deck=deck,stake=config.matrix and t.hands%8+1 or s.rng:random(1,8),
+    local deck=config.deck or decks[index]
+    local run={run=t.runs,deck=deck,stake=config.stake or config.matrix and t.hands%8+1 or s.rng:random(1,8),
       seed="MQOL"..s.rng:random(1000,9999),upgrades=keys,profile=config.profile}
     requested=run
     s.row("runs.jsonl",run)
@@ -152,7 +171,7 @@ function M.open()
     local legal=best and M.legal(snapshot,best,true)
     inflight={run=t.runs,index=t.hands+1,selection=selection,play=play,mode=mode,
       limit=r.max_played_cards,discard_limit=r.max_discard,deck=snapshot.deck.back,stake=r.runtime.stake,
-      search_ms=search_time,optimality=optimality,best_legal=legal,blocked=result.blocked,
+      search_ms=search_time,search_id=tostring(search_id),optimality=optimality,best_legal=legal,blocked=result.blocked,
       order_exact=result.order_exact,safe_money=state.safe_money_fallback_active}
     local combo=inflight.deck.."|"..tostring(inflight.stake)
     inflight.combo=combo

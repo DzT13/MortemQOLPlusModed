@@ -29,7 +29,7 @@ lua = "tests/lua/test_tactics.lua"
 
 def add(key, symbol, phase, activation, fields="", impl=None, test=None, status=unknown,
         rng="unresolved", mutation="unresolved", todo=None, deps="Steamodded, Reshuffled"):
-    if path.stem in outside or status == excluded:
+    if (path.stem in outside and symbol!="BRS.apply_glass_joker_visual") or status == excluded:
         status = excluded
         todo = "UI, acquisition or unlock only. Current owned objects are read after changes."
     if not todo:
@@ -45,7 +45,7 @@ def add(key, symbol, phase, activation, fields="", impl=None, test=None, status=
         source_check = "tests/progression.lua"
     if path.stem=="wild_cards" and symbol=="EFFECTS":
         source_check = "tests/source_parity.lua"
-    if symbol=="apply_poly_emult":
+    if symbol in {"apply_poly_emult","BRS.apply_glass_joker_visual","CardArea:emplace"} and impl:
         source_check = "tests/progression.lua"
     regression = test if test and (test.startswith("engine/tests/") or test.startswith("tests/lua/")) else None
     impact = ("excluded" if status==excluded else "unmodeled" if not impl
@@ -133,6 +133,15 @@ def scan(module):
                     "reshuffled.effects.edition_poly_emult",score,"engine/tests/live_update.rs",approx,
                     "collection-time Mult modeled","add collected delta or multiply by edition X Mult",
                     "Compare held, Red seal and Gold owner callbacks on Windows")
+            elif name=="CardArea:emplace" and path.stem=="secret_deck_mechanics":
+                add("everything_glass",name,"before poker evaluation","playing area insertion after host emplace",
+                    "reshuffled.runtime hand.enhancements hand.secured blind.debuff","engine/src/entry.rs",
+                    "engine/tests/live_d96.rs",implemented,"none","new primary and blind debuff",
+                    "Check live center and debuff trace, including conditional extra enhancements")
+            elif name=="BRS.apply_glass_joker_visual":
+                add("everything_glass",name,"Joker creation","Glass badge overwrites Suit Mult","jokers.ab",
+                    "engine/src/jokers.rs","engine/tests/live_d96.rs",implemented,"none","ability.effect",
+                    "Compare individual callbacks on ordinary and Glass suit Jokers")
             elif name=="BRS.apply_run_deck_rules":
                 add(name,name,"run start","selected deck and stake plus enabled rewards",
                     "deck.back reshuffled.runtime blind.target","src/snapshot.lua","tests/progression.lua",
