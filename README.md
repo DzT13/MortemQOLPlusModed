@@ -74,7 +74,9 @@ Hover over the label for the reason. It appears when the result cannot be exact:
 
 ### Balatro: Reshuffled compatibility
 
-The current draft uses stable per-object card handles, checks the actual submitted play and models Polychrome effects at collection and application. The [latest replay](docs/PARITY_VALIDATION.md) resolves the seven captured score differences offline. The cause of repeated objects or IDs in hand 829 still needs a movement trace. The [96-row matrix](docs/progression.jsonl) covers all decks, stakes and permanent rewards. Shop optimization, future removals and arbitrary mod callbacks remain outside certified scoring.
+On Broken Deck the calculator projects Glass conversion as selected cards enter play. It keeps held cards unchanged and follows the live suit order for tied flushes. The [new audit and Windows guide](docs/PARITY_VALIDATION.md) covers 298 records and 25 Broken controls. Three primary scores and two estimate records still need raw Windows measurements.
+
+The current draft uses stable per-object card handles, checks the actual submitted play and models Polychrome effects at collection and application. The [193feac replay](docs/PARITY_VALIDATION.md) resolves the seven captured score differences offline. The cause of repeated objects or IDs in hand 829 still needs a movement trace. The [96-row matrix](docs/progression.jsonl) covers all decks, stakes and permanent rewards. Shop optimization, future removals and arbitrary mod callbacks remain outside certified scoring.
 
 **Development branch. Windows replay pending for the updated DLL.** The 0.3.2 soak fixes preserve the natural suit of a debuffed Wild, correct held-card checks for Blackboard and separate delayed Wild cash from Bull and Bootstraps. The offline replay matches hand names and scoring order on all 43 visible plays. One hidden play stays unsupported. The [Windows test guide](docs/PARITY_VALIDATION.md#windows-staging-and-execution) covers ten focused controls and a 1,000-hand soak on disposable profile 3.
 
@@ -181,6 +183,8 @@ Pasa el cursor por la etiqueta para ver el motivo. Aparece cuando el resultado n
 - cualquier lobby multijugador
 
 ### Compatibilidad con Balatro: Reshuffled
+
+La calculadora anticipa la conversión a Cristal al jugar cada carta y conserva los efectos de las que quedan en la mano. Los empates de color respetan el orden de palos de Steamodded. La [guía de Windows](docs/PARITY_VALIDATION.md) incluye 25 pruebas nuevas. Quedan cinco registros de puntuación por comprobar en el juego.
 
 El borrador distingue copias por objeto, verifica la jugada enviada y calcula Policromo en dos fases. Las siete diferencias de puntuación se reproducen correctamente en las pruebas locales. La [matriz](docs/progression.jsonl) incluye las 96 combinaciones de baraja y apuesta. Falta confirmar la causa de los identificadores repetidos en la mano 829 y validar la nueva DLL en Windows.
 

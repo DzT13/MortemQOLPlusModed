@@ -2,6 +2,10 @@
 
 ## Unreleased / Sin publicar
 
+- Projected Broken Deck Glass conversion before scoring, including blind rechecks, held effects and suit Joker overlays. Corrected tied flush membership on Death Deck.
+- Added 298 archived diagnostics, 25 Broken controls, targeted deck and stake runs, slow request capture and full-precision score traces. Windows gameplay verification remains pending.
+- Se corrigieron la conversión a Cristal al jugar y los empates de color. Se añadieron 298 registros y 25 pruebas para la baraja rota. Falta validar la nueva versión en Windows.
+
 - Fixed identity collisions, blocked repeated-object advice and bound score and cash comparisons to the submitted order. Replayed the Ox change and seven Polychrome discrepancies from the 193feac Windows archive.
 - Added a 96-row deck and reward inventory, profile comparisons, two-draw estimates, Bloody cash warnings and conditional Spectral effects. Reused Joker dispatch across chance branches.
 - Extended development-only stress testing to twelve decks with matrix mode, activation counters and movement traces. New gameplay verification remains pending.

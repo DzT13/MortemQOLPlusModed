@@ -2,6 +2,78 @@
 
 **Merge and release blocked pending live Windows validation.** The Linux tests and cross-build succeeded. No Balatro executable, trusted game installation or player profile was available. The candidate has no live pass count. Earlier logs are reference observations only.
 
+## Windows evidence at d96dc1d
+
+The [pinned archive](https://github.com/DzT13/MortemQOLPlusModed/tree/3190560c80be50da7fd916a9c0c6f9bd09005c73/debug/parity-validation-d96dc1d) has SHA-256 `9e0e335d4a433367c58076fd8d98937593f565aa31c9747f69ab8a4cf602cd78`. The owner ran `d96dc1d77d8fa21226fca282d2406b174b425bdb`, DLL `c141f69cb0af2d56908645e5f8df7ae106bfc12d30613c84df3db69cc56ca67a`, Balatro 1.0.1o-FULL, Reshuffled 0.3.2, Steamodded 26.1002.0 and Lovely 0.10.0 with seed 2731.
+
+The existing 90 targeted cases completed successfully (10 focused, 53 regression, 20 parity, four Polychrome and three overnight). Session `20261216-073726-2731` covered 96 baseline configurations. All 192 score and money checks still match offline. That baseline omitted the mixed enhancement changes that exposed the movement bug.
+
+Session `20261216-075409-2731` settled 1,000 hands in 172 runs, with no errors, recoveries or forced restarts. It encountered all 150 Jokers, 12 decks, eight stakes and 80 distinct combinations, including 352 six-card and 60 seven-card plays. All submissions matched. Legality had 999 matches and one unsupported observation. Of 2,000 numeric observations, 1,170 matched, 45 differed and 785 were approximate.
+
+### Replay results
+
+The [per-dimension audit](validation_d96.jsonl) covers 298 records on 193 plays. The [corpus](../engine/tests/live_d96/plays.jsonl) preserves original inputs, predictions, diagnostics and settlement. The importer factors out identical fields only after checking equality. It joins search bindings by session and index, checks the selected snapshot against the submission, then checks both IDs and the ordered movement objects. All 1,000 selected snapshots matched submissions, although 498 differed from the initial request. The archive establishes movement and final scoring membership. Its movement events omit before and after centers.
+
+The first regression run at `e73fad7` reproduced all 98 disputed numeric, joint and identity records before the implementation changed. The following results use the new engine against the same submissions. Tests pin the outstanding raw differences separately.
+
+| Archived records | Offline result |
+|---|---|
+| 43 primary score and two money mismatches on 44 Broken plays | 40 scores and both money deltas match. Three recorded zeros remain different |
+| 12 score estimates, two money estimates and seven joint misses on 15 Broken plays | Eight score points match. Two more equal the Space Joker success branch (612 and 878). Two require precision checks. Both money points and all seven score/cash pairs match after Wild conversion. All 42 previously observed joint pairs retain support |
+| 32 hand records, including ten wrong classifications and 29 wrong ordered scoring lists | All names and ordered scoring IDs match, including the 31 Broken plays and Death 772 |
+| 200 unsupported disagreements on 138 plays | 20 of 97 scores and 12 of 103 money points match. Another 77 scores and 57 money observations lie inside diagnostic ranges. All 34 outside are money observations with Infected |
+
+Only three of those 20 score points and four of those 12 money points now have deterministic confidence. The other 193 records remain unsupported. Original tags overlap across 88 Wild, 84 Infected, 65 Gold Sticker, 59 Polychrome and six Wild budget records. Glass and Steel appear in the visible hands of 104 and 91 records respectively. Three Gold records have a copy Joker present. None report a second effective enhancement. Exposure cannot establish which callbacks ran. The seven historical Polychrome corrections and prior Wild distribution tests remain separate gates.
+
+Each outside money record has a $10 destroy reward. Subtracting one possible dissolve in 29 cases or two in five cases places settlement in the original immediate range. These are conditional explanations. No range was enlarged and no shatter payout was added. Check actual dissolution, copied callbacks and cash timing on Windows.
+
+| Hand | Previous score | Replay and observation | Distinguishing evidence |
+|---|---:|---:|---|
+| 125 | 6,916,608 | 857,088 | Three Aces score. The former Stone Six drops out |
+| 129 | 414,321.6 | 31,600.8 | Only the pair scores |
+| 284 | 30,720 | 80 | High Card scores without the Stone Nine |
+| 309 | 2,446,680 | 194,884,201,523.00003 | The former Stone Five completes Full House. The Secured Mult retains its center |
+| 314 | 37,632 | 254,803,968 | The two Gold Twos enter as Glass alongside the Glass Two |
+| 471 | 2,282,112 | 2,064,384 | Already Glass. The Joker overlay overwrote Suit Mult. The difference is exactly the two missing Heart bonuses |
+| 772 | Wild estimate | Flush, observed 20,896.875 and $3 | Four Wilds tie two suits. The natural Diamond replaces the Spade in scoring order. The pair occurs in the 256 modeled paths |
+
+### Large-score evidence still needed
+
+| Hand | Recorded | Projected score | Independent checks |
+|---|---:|---:|---|
+| 473 | 0 | 319133249961984 | Psychic accepted exactly five, Straight |
+| 801 | 0 | 4449586118656 | Ox accepted Straight. High Card was most played |
+| 802 | 0 | 2611340115968 | Goad accepted Full House. No played Spades |
+| 915 | −436205056 | 8153729536 | Estimate miss |
+| 985 | 268435456 | 8858370048 | Estimate miss |
+| 806 | 1858140617 | 25904805902793 | The archive recorded the same truncated value for prediction and actual, so this control was outside the diagnostic corpus |
+
+Every recorded value equals the signed low 32 bits of the projection. The three zeros have matching ordered IDs and positive legality observations. A simulated 32-bit integer formatter reproduces the pattern. Local LuaJIT preserves the integers, so the exact narrowing site in Windows remains unproven. JSON now uses `%.17g` beyond signed 32-bit magnitude. Predictions retain full precision. A complete mixed replay has 618 deterministic score agreements, these six raw differences, 134 in-range score estimates and 242 unsupported scores. Money has 632 deterministic agreements, 133 compatible estimates and 235 unsupported results. No prior numeric match changed except the serialized 806 control.
+
+On the next run compare `round_score` and its parameters, `last_score.raw`, `format_probe` (expected string `4294967296`), `verification.raw_score`, numeric settlement and the blind context. An intact raw value alongside a shortened number isolates logging. A zero already present in the calculation requires a scoring trace. Never substitute the low bits for a score.
+
+### Reproduce the audit
+
+The checked-in Rust tests work without the ZIP. For regeneration, fetch the archive history and use the Linux release build from the offline commands below.
+
+```sh
+git fetch origin debug/overnight-logs
+python3 tools/import_validation.py
+python3 tools/audit_validation.py
+git diff --exit-code -- engine/tests/live_d96 docs/validation_d96.jsonl
+(cd engine && cargo run --release --example live_bench)
+```
+
+The archived 2,862 polls averaged 308.78 ms with a 4,141.04 ms peak. Frames averaged 5.55 ms and peaked at 100 ms. There were 213 budget-limited hands. The [three slowest bound requests](../engine/tests/live_d96/slow.jsonl) are distinct from the unbound peak. Linux medians over three full native searches exclude polling and live frame delays.
+
+| Hand | Bound Windows ms | Linux ms | Workload |
+|---|---:|---:|---|
+| 531 | 4067 | 2595 | Nine cards, two Wilds, two picks and Seltzer repeats. Budget hit |
+| 711 | 4006 | 2094 | Four Wilds in 14 cards, five Jokers and two picks. Budget hit |
+| 213 | 3978 | 820 | Eleven cards, Bloodstone and no Wilds. Card order still matters. No budget hit |
+
+Normal and extended bench medians were 33.53 and 31.83 ms. Six-card Wild medians with Bull and Seltzer were 31.52 and 183.42 ms for one pick, 74.73 and 126.18 ms for two. Timing varies by host and sampling. Each search now builds its entry views and suit rules once. No search or probability budget was relaxed.
+
 ## Windows evidence at 193feac and current offline replay
 
 The [update archive](https://github.com/DzT13/MortemQOLPlusModed/tree/dddfa2196019f668f22f9fd4f31b68ac20b3c67f/debug/soak-test-update) came from `193feac4ac4d0566a88a239dadd1d822ca90102a`, Windows DLL SHA-256 `a3786ba936f4cbac6250b565d76d0165516264a643f068b8c4e5e3fb8f1ed234`, Balatro 1.0.1o-FULL, Lovely 0.10.0, Steamodded 26.1002.0, Reshuffled 0.3.2 and soak seed 2731. The archive was extracted and checked for ZIP errors. With that Git object available, `python3 tools/import_update.py` reproduces [the retained inputs](../engine/tests/live_193). The full archive remains on the debug branch. No game source or player save is needed for offline tests.
@@ -81,7 +153,7 @@ The old fixture named `wild_card_money_bound_reaches_bull` retains its input and
 
 ## Offline results
 
-Linux x86-64 passed formatting, Clippy with warnings denied, 363 Rust tests, Linux release build and Windows GNU x86-64 cross-build. All 16 LuaJIT scripts passed, including native FFI, bridge, end to end, 41 verifier tests, 45 tactical tests, 1,000 synthetic settlements and a separate 96-row mock matrix. The fixture script checks 83 predictions, comprising the original 73 plus 10 focused controls. It does not run the game. Windows and macOS CI are separate.
+Linux x86-64 passed formatting, Clippy with warnings denied, 366 Rust tests, Linux release build and Windows GNU x86-64 cross-build. All 17 LuaJIT scripts passed, including native FFI, bridge, end to end, 41 verifier tests, 45 tactical tests, 1,000 synthetic settlements and a separate 96-row mock matrix. The fixture script checks 83 predictions, comprising the original 73 plus 10 focused controls. It does not run the game. Windows and macOS CI are separate.
 
 Run from the checkout root with LuaJIT on PATH and the clean pinned checkouts in sibling directories.
 
@@ -97,9 +169,9 @@ python3 tools/inventory.py ../resh
 (cd engine && cargo build --release --target x86_64-pc-windows-gnu)
 ```
 
-The source harness executes upstream Wild choices at controlled pool midpoints for 64 ordered paths, 17 straight sequences and 18 flush-family checks. All matched. The flush tests stub Card methods and run the pinned Steamodded final scoring pass with no optional modifiers. Caller arguments, ordered identities and evaluator behavior are checked. The base game's Card implementation is unavailable here.
+The source harness executes upstream Wild choices at controlled pool midpoints for 64 ordered paths, 17 straight sequences and 18 flush-family checks plus the Death tie. The progression harness exercises 16 emplace controls and the Glass Joker overlay. All matched. The flush tests stub Card methods and run the pinned Steamodded final scoring pass with no optional modifiers. Caller arguments, ordered identities and evaluator behavior are checked. The base game's Card implementation is unavailable here.
 
-## Performance
+## Historical performance at d96dc1d
 
 Linux release medians of three full searches on the same host. The eight-card, five-Joker driver took 27.41 ms ordinary and 31.70 ms extended, compared with 26.53 and 30.27 ms on 193feac. The respective single Blueprint runs were 25.16 and 29.41 ms, Money runs 29.27 and 31.03 ms. Timing varies between runs.
 
@@ -134,8 +206,10 @@ function Invoke-MortemReplay([string]$Suite) {
     python tools/stage_replay.py $Suite $stage
     if ($LASTEXITCODE) { throw "Staging failed" }
     Start-Process -FilePath $game -WorkingDirectory (Split-Path $game) -Wait
-    Move-Item -LiteralPath $stage -Destination (Join-Path $archive $Suite)
+    $label = $Suite + '-' + (Get-Date -Format yyyyMMdd-HHmmss-fff)
+    Move-Item -LiteralPath $stage -Destination (Join-Path $archive $label)
 }
+Remove-Item Env:MQOL_DECK,Env:MQOL_STAKE -ErrorAction SilentlyContinue
 $env:MQOL_PROFILE = 'mixed'
 $env:MQOL_MATRIX = '0'
 $env:MQOL_TRACE = '0'
@@ -149,14 +223,43 @@ Invoke-MortemReplay regression
 Invoke-MortemReplay parity
 Invoke-MortemReplay polychrome_probe
 Invoke-MortemReplay overnight
+```
+
+Check regression-replay-v2 (53), parity (20), polychrome-probe-v2 (4) and overnight-replay (3) under MortemQOLPlus. Require completion with no failed assertions. Preserve the marker, autoplay.log, observations and diagnostic JSONL files wherever present. Compare POLY_EFFECT with APPLIED and check actual score and cash. Staging refuses to overwrite an existing directory. Each staged copy receives a timestamp in the archive. Save case logs before repeating a suite. The cross-built PE DLL tested for packaging here has SHA-256 `f13b0e98eec2dd6bbf107a64b7cdb79fcd135dbfcba8d06d59b3531c074b6aa4`. A local rebuild will have its own identity. Test the exact candidate intended for distribution.
+
+### Broken and Death runs
+
+After defining `Invoke-MortemReplay` above, run these commands in the same shell. The 25 Broken cases turn the rule on after hand setup so a real insertion is required. Wait for `$save\MortemQOLPlus\broken\complete` with PASS, then quit. Check `events.jsonl` for each before and after center, object handle, rank, suit, debuff and score. Check the blocked Psychic control independently from the large legal Straightest. Keep `bindings.jsonl` and all diagnostics. Stop on a failure and preserve the run.
+
+```powershell
+Invoke-MortemReplay broken
 $env:MQOL_SEED = '2731'
-$env:MQOL_HANDS = '1000'
 $env:MQOL_RUNS = '0'
 $env:MQOL_SECONDS = '0'
+$env:MQOL_SLOW_MS = '1000'
+$env:MQOL_MATRIX = '0'
+$env:MQOL_TRACE = '1'
+$env:MQOL_HANDS = '100'
+$env:MQOL_STAKE = '5'
+foreach ($deck in 'b_brs_broken','b_brs_death') {
+    $env:MQOL_DECK = $deck
+    foreach ($profile in 'baseline','all') {
+        $env:MQOL_PROFILE = $profile
+        Invoke-MortemReplay soak
+    }
+}
+Remove-Item Env:MQOL_DECK,Env:MQOL_STAKE -ErrorAction SilentlyContinue
+$env:MQOL_MATRIX = '1'
+$env:MQOL_PROFILE = 'baseline'
+Invoke-MortemReplay soak
+$env:MQOL_MATRIX = '0'
+$env:MQOL_TRACE = '0'
+$env:MQOL_PROFILE = 'mixed'
+$env:MQOL_HANDS = '1000'
 Invoke-MortemReplay soak
 ```
 
-Check regression-replay-v2 (53), parity (20), polychrome-probe-v2 (4) and overnight-replay (3) under MortemQOLPlus. Require completion with no failed assertions. Preserve the marker, autoplay.log, observations and diagnostic JSONL files wherever present. Compare POLY_EFFECT with APPLIED and check actual score and cash. Staging refuses to overwrite an existing directory. Use a new archive directory before rerunning the same suite. The cross-built PE DLL tested for packaging here has SHA-256 `13235f85e1a907b22e238464e1e3d12d33ed7aba80ce1770f857b280f646fda8`. A local rebuild will have its own identity. Test the exact candidate intended for distribution.
+Choose stake 1 through 8 or clear it for a random stake. A targeted baseline randomizes cards and Jokers with no account upgrades. The untargeted baseline remains the original plain configuration. The matrix runs 96 configurations regardless of `MQOL_HANDS`. For each soak check the new session's `COMPLETE`, summary, errors, submissions, dimensions and movement before quitting to advance. `slow.jsonl` saves completed requests and results at the threshold with their search ID. Trace mode also captures individual Joker returns, shatter and dissolve calls. A scheduled event alone cannot establish payout. Detailed tracing changes timings.
 
 ### Soak controls and evidence
 
@@ -168,7 +271,7 @@ Check regression-replay-v2 (53), parity (20), polychrome-probe-v2 (4) and overni
 
 ### Matrix and diagnostics
 
-In the same isolated PowerShell session run a second soak with a fresh archive destination. The matrix requests eight sequential stakes for each deck and restarts after one settled play. An actual deck/stake disagreement or missing row is an error. For the full 96, leave run/time stops at zero.
+To repeat just the matrix, use the same isolated PowerShell session with MQOL_DECK and MQOL_STAKE cleared. The matrix requests eight sequential stakes for each deck and restarts after one settled play. An actual deck/stake disagreement or missing row is an error. For the full 96, leave run/time stops at zero.
 
 ```powershell
 $archive = Join-Path $save ('MortemMatrix-' + (Get-Date -Format yyyyMMdd-HHmmss))
@@ -182,7 +285,7 @@ $env:MQOL_TRACE = '0'
 $env:MQOL_PROFILE = 'mixed'
 ```
 
-Use a fresh archive destination for each repeat. Choose `baseline` for no reward overlay entries, `mixed` for random enabled entries, `all` for every entry, `secret` for random secret decks, `stickers` or `borders` for forced fixture generation, `extended` for both size rewards, and `mixed_effects` for combined stress. Matrix mode overrides deck choice and the hand target. The overlays never grant saved wins. The fixture driver changes cards, blind, counters and target for stress and can encounter blocked plays. A missing winning recommendation under Psychic with fewer than five cards is logged separately from an invalid selection. The runner checks advice and actual selection separately.
+Keep each session directory. Choose `baseline` for no reward overlay entries, `mixed` for random enabled entries, `all` for every entry, `secret` for random secret decks, `stickers` or `borders` for forced fixture generation, `extended` for both size rewards, and `mixed_effects` for combined stress. Matrix mode overrides deck choice and the hand target. The overlays never grant saved wins. The fixture driver changes cards, blind, counters and target for stress and can encounter blocked plays. A missing winning recommendation under Psychic with fewer than five cards is logged separately from an invalid selection. The runner checks advice and actual selection separately.
 
 Preserve `bindings.jsonl`, `submitted.jsonl` in soak, `events.jsonl`, `verify_legality.jsonl`, `unsupported.jsonl` and any `error.jsonl`. The focused suite puts selection, recommendation when requested, submission and settlement in bindings. Compare stage snapshots by case or session and hand index, then join by play_id and snapshot_id. Each snapshot carries configuration and rules. Build hashes are in the bindings or session summary. Check the selected and submitted predictions independently whenever card or Joker order changes. The setup floor of 10626 and the submitted joint assertion are separate gates. The historical over-limit fixture remains a reported selection violation. Trace activation counts reflect observed nonempty callback returns or scheduled effects. They cannot guarantee a delayed payout or destruction completed. Baseline movement logs remain on. MQOL_TRACE adds scoring callbacks, global and applied Mult, repeats, effect values, visible dollars and buffer. Detailed logging can affect frame times.
 
