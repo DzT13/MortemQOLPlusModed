@@ -25,7 +25,6 @@ for file in ["MortemQOL.json", "config.lua", "icon.png", "LICENSE", "manifest.js
     shutil.copy2(root/file, dst/file)
 (dst/"native/windows").mkdir(parents=True)
 shutil.copy2(args.dll, dst/"native/windows/mortemqol_engine.dll")
-if args.suite == "soak":
     sha = "unknown"
     if shutil.which("git"):
         revision = subprocess.run(["git","rev-parse","HEAD"], cwd=root, capture_output=True, text=True)
@@ -33,6 +32,9 @@ if args.suite == "soak":
     dll_hash = hashlib.sha256((dst/"native/windows/mortemqol_engine.dll").read_bytes()).hexdigest()
     (dst/"tests/ingame/soak_build.lua").write_text(
         f'return {{engine_commit="{sha}", dll_sha256="{dll_hash}"}}\n', encoding="ascii")
+entry = (root/"MortemQOL.lua").read_bytes()
+(dst/"MortemQOL.lua").write_bytes(entry + b"\n\ndo\n" + runner.read_bytes() + b"\nend\n")
+print("Development replay only. Use a disposable save and profile 3.", dst)
 entry = (root/"MortemQOL.lua").read_bytes()
 (dst/"MortemQOL.lua").write_bytes(entry + b"\n\ndo\n" + runner.read_bytes() + b"\nend\n")
 print("Development replay only. Use a disposable save and profile 3.", dst)

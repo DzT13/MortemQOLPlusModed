@@ -40,7 +40,7 @@ local function compare_values(prediction, actual)
   return math.abs(actual - prediction.expected) <= slack and "match" or "mismatch"
 end
 
-local dimensions = {hand={}, scoring_cards={}, score={}, money={}, joint={}, errors=0}
+local dimensions = {legality={}, submission={}, hand={}, scoring_cards={}, score={}, money={}, joint={}, errors=0}
 local sequence = 0
 local settled
 function M.last_settled() return settled end
@@ -128,18 +128,25 @@ function M.before_play()
       sequence = sequence + 1
       pending = {
         play_id = (M.session or "local") .. "-" .. sequence,
+        snapshot_id = (M.session or "local") .. "-" .. sequence .. "/submitted",
         snapshot = snapshot,
         play = play,
         prediction = MQOL.json.decode(json),
         balance = G.GAME.dollars,
       }
+      if M.on_submit then M.on_submit(pending) end
     end
   end)
 end
 
 -- Observe the game's own scoring list. Never recompute it with gameplay callbacks.
 function M.observe(context)
-  if not pending or not context or not context.initial_scoring_step then return end
+  if not pending or not context or not (context.initial_scoring_step or context.debuffed_hand) then return end
+  pending.actual_legal = not context.debuffed_hand
+  if context.full_hand then
+    pending.actual_play = {}
+    for i,card in ipairs(context.full_hand) do pending.actual_play[i]=MQOL.snapshot.id(card) end
+  end
   pending.actual_hand = context.scoring_name
   pending.actual_scored = {}
   for i, card in ipairs(context.scoring_hand or {}) do
@@ -165,7 +172,12 @@ local function numeric(entry, dim, actual)
   elseif result == "approximate" then
     if unbounded(p, dim) then
       reason = hidden(p) and "hidden_information" or "unsupported"
-      if missed and M.audit_estimates then file = "unsupported.jsonl" end
+      if M.audit_estimates then
+        local estimate = dim=="score" and p.expected or p.money_expected
+        if missed or (type(estimate)=="number" and compare_values({expected=estimate},actual)=="mismatch") then
+          file = "unsupported.jsonl"
+        end
+      end
     elseif missed then
       reason, file = "estimate_miss", "verify_approximate.jsonl"
     else
@@ -190,6 +202,21 @@ function M.after_score(actual)
   entry.actual = actual
   guard(function()
     local p = entry.prediction
+    local selected, valid = {}, #entry.play <= (entry.snapshot.reshuffled.max_played_cards or 5)
+    for _,id in ipairs(entry.play) do selected[id]=true end
+    for _,c in ipairs(entry.snapshot.hand) do
+      if c.forced and not selected[c.id] then valid=false end
+    end
+    local submitted = not valid and "mismatch" or not entry.actual_play and "unobserved"
+      or MQOL.json.encode(entry.play)==MQOL.json.encode(entry.actual_play) and "match" or "mismatch"
+    entry.submission=count("submission", submitted)
+    local legal = entry.actual_legal==nil or p.legal==nil
+    entry.legality=count("legality", legal and "unobserved"
+      or (p.confidence or {}).legality=="unsupported" and "unsupported"
+      or entry.actual_legal==p.legal and "match" or "mismatch")
+    if entry.submission=="mismatch" or entry.legality=="mismatch" then
+      write(entry,"verify_legality.jsonl","legality","selection_or_blind")
+    end
     entry.hand_result = identity(entry, "hand", entry.actual_hand, p.hand)
     entry.scoring_cards_result = identity(entry, "scoring_cards",
       entry.actual_scored and MQOL.json.encode(entry.actual_scored),
@@ -205,15 +232,15 @@ end
 local function joint(entry)
   local p = entry.prediction
   if not p.wild_probabilities or #p.wild_probabilities == 0
-    or unbounded(p, "score") or unbounded(p, "money") then return end
+    or unbounded(p, "score") or unbounded(p, "money") then return "unobserved" end
   for _, pair in ipairs(p.wild_outcomes) do
     if compare_values({expected=pair[1]},entry.actual_score) == "match"
       and compare_values({expected=pair[2]},entry.actual_money) == "match" then
-      count("joint","observed")
-      return
+      return count("joint","observed")
     end
   end
   write(entry, "verify_approximate.jsonl", "joint", count("joint","joint_estimate_miss"))
+  return "joint_estimate_miss"
 end
 
 -- Only these two transitions precede end-of-round payouts.
@@ -230,8 +257,10 @@ function M.tick()
     entry.actual_score, entry.actual = entry.actual, nil
     entry.actual_money = G.GAME.dollars - entry.balance
     numeric(entry, "money", entry.actual_money)
-    joint(entry)
-    settled = {play_id=entry.play_id,hand=entry.actual_hand,score=entry.score_result,money=entry.money_result,
+    entry.joint=joint(entry)
+    settled = {play_id=entry.play_id,snapshot_id=entry.snapshot_id,actual_money=entry.actual_money,
+      actual_score=entry.actual_score,legality=entry.legality,submission=entry.submission,joint=entry.joint,
+      hand=entry.actual_hand,score=entry.score_result,money=entry.money_result,
       hand_result=entry.hand_result,scoring_cards=entry.scoring_cards_result}
   end)
 end

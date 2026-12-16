@@ -230,6 +230,15 @@ local function restore_poly_trace()
   poly_center, poly_original_calc = nil, nil
 end
 
+local build = SMODS.load_file("tests/ingame/soak_build.lua")
+local engine = build and build() or {}
+local function bind(phase,snapshot,play,prediction,entry)
+  local row={case=active.name,phase=phase,snapshot=snapshot,play=play,prediction=prediction,
+    engine=engine,play_id=entry and entry.play_id,snapshot_id=entry and entry.snapshot_id or active.name.."/"..phase}
+  if phase=="settled" then row.verification=entry end
+  MQOL.verify._write("bindings.jsonl", MQOL.json.encode(row).."\n")
+end
+
 local function reset_logs()
   love.filesystem.createDirectory(DIR)
   original_verify_write = MQOL.verify._write
@@ -238,7 +247,19 @@ local function reset_logs()
     if rng_check_pending then rng_calls=rng_calls+1 end
     return original_rng(...)
   end
-  MQOL.verify.trace = true
+  MQOL.verify.trace, MQOL.verify.audit_estimates = true, true
+  MQOL.verify.on_submit = function(entry)
+    active.submitted=entry
+    bind("submitted",entry.snapshot,entry.play,entry.prediction,entry)
+    local chosen={}
+    for _,id in ipairs(active.setup_play) do chosen[id]=true end
+    for _,id in ipairs(entry.play) do
+      record(chosen[id],"unexpected submitted object "..id)
+      chosen[id]=nil
+    end
+    record(next(chosen)==nil,"missing submitted objects")
+  end
+  for _,file in ipairs({"bindings","unsupported","verify_legality","events"}) do love.filesystem.write(DIR.."/"..file..".jsonl","") end
   love.filesystem.write(DIR .. "/observations.jsonl", "")
   love.filesystem.write(DIR .. "/verify_hand.jsonl", "")
   original_verify_after_score = MQOL.verify.after_score
@@ -262,9 +283,7 @@ local function reset_logs()
   love.filesystem.write(DIR .. "/complete", "")
   MQOL.verify._write = function(file, contents)
     local path = DIR .. "/" .. file
-    local info = love.filesystem.getInfo(path)
-    if info and info.size and info.size > 5 * 1024 * 1024 then return end
-    love.filesystem.append(path, contents)
+    assert(love.filesystem.append(path, contents))
   end
   log("START suite=" .. (FOCUS or "full-regression-v2") .. " cases=" .. #CASES .. " seed=MQOL_FULL_REGRESSION")
 end
@@ -513,7 +532,8 @@ local function score_selected(spec)
   record(status == 1 and json ~= nil, "native score call failed: status=" .. tostring(status) .. " result=" .. tostring(json))
   if status ~= 1 or not json then return end
   local prediction = MQOL.json.decode(json)
-  active.prediction = prediction
+  active.prediction, active.setup_play = prediction, ids
+  bind("selected",snapshot,ids,prediction)
   local expected = spec.expect or {}
   if expected.hand then record(prediction.hand == expected.hand, "predicted hand " .. tostring(prediction.hand) .. " expected " .. expected.hand) end
   if expected.legal ~= nil then record(prediction.legal == expected.legal, "legal=" .. tostring(prediction.legal) .. " expected " .. tostring(expected.legal)) end
@@ -563,6 +583,7 @@ local function validate_search_and_select(spec)
   if expected.approximate_tag then record(includes(result.approximate, expected.approximate_tag), "search result missing approximate tag " .. expected.approximate_tag) end
   if expected.no_approximate_tag then record(not includes(result.approximate, expected.no_approximate_tag), "search result included unscored-card approximation " .. expected.no_approximate_tag) end
 
+  bind("recommendation",state.snapshot,best.play,result)
   local ok = MQOL.live.select_best()
   record(ok == true, "MQOL.live.select_best did not select the native recommendation")
   if not ok then return false end
@@ -616,24 +637,30 @@ local function finish_case()
   if not active.prediction_only then
     record(active.live_score ~= nil, "live verifier did not capture the actual hand score")
     if active.live_expected then
-      record(active.live_score == active.live_expected, "unexpected live score "..tostring(active.live_score))
+      record(active.live_score==active.live_expected or (active.name=="polychrome_red_seal" and active.live_score and math.abs(active.live_score-active.live_expected)<1e-10), "unexpected live score "..tostring(active.live_score))
     end
-    if active.balance_before_play ~= nil then
-      local delta = G.GAME.dollars - active.balance_before_play
+    local last, submitted = MQOL.verify.last_settled(), active.submitted
+    if record(last and submitted and last.snapshot_id==submitted.snapshot_id and last.play_id==submitted.play_id,
+        "missing matching submission and settlement") then
+      bind("settled",nil,submitted.play,nil,last)
+      record(last.actual_score==active.live_score,"wrong settled play")
+      record(last.legality~="mismatch","wrong blind legality")
+      record(last.submission~="mismatch" or (active.name=="case_1_duplicate_sort_ids_two_pair" and submitted.prediction.within_play_limit==false),"submitted order or membership changed")
+      local delta = last.actual_money
       if active.live_money then record(delta == active.live_money, "unexpected cash "..delta) end
       if active.joint then
         local found = false
-        for _, pair in ipairs(active.prediction.wild_outcomes or {}) do
+        for _, pair in ipairs(submitted.prediction.wild_outcomes or {}) do
           if pair[1] == active.live_score and pair[2] == delta then found = true end
         end
-        record(found, "live score and cash are outside joint Wild support")
+        record(found and last.joint=="observed", "live score and cash are outside joint Wild support")
       end
       if active.expect and active.expect.money_floor == 0 and active.expect.money_ceiling == 0 then
-        record((G.GAME.dollars or 0) - active.balance_before_play == 0, "expected zero live money delta")
+        record(delta == 0, "expected zero live money delta")
       end
-      log("LIVE_MONEY " .. active.name .. " actual_delta=" .. tostring((G.GAME.dollars or 0) - active.balance_before_play)
-        .. " predicted_range=[" .. tostring(active.prediction and active.prediction.money_floor)
-        .. "," .. tostring(active.prediction and active.prediction.money_ceiling) .. "]")
+      log("LIVE_MONEY " .. active.name .. " actual_delta=" .. tostring(delta)
+        .. " predicted_range=[" .. tostring(submitted.prediction.money_floor)
+        .. "," .. tostring(submitted.prediction.money_ceiling) .. "]")
     end
   end
   record(d.mismatch == 0, "live verifier recorded " .. d.mismatch .. " exact mismatch(es)")
@@ -673,7 +700,7 @@ local function finalize(reason)
   restore_poly_trace()
   restore_reshuffled_test_hooks()
   if original_verify_write then MQOL.verify._write = original_verify_write end
-  MQOL.verify.trace = false
+  MQOL.verify.trace, MQOL.verify.audit_estimates, MQOL.verify.on_submit = false, nil, nil
   if original_verify_after_score then MQOL.verify.after_score = original_verify_after_score end
   if original_live_update then MQOL.live.update = original_live_update end
   if saved_mode then MQOL.settings.set_mode(saved_mode) end

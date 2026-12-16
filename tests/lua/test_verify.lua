@@ -381,6 +381,35 @@ function tests.hidden_identity_is_separate()
 end
 
 local failed = 0
+function tests.submit_binding_survives_order_change()
+  setup(MONEY_JSON)
+  local a,b=G.hand.cards[1],G.hand.cards[2]
+  G.hand.highlighted={a,b}
+  local setup_ids=MQOL.snapshot.selected_ids()
+  G.hand.cards={b,a}
+  local submission
+  MQOL.verify.on_submit=function(e) submission=e end
+  MQOL.verify.before_play()
+  assert(submission.play[1]==setup_ids[2])
+  MQOL.verify.observe({initial_scoring_step=true,full_hand={b,a},scoring_hand={b,a}})
+  MQOL.verify.after_score(64)
+  G.STATE=G.STATES.NEW_ROUND
+  G.GAME.dollars=G.GAME.dollars+3
+  MQOL.verify.tick()
+  local last=MQOL.verify.last_settled()
+  assert(last.snapshot_id==submission.snapshot_id and last.actual_money==3)
+  assert(last.submission=="match" and last.legality=="match")
+end
+
+function tests.legality_independent_of_zero_score()
+  setup('{"expected":0,"legal":true}')
+  G.hand.highlighted={G.hand.cards[1]}
+  MQOL.verify.before_play()
+  MQOL.verify.observe({debuffed_hand=true,full_hand={G.hand.cards[2]}})
+  MQOL.verify.after_score(0)
+  local d=MQOL.verify.diagnostics()
+  assert(d.legality.mismatch==1 and d.submission.mismatch==1 and d.score.match==1)
+end
 local names = {}
 for name in pairs(tests) do names[#names + 1] = name end
 table.sort(names)
