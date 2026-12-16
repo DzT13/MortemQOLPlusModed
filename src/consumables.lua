@@ -74,7 +74,10 @@ local function snapshot_with_mutations(snapshot, mutations_by_id)
 			for _, field in ipairs(mut.__clear or {}) do
 				c[field] = nil
 			end
-			if c.enh ~= card.enh then
+			if c.rank ~= card.rank and mut.nominal==nil then
+        c.nominal,c.value=nil,nil
+      end
+      if c.enh ~= card.enh then
         c.enhancements = c.enh and { c.enh } or {}
         c.enhancement_data = nil
       end
@@ -674,7 +677,7 @@ local SUB_HANDS = {
     ['Two Pair'] = { 'Pair' },
 }
 
-local function planet(snapshot, item, index, play)
+function M.planet(snapshot, item, index, play)
   if not play or not item.hand_type or not snapshot.levels[item.hand_type] then return end
   local copy = snapshot_with_mutations(snapshot, {})
   copy.levels, copy.consumables = {}, {}
@@ -713,6 +716,49 @@ function M.border_snapshot(snapshot, key, target)
   end
 end
 
+-- Conditional consumption effects, kept outside play cash and score.
+-- Random targets and subsequent events are intentionally unresolved.
+local spectral_effects = {
+  c_grim={"enhanced_aces","destroy_one"}, c_familiar={"enhanced_faces","destroy_one"},
+  c_incantation={"enhanced_numbers","destroy_one"}, c_ouija={"shared_rank","hand_size"},
+  c_ankh={"copy_joker","destroy_other_jokers"}, c_hex={"polychrome","destroy_other_jokers"},
+  c_ectoplasm={"negative","hand_size"}, c_wraith={"create_joker","zero_cash"},
+  c_immolate={"dollars","destroy_cards"},
+}
+function M.spectral_effects(snapshot)
+  local r=snapshot.reshuffled or {}
+  local rt=r.runtime or {}
+  local clean=(rt.flags or {}).spectral_no_negatives
+  local out={}
+  if not r.enabled then return out end
+  for i,item in ipairs(snapshot.consumables or {}) do
+    local k=item.key
+    local spec=spectral_effects[k]
+    if spec or borders[k] then
+      local v={index=i,key=k,confidence="conditional",action=borders[k] or spec[1]}
+      if borders[k] then
+        v.requires_highlighted=1
+      elseif not clean then
+        v.downside=spec[2]
+      end
+      local n,limit=#snapshot.jokers,rt.joker_limit
+      if k=="c_ankh" and limit then
+        v.eligible=n>0 and ((clean and n<limit) or (not clean and limit>1))
+      elseif k=="c_wraith" and limit then
+        v.eligible=n<limit
+        if not clean then v.cash_if_unchanged=-(snapshot.round.dollars or 0) end
+      elseif k=="c_immolate" then
+        v.dollars=item.dollars
+        if not clean then v.destroy_up_to=item.destroy end
+      elseif k=="c_hex" or k=="c_ectoplasm" then
+        v.eligible=item.edition_target
+      end
+      out[#out+1]=v
+    end
+  end
+  return out
+end
+
 function M.evaluate(snapshot, result, plan)
 	if not MQOL.settings.consumables_enabled() then return nil end
 	if not MQOL.bridge.available() then return nil end
@@ -733,7 +779,7 @@ function M.evaluate(snapshot, result, plan)
 	for index, item in ipairs(consumables) do
 		local key = item and item.key or ""
 		local spec = OFFICIAL_TAROTS[key]
-    local sim = planet(snapshot, item, index, best_play)
+    local sim = M.planet(snapshot, item, index, best_play)
     if sim then candidates[#candidates+1] = sim end
 		if spec and not seen_keys[key] then
 			seen_keys[key] = true

@@ -275,6 +275,7 @@ local function reshuffled_data(game)
     runtime = {
       version = mod and mod.version, smods = smods and smods.version, game = G.VERSION,
       flags = sanitize(flags, {}, 0), stake = game.stake, hand_order = sanitize(G.handlist, {}, 0),
+      joker_limit = G.jokers and G.jokers.config and G.jokers.config.card_limit,
       blind_mult = starting.ante_scaling, added_rarity = game.brs_added_rarity,
       deck_rarity = game.brs_deck_item_rarity, shop_cost_mult = game.brs_shop_cost_mult,
       shop_ban = game.brs_ban_shop, only_packs = game.brs_only_packs,
@@ -381,6 +382,9 @@ function M.build()
       local ability = card.ability or {}
       return { key = card.config and card.config.center and card.config.center.key or "",
         hand_type = ability.set == "Planet" and ability.hand_type or nil,
+        dollars = type(ability.extra)=="table" and number_or(ability.extra.dollars,nil) or nil,
+        destroy = type(ability.extra)=="table" and number_or(ability.extra.destroy,nil) or nil,
+        edition_target = type(card.eligible_editionless_jokers)=="table" and next(card.eligible_editionless_jokers)~=nil,
         selection_limit = ability.max_highlighted }
     end),
     lobby = in_lobby(),

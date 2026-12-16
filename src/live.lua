@@ -134,6 +134,7 @@ local function refresh_tactics()
 		end
 	end
 
+	if plan then plan.spectrals = MQOL.consumables.spectral_effects(state.snapshot) end
 	state.plan = plan
 	state.discard = MQOL.discard.evaluate(state.snapshot, state.result, plan)
 	state.consumable = MQOL.consumables.evaluate(state.snapshot, state.result, plan)

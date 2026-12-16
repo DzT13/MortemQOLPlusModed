@@ -50,9 +50,25 @@ SMODS={current_mod={},version="26.1002.0",Mods={balatro_reshuffled={version="0.3
   Edition={take_ownership=function(_,k,v) ed[k]=v end},
   has_enhancement=function(c,k) return c.config.center.key==k end,
   pseudorandom_probability=function(_,key,n,d) prob={key,n,d}; return roll end}
+local jokers,planets,borders,spectrals={},{},{},{}
+SMODS.Atlas,SMODS.Tag,SMODS.DrawStep=function() end,function() end,function() end
+SMODS.Planet=function(def) planets[def.key]=def end
+SMODS.Joker={take_ownership=function(_,k,v) jokers[k]=v end}
+SMODS.Consumable=setmetatable({take_ownership=function(_,k,v) spectrals[k]=v end},
+  {__call=function(_,def) borders[def.key]=def end})
+function level_up_hand(_,k,_,amount)
+  local h=G.GAME.hands[k]
+  h.level=h.level+amount
+end
+function copy_card(c)
+  local copy=copy_table(c)
+  copy.add_to_deck,copy.start_materialize=function() end,function() end
+  return copy
+end
 load("deck_modifier_data")
 fresh()
-for _,m in ipairs({"base_values","item_rarity","deck_run_rules","win_bonus_effects","sticker_effects","secret_deck_mechanics"}) do load(m) end
+for _,m in ipairs({"sticker_effects","item_rarity","deck_run_rules","win_bonus_effects","base_values",
+  "new_planets","joker_tweaks","spectral_no_negatives","secret_borders","secret_content","secret_deck_mechanics"}) do load(m) end
 assert(#BRS.WIN_BONUSES==96)
 local function run(deck,i)
   fresh()
@@ -197,6 +213,121 @@ for stake,v in pairs({white={"chips",5},red={"mult",1},green={"dollars",1},purpl
     assert(sticker:calculate(j,ctx)[v[1]]==v[2])
   end
 end
+-- Compare Planet targets and one-level propagation with the registered callbacks.
+local tactics=dofile("src/consumables.lua")
+local compared=0
+for _,def in pairs(planets) do
+  local hand=def.config.hand_type
+  G.GAME.hands=setmetatable({}, {__index=function(t,k)
+    rawset(t,k,{level=1,mult=1,chips=5,l_mult=1,l_chips=10})
+    return t[k]
+  end})
+  local s=MQOL.snapshot.build()
+  level_up_hand({ability={set="Planet"}},hand,false,1)
+  for k in pairs(G.GAME.hands) do s.levels[k]={level=1,mult=1,chips=5,l_mult=1,l_chips=10} end
+  local item={key="c_brs_"..def.key,hand_type=hand}
+  s.consumables={item}
+  local sim=tactics.planet(s,item,1,{1})
+  for k,v in pairs(G.GAME.hands) do assert(sim.snapshot.levels[k].level==v.level,k) end
+  compared=compared+1
+end
+assert(compared==9)
+assert(jokers.j_hiker.config.extra==2 and not SMODS.showman("j_joker"))
+local j=fake.joker(75,"j_stone",{stone_tally=3,extra=0.1})
+assert(jokers.j_stone:calculate(j,{joker_main=true}).x_chips==1.3)
+run("b_brs_steel",1)
+local c=G.hand.cards[1]
+c.juice_up=function() end
+c.ability.brs_border="brs_secured"
+assert(BRS.steel_mod_change_blocked(c,"border","brs_infected"))
+assert(not BRS.steel_mod_change_blocked(c,"seal","Gold"))
+c.seal="Gold"
+assert(BRS.steel_mod_change_blocked(c,"seal","Red"))
+function delay() end
+function play_sound() end
+function card_eval_status_text() end
+function playing_card_joker_effects() end
+G.C.SECONDARY_SET={}
+local events={}
+G.E_MANAGER.add_event=function(_,e) events[#events+1]=e.func end
+local function drain()
+  for _,fn in ipairs(events) do fn() end
+  events={}
+end
+local count=0
+for k,v in pairs(borders) do
+  c.ability.brs_border="brs_secured"
+  G.hand.highlighted={c}
+  assert(v:can_use(c))
+  local s=MQOL.snapshot.build()
+  local sim=tactics.border_snapshot(s,"c_brs_"..k,s.hand[1].id)
+  v:use(c)
+  drain()
+  assert(BRS.get_border(c)==sim.hand[1].border and #G.hand.highlighted==0)
+  assert(G.GAME.brs_lock_card_mods and not BRS.secured_mod_allowed())
+  count=count+1
+end
+assert(count==4)
+-- Synthetic copy_card deliberately inherits both numeric identity hints.
+c.ability.brs_border="brs_mirrored"
+G.deck.config={card_limit=1}
+G.deck.emplace=function(_,copy) assert(copy~=c) end
+G.play.cards={c}
+local ctx={after=true,full_hand={c}}
+BRS.Borders.brs_mirrored:calculate(c,ctx)
+drain()
+local copy=assert(G.playing_cards[1])
+assert(copy.ID==c.ID and copy.sort_id==c.sort_id and not BRS.get_border(copy))
+assert(MQOL.snapshot.id(c)~=MQOL.snapshot.id(copy))
+c.ability.brs_border="brs_repeating"
+assert(BRS.Borders.brs_repeating:calculate(c,ctx))
+assert(c.ability.brs_return_to_hand)
+c.ability.brs_border="brs_secured"
+assert(Card.shatter(c)==false)
+-- Negative-free Immolate calls ease_dollars with its visible ability amount.
+local paid
+function ease_dollars(amount) paid=amount end
+local immolate={ability={extra={dollars=17,destroy=5}},juice_up=function() end}
+spectrals.immolate:use(immolate)
+assert(paid==17 and #events==1)
+G.jokers.config={card_limit=1}
+G.jokers.cards={j}
+assert(not spectrals.ankh:can_use({}) and not spectrals.wraith:can_use({}))
+G.jokers.config.card_limit=2
+assert(spectrals.ankh:can_use({}) and spectrals.wraith:can_use({}))
+assert(not spectrals.hex:can_use({}) and spectrals.ectoplasm:can_use({eligible_editionless_jokers={j}}))
+print("Nine Planets, four border Spectrals, Mirrored copy, Repeating, Secured and modified Spectral controls passed")
+G.consumeables.cards={{config={center={key="c_immolate"}},ability=immolate.ability},
+  {config={center={key="c_ankh"}},ability={}}}
+local preview=tactics.spectral_effects(MQOL.snapshot.build())
+assert(preview[1].dollars==paid and not preview[1].downside and preview[2].eligible)
+profile.brs.disabled_upgrades["b_ghost|stake_purple"]=true
+preview=tactics.spectral_effects(MQOL.snapshot.build())
+assert(preview[1].destroy_up_to==5 and preview[2].downside=="destroy_other_jokers")
+load("persistent_deck")
+run("b_red",1)
+G.GAME.hands.Pair.s_chips,G.GAME.hands.Pair.s_mult=10,2
+G.GAME.seeded=true
+local control={pb=13,b="brs_repeating"}
+profile.brs.decks={b_red={cards={control,control},hands={Pair={level=3}}}}
+G.deck=nil
+function card_from_control()
+  local x=fake.card(336831,7,"Diamonds")
+  x.remove=function() end
+  table.insert(G.playing_cards,x)
+end
+assert(BRS.is_persistent_progress_locked())
+local old
+for _=1,2 do
+  BRS.load_persistent_deck_into_run()
+  G.hand.cards=G.playing_cards
+  local snap=MQOL.snapshot.build()
+  local a,b=unpack(snap.hand)
+  assert(a.id~=b.id and a.id~=old and a.perma.bonus==13 and b.border=="brs_repeating")
+  assert(snap.levels.Pair.level==3 and snap.levels.Pair.chips==40 and snap.levels.Pair.mult==4)
+  old=a.id
+end
+print("Persistent reconstruction, duplicate numeric hints and restored levels passed")
 native.cleanup(tmp)
 local data=table.concat(rows,"\n").."\n"
 local path="docs/progression.jsonl"
