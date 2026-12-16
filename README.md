@@ -74,9 +74,11 @@ Hover over the label for the reason. It appears when the result cannot be exact:
 
 ### Balatro: Reshuffled compatibility
 
+The current draft uses stable per-object card handles, checks the actual submitted play and models Polychrome effects at collection and application. The [latest replay](docs/PARITY_VALIDATION.md) resolves the seven captured score differences offline. The cause of repeated objects or IDs in hand 829 still needs a movement trace. The [96-row matrix](docs/progression.jsonl) covers all decks, stakes and permanent rewards. Shop optimization, future removals and arbitrary mod callbacks remain outside certified scoring.
+
 **Development branch. Windows replay pending for the updated DLL.** The 0.3.2 soak fixes preserve the natural suit of a debuffed Wild, correct held-card checks for Blackboard and separate delayed Wild cash from Bull and Bootstraps. The offline replay matches hand names and scoring order on all 43 visible plays. One hidden play stays unsupported. The [Windows test guide](docs/PARITY_VALIDATION.md#windows-staging-and-execution) covers ten focused controls and a 1,000-hand soak on disposable profile 3.
 
-The calculator uses separate play and discard limits, tests legal Wild bonus combinations, replays selected Gold sticker contexts and evaluates held Planets with the native engine. The discard advisor can recognize one-card draws to extended hands. Search may stop at a budget. Money mode ranks immediate cash only. See [validation, limitations and local replay](docs/PARITY_VALIDATION.md).
+The calculator uses separate play and discard limits, tests legal Wild bonus combinations, replays selected Gold sticker contexts and evaluates held Planets with the native engine. The discard advisor can estimate one- and two-card draws to extended hands. Search may stop at a budget. Money mode ranks immediate cash only. See [validation, limitations and local replay](docs/PARITY_VALIDATION.md).
 
 The calculator automatically detects Balatro: Reshuffled through its BRS runtime API. No profile toggle is required: without Reshuffled, the engine uses the original Vanilla rules. In Reshuffled runs it reads the live poker-hand levels and current run modifiers, evaluates the nine added poker hands (including six- and seven-card hands), and applies supported changes to Stone, Glass, Steel, Bonus and Mult cards, Stone Joker, card/Joker editions, enhancement retriggers, and stake stickers.
 
@@ -179,6 +181,8 @@ Pasa el cursor por la etiqueta para ver el motivo. Aparece cuando el resultado n
 - cualquier lobby multijugador
 
 ### Compatibilidad con Balatro: Reshuffled
+
+El borrador distingue copias por objeto, verifica la jugada enviada y calcula Policromo en dos fases. Las siete diferencias de puntuación se reproducen correctamente en las pruebas locales. La [matriz](docs/progression.jsonl) incluye las 96 combinaciones de baraja y apuesta. Falta confirmar la causa de los identificadores repetidos en la mano 829 y validar la nueva DLL en Windows.
 
 **Rama de desarrollo pendiente de validación en Windows.** Se conserva el palo natural del comodín debilitado, se corrige Pizarra y se separa el pago diferido del comodín del saldo que usan Toro y Botas. La repetición local coincide en el tipo de mano y el orden de las cartas puntuadas en las 43 jugadas visibles. La jugada con cartas ocultas queda sin evaluar. Se usan límites separados para jugar y descartar. Se evalúan combinaciones válidas de comodines, algunas repeticiones doradas, Planetas y descartes de una carta para manos ampliadas. El modo Dinero solo considera ingresos inmediatos. La búsqueda tiene un límite de cálculo. [Pruebas y limitaciones](docs/PARITY_VALIDATION.md).
 

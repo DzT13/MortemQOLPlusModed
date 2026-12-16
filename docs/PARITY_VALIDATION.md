@@ -2,6 +2,41 @@
 
 **Merge and release blocked pending live Windows validation.** The Linux tests and cross-build succeeded. No Balatro executable, trusted game installation or player profile was available. The candidate has no live pass count. Earlier logs are reference observations only.
 
+## Windows evidence at 193feac and current offline replay
+
+The [update archive](https://github.com/DzT13/MortemQOLPlusModed/tree/dddfa2196019f668f22f9fd4f31b68ac20b3c67f/debug/soak-test-update) came from `193feac4ac4d0566a88a239dadd1d822ca90102a`, Windows DLL SHA-256 `a3786ba936f4cbac6250b565d76d0165516264a643f068b8c4e5e3fb8f1ed234`, Balatro 1.0.1o-FULL, Lovely 0.10.0, Steamodded 26.1002.0, Reshuffled 0.3.2 and soak seed 2731. The archive was extracted and checked for ZIP errors. With that Git object available, `python3 tools/import_update.py` reproduces [the retained inputs](../engine/tests/live_193). The full archive remains on the debug branch. No game source or player save is needed for offline tests.
+
+| Historical Windows run | Evidence |
+|---|---|
+| Regression, parity, Polychrome, overnight | 53/53, 20/20, 4/4 and 3/3 completed. Zero overnight mismatches |
+| Focused | 8/10 passed. Ox failed the selected joint assertion. Red Seal failed the live score assertion |
+| Soak | 828/1,000 settled across 136 runs. 1,066 matches, 590 approximate comparisons, zero deterministic mismatches. Six unsupported score disagreements. Hand 829 stopped before submission |
+| Exposure | 150 Jokers, 32 combinations across four decks, eight stickers and four borders. These counts do not measure callback activation |
+| Timing | Mean and peak frame 4.24 and 40.79 ms. Mean and peak search start-to-poll 170.53 and 4,924.64 ms |
+
+### What changed after that run
+
+* **Identity.** Run 136, Black Deck, Blue Stake, The Club. Both the error and last search record have 14 entries with 11 unique IDs. The attempted order was 336916, 336851, 336831, 336831, 336956, 336761. D7 336831, S3 336941 and H2 336871 each occur twice with identical serialized fields. The old search diagnostic captured the runner's selection snapshot. Error capture followed restoration of the reward overlay, explaining why the two records can have different flags. Neither proves Lua object identity. Rust rejects both archived inputs. Lua tests and FFI cover distinct copies, reloads, legacy sort collisions, ambiguous references, stale selection, and six/seven-card search. Repeating and delayed duplicate insertions remain hypotheses. The legality assertion still stops the session.
+* **Ox.** The five-card setup put Stone first. Submission recorded 2276, 2281, 2286, 2291, 2271 with Stone last, plus held QH 1398, TH 1403 and 9C 1248. The old focused assertion compared settlement with the setup prediction made before a 0.8 second wait. The verifier captured a fresh prediction on submission. Only the submitted snapshot survives in full. Rotating Stone alone while keeping even the extra held cards fixed reproduces both predictions below. The evidence isolates a sufficient order change. It cannot identify the callback that moved the card or prove all other fields stayed fixed.
+* **Joint support.** Seltzer repeats both Gold Seal and Wild evaluations. Starting from $34, two buffered $3 seals give Bull $40 to read. A delayed $3 Wild payout produces +$9 at settlement. Chips are `(35 + 2 × (8 + 7 + 4 + 2 + 5)) × 4 + 80 + 50 = 478`. The logged effect sequence supports Mult 22 → 55 → 137.5 → 147.5 → 221.25. The result is 105757.5. A repeated key advances its own state. Four equally weighted choices per callback give a useful model of possible sequences. Their joint frequency and independence remain unverified. No envelope was widened.
+
+| Ox replay | Floor | Mean | Ceiling | Cash | Paths matching score and cash |
+|---|---:|---:|---:|---:|---:|
+| Stone first | 10626 | 51361.17333984375 | 415078.125 | 6–18 | 0/256 |
+| Stone last | 15774 | 89046.15087890625 | 616171.875 | 6–18 | 4/256 |
+
+**Polychrome.** The old expected value always selected ordinary multiplication. At collection Mult 1, zero delta returns ×1.5, applied at 5 to reach 7.5. On the repeat, collection at 7.5 returns +13.039595906444. It applies at 11.5. The 27 chips give 662.56908947398. [The replay](../engine/tests/live_update.rs) checks ordered identities, hand, limits, legality, 16 score records and 10 settlements. All seven previously discrepant scores now agree within numerical tolerance. The six unsupported records contain score observations only. Global Mult and foreign hooks remain unsupported for general certification.
+
+| Case | Relevant scoring context | Old point estimate | Observed and replayed |
+|---|---|---:|---:|
+| Focused Red Seal | Mult Ace, retrigger | 465.75 | 662.56908947398 |
+| 195 | Held Steel, post-Cavendish | 128.25 | 106.363448015713 |
+| 253 | Mult Ace, Purple Seal | 2574 | 1936.6173157302032 |
+| 445 | Glass Ace, Red Seal | 9216 | 5978.667127742703 |
+| 580 | Two Pair, Glass Two | 2256 | 1581.872149726142 |
+| 623 | Mult Queen and Stone | 11610 | 8096.2236636408625 |
+| 805 | Stuntman with Orange sticker, post-Joker | 2236.53375 | 2052.4786284576717 |
+
 ## Provenance
 
 | Dependency | Revision used |
@@ -46,7 +81,7 @@ The old fixture named `wild_card_money_bound_reaches_bull` retains its input and
 
 ## Offline results
 
-Linux x86-64 passed formatting, Clippy with warnings denied, 358 Rust tests (346 before this change), Linux release build and Windows GNU x86-64 cross-build. All 14 LuaJIT scripts passed, including native FFI, bridge, end to end, 39 verifier tests, 42 tactical tests and a mocked soak lifecycle. The fixture script checks 83 predictions, comprising the original 73 plus 10 focused controls. It does not run the game. Windows and macOS CI are separate.
+Linux x86-64 passed formatting, Clippy with warnings denied, 363 Rust tests, Linux release build and Windows GNU x86-64 cross-build. All 16 LuaJIT scripts passed, including native FFI, bridge, end to end, 41 verifier tests, 45 tactical tests, 1,000 synthetic settlements and a separate 96-row mock matrix. The fixture script checks 83 predictions, comprising the original 73 plus 10 focused controls. It does not run the game. Windows and macOS CI are separate.
 
 Run from the checkout root with LuaJIT on PATH and the clean pinned checkouts in sibling directories.
 
@@ -57,25 +92,25 @@ for t in tests/lua/test_*.lua; do
   [ "$t" = tests/lua/test_ffi.lua ] || luajit "$t" engine/target/release/ || exit 1
 done
 luajit tests/source_parity.lua engine/target/release ../resh ../smods
+luajit tests/progression.lua engine/target/release ../resh
 python3 tools/inventory.py ../resh
+(cd engine && cargo build --release --target x86_64-pc-windows-gnu)
 ```
 
 The source harness executes upstream Wild choices at controlled pool midpoints for 64 ordered paths, 17 straight sequences and 18 flush-family checks. All matched. The flush tests stub Card methods and run the pinned Steamodded final scoring pass with no optional modifiers. Caller arguments, ordered identities and evaluator behavior are checked. The base game's Card implementation is unavailable here.
 
 ## Performance
 
-Linux release searches on the same machine. The baseline used e0f8550 with the identical benchmark drivers. Short timings vary across runs. The regular and extended drivers use eight cards and five Jokers. The Wild driver uses three Wilds among six Hearts. Its second scenario replaces Bull with Seltzer.
+Linux release medians of three full searches on the same host. The eight-card, five-Joker driver took 27.41 ms ordinary and 31.70 ms extended, compared with 26.53 and 30.27 ms on 193feac. The respective single Blueprint runs were 25.16 and 29.41 ms, Money runs 29.27 and 31.03 ms. Timing varies between runs.
 
-| Scenario | Earlier ms | Candidate ms |
+| Six Hearts, three Wilds | Bull ms | Seltzer ms |
 |---|---:|---:|
-| Ordinary median of three | 57.34 | 26.53 |
-| Seven-card limit median of three | 75.88 | 30.27 |
-| Ordinary Blueprint single run | 54.47 | 29.22 |
-| Extended Blueprint single run | 73.45 | 28.20 |
-| Ordinary Money single run | 59.20 | 37.97 |
-| Extended Money single run | 73.28 | 30.16 |
-| Wild and Bull median of three | 44.96 | 39.24 |
-| Wild and Seltzer median of three | 266.19 | 219.27 |
+| 193feac, one pick | 39.24 | 219.27 |
+| Before caching dispatch in this revision, one pick | 35.45 | 224.60 |
+| After caching, one pick | 32.06 | 189.75 |
+| After caching, two picks | 75.70 | 129.89 |
+
+`score.rs::Evaluation` shares immutable copy resolution, Oops count and initial Joker values across branches of one order. Mutable state resets on each branch. Both two-pick runs hit the order budget. Both Seltzer runs hit the separate Wild path cap. This explains why duration alone cannot compare quality. At most 32,768 selections enter stage one. Each order phase budgets 200,000 weighted evaluations. The charge estimates Wild branching including Red seals, and can undercount other repetitions. Above six Jokers the search hill climbs. Card permutations cover up to 32 leading plays. Each Space level and mode uses up to 256 Wild paths. Search remains heuristic, including when the Joker phase is exhaustive. The returned status distinguishes pending and budget-limited searches. The archived 4.9 second peak lacks a complete request and timing breakdown. Check the new bindings and timing logs on Windows.
 
 Run `cargo run --release --example bench`, `cargo run --release --example bench -- --extended` and `cargo run --release --example soak_bench` in engine. Search reuses detection across Joker orders. It still simulates up to 256 Wild paths per mode per Space level. Retrigger-heavy searches can sample paths. Search timings exclude live frame delays.
 
@@ -101,6 +136,9 @@ function Invoke-MortemReplay([string]$Suite) {
     Start-Process -FilePath $game -WorkingDirectory (Split-Path $game) -Wait
     Move-Item -LiteralPath $stage -Destination (Join-Path $archive $Suite)
 }
+$env:MQOL_PROFILE = 'mixed'
+$env:MQOL_MATRIX = '0'
+$env:MQOL_TRACE = '0'
 Invoke-MortemReplay focused
 ```
 
@@ -118,23 +156,45 @@ $env:MQOL_SECONDS = '0'
 Invoke-MortemReplay soak
 ```
 
-Check regression-replay-v2 (53), parity (20), polychrome-probe-v2 (4) and overnight-replay (3) under MortemQOLPlus. Require completion with no failed assertions. Preserve the marker, autoplay.log, observations and diagnostic JSONL files wherever present. Compare POLY_EFFECT with APPLIED and check actual score and cash. Staging refuses to overwrite an existing directory. Use a new archive directory before rerunning the same suite. The cross-built PE DLL tested for packaging here has SHA-256 `b88be965cb6f14fee41ba68227ca4b71022a6b3c5d557fc86d8da951a13b9e98`. A local rebuild will have its own identity. Test the exact candidate intended for distribution.
+Check regression-replay-v2 (53), parity (20), polychrome-probe-v2 (4) and overnight-replay (3) under MortemQOLPlus. Require completion with no failed assertions. Preserve the marker, autoplay.log, observations and diagnostic JSONL files wherever present. Compare POLY_EFFECT with APPLIED and check actual score and cash. Staging refuses to overwrite an existing directory. Use a new archive directory before rerunning the same suite. The cross-built PE DLL tested for packaging here has SHA-256 `13235f85e1a907b22e238464e1e3d12d33ed7aba80ce1770f857b280f646fda8`. A local rebuild will have its own identity. Test the exact candidate intended for distribution.
 
 ### Soak controls and evidence
 
 * Default 1,000 settled hands. Set MQOL_HANDS to 5000 or 10000 for stress runs. Zero disables a target. At least one of hands, completed runs or active seconds must be positive. A run target stops before starting the next run. An in-flight play drains first. Hold by creating `$save\MortemQOLPlus\hold` and resume by removing it. Clear old menu, restart, scenarios and money switches before starting. Launch directly from this shell so the game inherits the variables.
-* Each session writes to `MortemQOLPlus/soak/<UTC>-<seed>[-suffix]/`. The runner selects profile 3, alternates Win Now and Money, samples four decks and eight stakes, overlays a subset of real toggle entries without saving unlocks, uses registered borders and stake stickers, and requests up to the actual play limit. Verify actual deck, stake, play and discard limits, six/seven-card plays and effect coverage. Selected or held counts establish exposure only.
+* Each session writes to `MortemQOLPlus/soak/<UTC>-<seed>[-suffix]/`. The runner selects profile 3, alternates Win Now and Money, samples all twelve decks and eight stakes, overlays a subset of real toggle entries without saving unlocks, uses registered borders and stake stickers, and requests up to the actual play limit. Verify actual deck, stake, play and discard limits, six/seven-card plays and effect coverage. Selected or held counts establish exposure only.
 * Keep summary.json, COMPLETE, autoplay.log, runs.jsonl, plays.jsonl and every diagnostic. COMPLETE means the target was reached. Inspect errors, diagnostics, missing observations, advice legality, safe fallback and budget hits separately. An interrupted or unsettled play must not produce a success marker. The summary records the checkout revision at staging, staged DLL hash, mod versions, seed, counters, measured frame times and elapsed search start-to-poll times. Independently record the loader version and confirm a clean build at that revision. The seed reproduces the test generator given the same event sequence. It cannot guarantee identical game outcomes.
 * Join verifier rows by play_id. verify_hand.jsonl records wrong names or ordered scoring lists independently. verify.jsonl holds deterministic errors or certified-range violations. verify_approximate.jsonl records estimate misses, including impossible modeled pairs inside both marginal intervals. unsupported.jsonl captures unsupported estimate differences during soak. search.jsonl includes failed or unavailable advice. Hidden information and unobserved transitions have separate counters. Legacy totals count comparisons. Estimated ranges now count as approximate, so the historic percentages are not directly comparable.
 * The previous runner compared a serialized RNG table on the first frame outside HAND_PLAYED. That can happen before entry. Zero changes cannot establish an absence of rolls. The new test-only observer counts forwarded pseudorandom calls from submission through settlement, without examining arguments, values or hidden state. Calls can include other mods and miss local aliases. It measures activity, not random-state changes.
 
+### Matrix and diagnostics
+
+In the same isolated PowerShell session run a second soak with a fresh archive destination. The matrix requests eight sequential stakes for each deck and restarts after one settled play. An actual deck/stake disagreement or missing row is an error. For the full 96, leave run/time stops at zero.
+
+```powershell
+$archive = Join-Path $save ('MortemMatrix-' + (Get-Date -Format yyyyMMdd-HHmmss))
+New-Item -ItemType Directory -Path $archive
+$env:MQOL_MATRIX = '1'
+$env:MQOL_PROFILE = 'baseline'
+$env:MQOL_TRACE = '1'
+Invoke-MortemReplay soak
+$env:MQOL_MATRIX = '0'
+$env:MQOL_TRACE = '0'
+$env:MQOL_PROFILE = 'mixed'
+```
+
+Use a fresh archive destination for each repeat. Choose `baseline` for no reward overlay entries, `mixed` for random enabled entries, `all` for every entry, `secret` for random secret decks, `stickers` or `borders` for forced fixture generation, `extended` for both size rewards, and `mixed_effects` for combined stress. Matrix mode overrides deck choice and the hand target. The overlays never grant saved wins. The fixture driver changes cards, blind, counters and target for stress and can encounter blocked plays. A missing winning recommendation under Psychic with fewer than five cards is logged separately from an invalid selection. The runner checks advice and actual selection separately.
+
+Preserve `bindings.jsonl`, `submitted.jsonl` in soak, `events.jsonl`, `verify_legality.jsonl`, `unsupported.jsonl` and any `error.jsonl`. The focused suite puts selection, recommendation when requested, submission and settlement in bindings. Compare stage snapshots by case or session and hand index, then join by play_id and snapshot_id. Each snapshot carries configuration and rules. Build hashes are in the bindings or session summary. Check the selected and submitted predictions independently whenever card or Joker order changes. The setup floor of 10626 and the submitted joint assertion are separate gates. The historical over-limit fixture remains a reported selection violation. Trace activation counts reflect observed nonempty callback returns or scheduled effects. They cannot guarantee a delayed payout or destruction completed. Baseline movement logs remain on. MQOL_TRACE adds scoring callbacks, global and applied Mult, repeats, effect values, visible dollars and buffer. Detailed logging can affect frame times.
+
+For the movement control run `luajit tests/lua/test_trace.lua` and `luajit tests/progression.lua engine/target/release ../resh` in the test checkout. They deliberately copy both numeric hints and simulate a repeated insertion without touching gameplay. In the game use the borders profile with seed 2731 and tracing. Preserve the sequence from the first copy or schedule through actual removals, inserts, highlights, submission, scoring and settlement. A timing race may not recur with the same seed. To resolve the historical cause, supply that trace if duplication recurs, plus the focused bindings and events for Ox, Polychrome and Gold. No proprietary game dump is required.
+
 ## Reproductions and remaining gaps
 
 * **Overnight duplicate IDs.** Run test_parity and overnight. The first two historical logs contain 95 and 4715.71875 from ambiguous sort IDs. The subsequent reference file at debug/overnight-logs, debug/regression-replay-v2-Commit-c1e8472/autoplay.log records 308 and 202.5 for reconstructed unique IDs. The third score was 60.5. Case one deliberately supplies six selected entries with a reported cap of five. within_play_limit is false and scoring is preserved. Search will not recommend it.
-* **Wild search.** Play two Aces and a Wild King without Jokers. A single King has mean (165 + 37.5 + 65 + 15) / 4 = 70.625, beating Pair at 64. A Wild Two preserves the original unscored control. The earlier fixture expected only the baseline. The single-Ace and Bull tests now require both attainable extrema and their means. Run parity for Red seals and multiple cards. Same-key pseudoseed advancement and cross-evaluation independence have not been empirically established. Three Red-sealed Wild cards at two picks exceed the budget. Sample extrema are never certified. Space and Wild use a conditional joint model. Mixed Lucky and other unmodeled chance effects lack a complete joint law.
+* **Wild search.** Play two Aces and a Wild King without Jokers. A single King has mean (165 + 37.5 + 65 + 15) / 4 = 70.625, beating Pair at 64. A Wild Two preserves the original unscored control. The earlier fixture expected only the baseline. The single-Ace and Bull tests now require both attainable extrema and their means. Run parity for Red seals and multiple cards. Owner source findings establish per-key advancement. Cross-evaluation independence has not been established. Three Red-sealed Wild cards at two picks exceed the budget. Sample extrema are never certified. Space and Wild use a conditional joint model. Mixed Lucky and other unmodeled chance effects lack a complete joint law.
 * **Gold.** Run gold_main_poly, gold_blueprint, gold_target, gold_ticket_chad and gold_wee_state. The runner checks live numerical outcomes even though the general engine retains the tag. The trigger gate, no_retrigger, copied state changes, before-phase callbacks and interactions with third-party effects require more traces. Run the focused To Do List and Green Joker controls against the modeled before repeats.
 * **Polychrome.** Run the focused probe with the exponent enabled. Historical callbacks returned 1.5 at global Mult 1 despite power 2, producing 120 versus 400 from accumulator exponentiation. Compare POLY_EFFECT and APPLIED for each owner. The required future global value is absent pre-play. The alternate path is an estimate.
 * **Enhancements and transformations.** Warm the Steamodded cache with a second effective enhancement, then repeat with a cold cache. The calculator reports uncertainty in both cases and uses the cached ordered extras only on a warm cache. Try a Secured enhanced card and Vampire to check whether the failed removal counts. Try a Steel Deck with an empty then occupied enhancement slot. Death copying under locks is conservatively disabled.
 * **Borders and economy.** Play an Infected Glass card alongside a Secured target and a normal card with destroy_dollars enabled. Check survival, target replacements, actual dissolve and payout separately. The transition list is conditional, does not resolve event races or model all random modifiers, and never pays a shatter. Compare a held Gold card with Mime, Red seal and a Green sticker at cashout. The component forecast estimates direct Mime and Red seal repetitions. Copied Mime, changing balances and some deck-side effects remain unresolved. Check Broken Joker destruction, Bloody zero-dollar loss and Death deck removal in separate rounds. Infinite ante is recorded. Alter cinematic state, NANINF victory and external big-number mods are unsupported.
-* **Tactics.** For Three Pair hold AA KK Q 2 and put three Queens among four remaining cards. The one-card draw helper reports three outs. It only enumerates visible hands of size 6–10, one discard and six/seven-card candidate plays. Multi-draw custom targets, arbitrary suit/rank mods, ties in overlapping straight paths, order-dependent state changes and exhaustive consumable optimization remain open. Border Spectrals have a clone helper only. The modified destructive and random Spectrals in spectral_no_negatives.lua do not generate recommendations. Planet advice tests the current best selection, so it can miss a new optimum.
+* **Tactics.** For Three Pair hold AA KK Q 2 and put three Queens among four remaining cards. The one-card draw helper reports three outs. It only enumerates visible hands of size 6–10, one or two discards and six/seven-card candidate plays. Three or more draws into custom targets, arbitrary suit/rank mods, ties in overlapping straight paths, order-dependent state changes and exhaustive consumable optimization remain open. Border Spectrals have a clone helper only. Modified Spectrals have conditional previews only. Planet advice tests the current best selection, so it can miss a new optimum.
 * **Verification.** Status fields separate score, money, hand legality, transitions and search. The legacy chance envelope is still used for some comparisons. No general certified-range claim is made. Capture nonstandard blind callbacks, unknown flags nested in runtime metadata, unsupported Joker state and ambiguous hand order as minimal fixtures before extending coverage.

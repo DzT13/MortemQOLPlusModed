@@ -2,6 +2,11 @@
 
 ## Unreleased / Sin publicar
 
+- Fixed identity collisions, blocked repeated-object advice and bound score and cash comparisons to the submitted order. Replayed the Ox change and seven Polychrome discrepancies from the 193feac Windows archive.
+- Added a 96-row deck and reward inventory, profile comparisons, two-draw estimates, Bloody cash warnings and conditional Spectral effects. Reused Joker dispatch across chance branches.
+- Extended development-only stress testing to twelve decks with matrix mode, activation counters and movement traces. New gameplay verification remains pending.
+- Se corrigieron las colisiones de identidad, el orden de la jugada verificada y el cálculo de Policromo. Se añadieron pruebas de las 96 combinaciones y avisos de saldo para la Baraja Sangrienta. Falta validar el juego en Windows.
+
 - Fixed debuffed Wild suits, held Blackboard checks and Wild payout timing with Bull and Bootstraps. Added 49 archived diagnostics grouped into 44 replay fixtures.
 - Added weighted Wild and Space Joker outcomes, Gold before-effect estimates, cached enhancement ordering and faster Joker order searches. Kept the unknown-version guard.
 - Split verification by hand, scoring order, score and settled cash. Added ten focused controls and a bounded development soak with per-session diagnostics. Windows verification remains pending.
