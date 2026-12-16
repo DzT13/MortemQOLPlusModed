@@ -1,6 +1,6 @@
 -- Exact card/Joker/play fixtures distilled from debug/overnight-run-2026-12-13/verify.jsonl.
 -- legacy_sort_id deliberately preserves the duplicate IDs in the old run. The current
--- snapshot code must identify the newly created objects with their unique Card.ID values.
+-- snapshot code must identify the newly created objects with their unique calculator handles.
 return {
   {
     name = "case_1_duplicate_sort_ids_two_pair",

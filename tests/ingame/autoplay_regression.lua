@@ -481,7 +481,7 @@ local function set_case_state(spec)
       record(got == value, "snapshot effect " .. key .. "=" .. tostring(got) .. " expected " .. tostring(value))
     end
   end
-  record(runtime_duplicates == 0, "duplicate runtime Card.ID values in snapshot: " .. runtime_duplicates)
+  record(runtime_duplicates == 0, "duplicate calculator handles in snapshot: " .. runtime_duplicates)
   if spec.require_sort_collision then record(active.sort_collisions > 0, "fixture did not produce duplicate legacy sort_id values") end
 
   if spec.name:find("polychrome", 1, true) then

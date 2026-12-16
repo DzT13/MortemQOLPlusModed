@@ -110,7 +110,7 @@ local function create_card(spec)
   }, G.hand, true, true)
 
   -- Deliberately reproduce sort_id collisions from the old capture. New snapshots must use
-  -- Card.ID, which is allocated uniquely by Card:init.
+  -- stable calculator handles, even when both upstream numbers collide.
   card.sort_id = spec.legacy_sort_id or card.sort_id
 
   if spec.enh then
