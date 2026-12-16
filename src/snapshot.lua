@@ -116,6 +116,7 @@ local function hand_card(card)
     -- Infected borders can dissolve after scoring and trigger destroy_dollars.
     border = type(ability.brs_border) == "string" and ability.brs_border or nil,
     ed = edition_key(card),
+    edition_x_mult = card.edition and number_or(card.edition.x_mult, nil),
     seal = card.seal,
     secured = is_secured(card),
     perma = {
@@ -140,6 +141,7 @@ local function joker_card(card)
     key = center.key,
     rarity = center.rarity,
     ed = edition_key(card),
+    edition_x_mult = card.edition and number_or(card.edition.x_mult, nil),
     debuff = card.debuff and true or false,
     hidden = false,
     sell = card.sell_cost or 0,

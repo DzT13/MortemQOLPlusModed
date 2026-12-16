@@ -42,7 +42,7 @@ local cases={
     jokers={{key="j_todo_list",stake="gold",ab={to_do_poker_hand="High Card",extra={dollars=4}}}},
     expect={score=16},live_expected=16,live_money=8},
   {name="polychrome_red_seal",cards={c("S_A","m_mult","e_polychrome","Red")},play={1},
-    flags={edition_poly_emult=1.5},jokers={},expect={score=465.75},live_expected=465.75},
+    flags={edition_poly_emult=1.5},jokers={},expect={score=662.5690894739807},live_expected=662.5690894739807},
   {name="polychrome_held_steel",cards={c("S_A","m_mult"),c("H_K","m_steel","e_polychrome")},
     play={1},flags={edition_poly_emult=1.5},jokers={},expect={score=120},live_expected=120},
   {name="polychrome_gold_owner",cards={c("S_A")},play={1},flags={edition_poly_emult=1.5},

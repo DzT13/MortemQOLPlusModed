@@ -643,7 +643,14 @@ fn joker_main(ctx: &mut ScoreCtx, t: usize) {
     }
 }
 
-fn apply_joker_edition(ctx: &mut ScoreCtx, ed: Option<&str>, pre: bool) {
+fn apply_joker_edition(
+    ctx: &mut ScoreCtx,
+    joker: &crate::snapshot::Joker,
+    pre: bool,
+    collected: f64,
+) {
+    let ed = joker.ed.as_deref();
+    let ordinary = joker.edition_x_mult.unwrap_or(1.5);
     let enabled = ctx.s.reshuffled.enabled;
     let foil_xchips = ctx.s.reshuffled.effects.edition_foil_xchips;
     let holo_xmult = ctx.s.reshuffled.effects.edition_holo_xmult;
@@ -667,12 +674,12 @@ fn apply_joker_edition(ctx: &mut ScoreCtx, ed: Option<&str>, pre: bool) {
         (Some("e_holo"), true) => ctx.mult += 10.0,
         (Some("e_polychrome"), false) if enabled => {
             if let Some(power) = poly_emult {
-                ctx.reshuffled_polychrome(power);
+                ctx.reshuffled_polychrome(collected, power, ordinary);
             } else {
-                ctx.mult *= 1.5;
+                ctx.mult *= ordinary;
             }
         }
-        (Some("e_polychrome"), false) => ctx.mult *= 1.5,
+        (Some("e_polychrome"), false) => ctx.mult *= ordinary,
         _ => {}
     }
 }
@@ -699,8 +706,9 @@ pub fn main_phase(ctx: &mut ScoreCtx) {
     for pos in 0..order.len() {
         let index = order[pos];
         let joker = &s.jokers[index];
+        let collected = ctx.mult;
         if !joker.debuff {
-            apply_joker_edition(ctx, joker.ed.as_deref(), true);
+            apply_joker_edition(ctx, joker, true, collected);
         }
         if let Some((t, _)) = resolve(s, order, pos) {
             for _ in 0..evaluations(s, index) {
@@ -720,7 +728,7 @@ pub fn main_phase(ctx: &mut ScoreCtx) {
             }
         }
         if !joker.debuff {
-            apply_joker_edition(ctx, joker.ed.as_deref(), false);
+            apply_joker_edition(ctx, joker, false, collected);
         }
     }
 }

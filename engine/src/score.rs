@@ -18,6 +18,15 @@ pub enum Mode {
     Ceiling,
 }
 
+fn collected_poly(current: f64, g: f64, power: f64, ordinary: f64) -> f64 {
+    let delta = if g > 0.0 { g.powf(power) - g } else { 0.0 };
+    if delta == 0.0 {
+        current * ordinary
+    } else {
+        current + delta
+    }
+}
+
 /// How chance effects resolve during an evaluation.
 pub trait Chance {
     /// The weight of an effect that fires with probability `p`.
@@ -36,17 +45,10 @@ pub trait Chance {
         false
     }
 
-    /// The actual Reshuffled callback reads Lua-global Mult, not our accumulator.
-    /// Default implementation remains deterministic for external Chance providers.
-    fn reshuffled_polychrome(&mut self, mult: &mut f64, power: f64) {
-        if *mult > 0.0 {
-            let raised = mult.powf(power);
-            if raised != *mult {
-                *mult = raised;
-                return;
-            }
-        }
-        *mult *= 1.5;
+    /// SMODS collects an eval's effects before applying any of them. The
+    /// collection-time global and the later accumulator can differ.
+    fn reshuffled_polychrome(&mut self, mult: &mut f64, g: f64, power: f64, ordinary: f64) {
+        *mult = collected_poly(*mult, g, power, ordinary);
     }
 
     fn reshuffled_polychrome_used(&self) -> bool {
@@ -123,27 +125,20 @@ impl Chance for ModeChance {
         self.wild_calls > 0
     }
 
-    fn reshuffled_polychrome(&mut self, mult: &mut f64, power: f64) {
+    fn reshuffled_polychrome(&mut self, mult: &mut f64, g: f64, power: f64, ordinary: f64) {
         self.used = true;
         self.reshuffled_polychrome_used = true;
-        let ordinary = *mult * 1.5;
-        let powered = if *mult > 0.0 {
-            let raised = mult.powf(power);
-            if raised == *mult {
-                ordinary
-            } else {
-                raised
-            }
-        } else {
-            ordinary
-        };
-        // The real callback's Lua-global Mult was 1 in the uploaded replay.
-        // The pre-play snapshot cannot determine that global, so represent
-        // both known branches without inventing a random-event probability.
+        let modeled = collected_poly(*mult, g, power, ordinary);
+        // Preserve the legacy probe's two counterfactuals for diagnostics.
+        // Neither extremum is certified or assigned probability mass.
         *mult = match self.mode {
-            Mode::Floor => ordinary.min(powered),
-            Mode::Expected => ordinary,
-            Mode::Ceiling => ordinary.max(powered),
+            Mode::Expected => modeled,
+            Mode::Floor => {
+                modeled.min(*mult * ordinary).min(collected_poly(*mult, *mult, power, ordinary))
+            }
+            Mode::Ceiling => {
+                modeled.max(*mult * ordinary).max(collected_poly(*mult, *mult, power, ordinary))
+            }
         };
     }
 
@@ -242,8 +237,8 @@ impl ScoreCtx<'_> {
         chance.reshuffled_wild_card(chips, mult, dollars);
     }
 
-    pub fn reshuffled_polychrome(&mut self, power: f64) {
-        self.chance.reshuffled_polychrome(&mut self.mult, power);
+    pub fn reshuffled_polychrome(&mut self, g: f64, power: f64, ordinary: f64) {
+        self.chance.reshuffled_polychrome(&mut self.mult, g, power, ordinary);
     }
 }
 
@@ -425,7 +420,9 @@ fn card_chips(card: &Card, s: &Snapshot) -> f64 {
     }
 }
 
-fn apply_edition(ctx: &mut ScoreCtx, ed: Option<&str>) {
+fn apply_edition(ctx: &mut ScoreCtx, card: &Card, collected: f64) {
+    let ed = card.ed.as_deref();
+    let ordinary = card.edition_x_mult.unwrap_or(1.5);
     let enabled = ctx.s.reshuffled.enabled;
     let foil_xchips = ctx.s.reshuffled.effects.edition_foil_xchips;
     let holo_xmult = ctx.s.reshuffled.effects.edition_holo_xmult;
@@ -456,12 +453,12 @@ fn apply_edition(ctx: &mut ScoreCtx, ed: Option<&str>) {
         Some("e_polychrome") => {
             if enabled {
                 if let Some(power) = poly_emult {
-                    ctx.reshuffled_polychrome(power);
+                    ctx.reshuffled_polychrome(collected, power, ordinary);
                 } else {
-                    ctx.mult *= 1.5;
+                    ctx.mult *= ordinary;
                 }
             } else {
-                ctx.mult *= 1.5;
+                ctx.mult *= ordinary;
             }
         }
         _ => {}
@@ -563,6 +560,7 @@ fn score_played_card(ctx: &mut ScoreCtx, i: usize) {
         + reshuffled_enhancement_repetitions(ctx, &card)
         + jokers::card_repetitions(ctx, i);
     for _ in 0..reps {
+        let collected = ctx.mult;
         ctx.chips += card_chips(&card, ctx.s) + ctx.perma_add[i];
         ctx.mult += card.perma.mult;
         let mut lucky_p = apply_enhancement(ctx, i, &card, card.enh.as_deref());
@@ -572,7 +570,7 @@ fn score_played_card(ctx: &mut ScoreCtx, i: usize) {
         if card.is_seal("Gold") {
             ctx.dollars += 3.0;
         }
-        apply_edition(ctx, card.ed.as_deref());
+        apply_edition(ctx, &card, collected);
         // Each extra is a separate eval after the primary effects, with
         // neither edition nor seal replayed (SMODS better_calc.toml).
         for key in card.extras() {

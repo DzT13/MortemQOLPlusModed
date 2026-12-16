@@ -1123,3 +1123,23 @@ fn known_live_version_does_not_disable_unknown_version_guard() {
         );
     }
 }
+
+#[test]
+fn poly_collects_once_per_card_repetition_and_joker_owner() {
+    let mut v = snap_json("AS AH");
+    v["reshuffled"] = json!({"enabled":true,"effects":{"edition_poly_emult":2}});
+    for c in v["hand"].as_array_mut().unwrap() {
+        c["ed"] = json!("e_polychrome");
+        c["enh"] = json!("m_mult");
+    }
+    // Pair starts at 2. Collect at 2 then 8, add +4 and the delta each time.
+    close(score(&to_snapshot(&v), &[0, 1]).expected, 32. * 68.);
+    v["hand"][0]["edition_x_mult"] = json!(1.25);
+    v["jokers"] = json!([{"id":90,"key":"j_selzer","ab":{"extra":10}}]);
+    let g = 5. * 1.25;
+    close(score(&to_snapshot(&v), &[0]).expected, 27. * (g * g + 4.));
+    v["jokers"] = json!([{"id":90,"key":"j_blueprint","stake":"gold"},
+        {"id":91,"key":"j_joker","ab":{"mult":4},"stake":"gold","ed":"e_polychrome"}]);
+    // Two copied +4 effects, then the owner's two +4 effects and one edition.
+    close(score(&to_snapshot(&v), &[0]).expected, 16. * ((g + 8.) * (g + 8.) + 8.));
+}

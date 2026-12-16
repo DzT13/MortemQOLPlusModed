@@ -78,6 +78,8 @@ pub struct Card {
     #[serde(default)]
     pub ed: Option<String>,
     #[serde(default)]
+    pub edition_x_mult: Option<f64>,
+    #[serde(default)]
     pub seal: Option<String>,
     /// Reshuffled's protected border/seal prevents a card from being destroyed.
     #[serde(default)]
@@ -121,6 +123,8 @@ pub struct Joker {
     pub key: Option<String>,
     #[serde(default)]
     pub ed: Option<String>,
+    #[serde(default)]
+    pub edition_x_mult: Option<f64>,
     #[serde(default)]
     pub debuff: bool,
     #[serde(default)]
