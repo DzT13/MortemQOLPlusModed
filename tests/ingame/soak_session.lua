@@ -1,5 +1,9 @@
 -- Test-only instrumentation. Nothing in src/ loads this module.
 local M = {}
+local decks={"b_red","b_blue","b_yellow","b_black","b_nebula","b_magic","b_ghost","b_abandoned",
+  "b_brs_broken","b_brs_steel","b_brs_bloody","b_brs_death"}
+local profiles={baseline=true,mixed=true,all=true,secret=true,stickers=true,borders=true,extended=true,mixed_effects=true}
+
 local fs, now = love.filesystem, love.timer.getTime
 local function number(name, default)
   local value = tonumber(os.getenv("MQOL_"..name) or "") or default
@@ -16,6 +20,11 @@ end
 function M.open()
   local hands = number("HANDS",1000)
   local config = {hands=hands, runs=number("RUNS",0), seconds=number("SECONDS",0)}
+  config.profile=os.getenv("MQOL_PROFILE") or "mixed"
+  assert(profiles[config.profile],"unknown MQOL_PROFILE")
+  config.matrix=number("MATRIX",0)==1
+  config.trace=number("TRACE",0)==1
+  if config.matrix then hands,config.hands=96,96 end
   assert(hands+config.runs+config.seconds>0, "set at least one stop condition")
   local seed = number("SEED",os.time())
   local root = "MortemQOLPlus/soak/"..os.date("!%Y%m%d-%H%M%S").."-"..seed
@@ -24,11 +33,17 @@ function M.open()
   assert(fs.createDirectory(dir))
   local build = SMODS.load_file("tests/ingame/soak_build.lua")
   local t = {seed=seed, session=dir:match("[^/]+$"), target=config, build=build and build() or {},
-    frames={}, search={}, coverage={}, errors=0, random_calls=0, random_call_plays=0,
+    frames={}, search={}, coverage={}, activated={}, combinations={}, errors=0, random_calls=0, random_call_plays=0,
     hands=0, runs=0, game_over_restarts=0, forced_restarts=0, stuck_recoveries=0, jokers={}}
   local s = {data=t, rng=love.math.newRandomGenerator(seed)}
   local started, paused, pause_time = now(), nil, 0
-  local restore, inflight, calls, search_time, search_start
+  local trace=assert(SMODS.load_file("tests/ingame/trace.lua"))()
+  local restore, inflight, calls, search_time, search_start, requested, search_request
+  local function events(event,row)
+    row.event,row.run,row.index=event,t.runs,t.hands+1
+    row.play_id=inflight and inflight.play_id
+    s.row("events.jsonl",row)
+  end
   function s.append(file, text) assert(fs.append(dir.."/"..file,text)) end
   function s.row(file, value) s.append(file,MQOL.json.encode(value).."\n") end
   function s.log(text) s.append("autoplay.log",text.."\n") end
@@ -41,6 +56,7 @@ function M.open()
   end
   function s.elapsed() return (paused or now())-started-pause_time end
   function s.stop(next_run)
+    if config.matrix and t.hands>=96 then return "matrix" end
     if hands>0 and t.hands>=hands then return "hands" end
     if config.seconds>0 and s.elapsed()>=config.seconds then return "time" end
     if next_run and config.runs>0 and t.runs>=config.runs then return "runs" end
@@ -57,7 +73,19 @@ function M.open()
     local start, poll = MQOL.bridge.search_start, MQOL.bridge.search_poll
     local old_write, old_session, old_audit = MQOL.verify._write, MQOL.verify.session, MQOL.verify.audit_estimates
     local old_mode, old_assist, old_speed=MQOL.settings.mode(), MQOL.settings.assist(), G.SETTINGS.GAMESPEED
+    local old_submit=MQOL.verify.on_submit
+    local restore_trace=trace.install(events,function(key)
+      t.activated[key]=(t.activated[key] or 0)+1
+    end,config.trace)
+    MQOL.verify.on_submit=function(entry)
+      if not inflight then return end
+      inflight.play_id=entry.play_id
+      inflight.snapshot_id=entry.snapshot_id
+      s.row("submitted.jsonl",entry)
+    end
     restore=function()
+      restore_trace()
+      MQOL.verify.on_submit=old_submit
       pseudorandom, BRS.get_unlocked_win_bonuses=old_rng,old_bonuses
       MQOL.bridge.search_start,MQOL.bridge.search_poll=start,poll
       MQOL.verify._write,MQOL.verify.session,MQOL.verify.audit_estimates=old_write,old_session,old_audit
@@ -73,7 +101,7 @@ function M.open()
       return old_rng(...)
     end
     MQOL.bridge.search_start=function(...)
-      search_start, search_time=now(),nil
+      search_start, search_time, search_request=now(),nil,select(1,...)
       return start(...)
     end
     MQOL.bridge.search_poll=function(...)
@@ -88,27 +116,26 @@ function M.open()
     s.checkpoint()
   end
 
-  -- Test-only profile overlay. Pick real toggle entries, with an independent
-  -- chance for each scoring upgrade. Never grant or save progression.
+  -- No changes to saved unlocks. Use upstream aggregation for every overlay.
   function s.run()
     assert(G.SETTINGS.profile==3)
     t.runs=t.runs+1
     local upgrades, keys={},{}
     for _,e in ipairs(BRS.WIN_BONUSES) do
-      local f=e.effects or {}
-      local scoring=f.wild_pick or f.bonus_card or f.mult_card or f.stone_card or f.stone_flat
-        or f.retrigger_bonus or f.retrigger_mult or f.retrigger_steel or f.retrigger_stone
-        or f.retrigger_lucky or f.retrigger_glass or f.lucky_twice or f.steel_when_played
-        or f.glass_xmult or f.steel_xmult or f.double_base_mult or f.double_base_chips
-        or f.edition_poly_emult or f.edition_holo_xmult or f.edition_foil_xchips
-      if (scoring or (e.base or {}).played_hand_size) and s.rng:random()<0.5 then
+      local enabled=config.profile=="all" or config.profile=="extended" and (e.base or {}).played_hand_size
+        or (config.profile=="mixed" or config.profile=="mixed_effects" or config.profile=="secret")
+          and s.rng:random()<0.5
+      if enabled then
         upgrades[#upgrades+1]=e
         keys[#keys+1]=BRS.win_bonus_toggle_key(e)
       end
     end
     BRS.get_unlocked_win_bonuses=function() return upgrades end
-    local deck=({"b_red","b_blue","b_yellow","b_black"})[s.rng:random(4)]
-    local run={run=t.runs,deck=deck,stake=s.rng:random(1,8),seed="MQOL"..s.rng:random(1000,9999),upgrades=keys}
+    local index=config.matrix and math.floor(t.hands/8)+1 or s.rng:random(config.profile=="secret" and 9 or 1,#decks)
+    local deck=decks[index]
+    local run={run=t.runs,deck=deck,stake=config.matrix and t.hands%8+1 or s.rng:random(1,8),
+      seed="MQOL"..s.rng:random(1000,9999),upgrades=keys,profile=config.profile}
+    requested=run
     s.row("runs.jsonl",run)
     local center=assert(G.P_CENTERS[deck])
     G.GAME.viewed_back=Back(center)
@@ -127,6 +154,16 @@ function M.open()
       limit=r.max_played_cards,discard_limit=r.max_discard,deck=snapshot.deck.back,stake=r.runtime.stake,
       search_ms=search_time,optimality=optimality,best_legal=legal,blocked=result.blocked,
       order_exact=result.order_exact,safe_money=state.safe_money_fallback_active}
+    local combo=inflight.deck.."|"..tostring(inflight.stake)
+    inflight.combo=combo
+    assert(requested and requested.deck==inflight.deck and requested.stake==inflight.stake,"unexpected actual deck or stake "..combo)
+    inflight.upgrades=requested.upgrades
+    inflight.flags=r.runtime.flags
+    local request=search_request and MQOL.json.decode(search_request) or state.snapshot
+    local binding={request=request,result=result,hand=inflight,selected=snapshot,
+      snapshot_id=t.session.."-"..inflight.index.."/search"}
+    s.row("bindings.jsonl",binding)
+    events("selected",{hand=trace.hand(),play=play})
     calls=0
     for _,key in ipairs({"mode."..mode,"cards."..#play,"limit."..r.max_played_cards,
       "discard_limit."..r.max_discard,"search."..optimality,"deck."..snapshot.deck.back,
@@ -149,13 +186,17 @@ function M.open()
     end
     if legal==false or not best then
       s.hit(best and "illegal_recommendation" or "no_recommendation")
-      s.row("search.jsonl",{request=snapshot,result=result,hand=inflight})
+      s.row("search.jsonl",binding)
+      assert(legal~=false,"illegal recommendation")
     end
     assert(M.legal(snapshot,play,false),"illegal selected cards")
   end
 
   function s.settle(last)
+    assert(inflight and inflight.play_id==last.play_id and inflight.snapshot_id==last.snapshot_id,
+      "unbound settlement")
     inflight.verification=last
+    t.combinations[inflight.combo]=(t.combinations[inflight.combo] or 0)+1
     if last.hand then s.hit("hand."..last.hand) end
     assert(inflight and not MQOL.verify.pending())
     t.hands=t.hands+1
@@ -174,14 +215,20 @@ function M.open()
   end
   function s.finish(reason,err)
     t.stop_reason=reason
-    if restore then restore(); restore=nil end
+    if config.matrix and reason=="matrix" then
+      for _,deck in ipairs(decks) do
+        for i=1,8 do assert(t.combinations[deck.."|"..i]==1,"incomplete matrix") end
+      end
+    end
     if err then
       t.errors=t.errors+1
       t.error=tostring(err)
       s.log("autoplay error "..t.error)
       local ok,snapshot=pcall(MQOL.snapshot.build)
-      if ok then s.row("error.jsonl",{snapshot=snapshot,hand=inflight}) end
+      s.row("error.jsonl",{snapshot=ok and snapshot or nil,error=t.error,hand=inflight,
+        objects=trace.hand(),snapshot_error=not ok and tostring(snapshot) or nil,requested=requested})
     end
+    if restore then restore(); restore=nil end
     s.checkpoint()
     if not err then assert(fs.write(dir.."/COMPLETE",reason.."\n")) end
   end
@@ -191,7 +238,7 @@ end
 function M.legal(snapshot,ids,advice)
   if #ids==0 or #ids>snapshot.reshuffled.max_played_cards then return false end
   local hand,seen={},{}
-  for _,c in ipairs(snapshot.hand) do hand[c.id]=c end
+  for _,c in ipairs(snapshot.hand) do if hand[c.id] then return false end; hand[c.id]=c end
   for _,id in ipairs(ids) do
     if seen[id] or not hand[id] or (advice and hand[id].hidden) then return false end
     seen[id]=true

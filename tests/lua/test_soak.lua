@@ -37,7 +37,7 @@ local function test(maximum)
   G.STATE=9
   G.SETTINGS={profile=1,GAMESPEED=1}
   G.load_profile=function(_,profile) assert(profile==3) end
-  G.P_CENTERS={b_black={key="b_black"}}
+  G.P_CENTERS={b_brs_death={key="b_brs_death"}}
   G.P_BLINDS={bl_small={}}
   G.GAME.blind.set_blind=function() end
   G.GAME.blind.debuff_card=function() end
@@ -98,3 +98,45 @@ test(6)
 test(7)
 os.getenv=getenv
 print("test_soak: ok")
+
+-- Exercise the same before_play / score / transition / settle chain at the
+-- default stop, then cover one settled submission per actual matrix row.
+os.getenv=function(k) return options[k] end
+local function stress(matrix)
+  options={MQOL_SEED="2731",MQOL_MATRIX=matrix and "1" or "0",MQOL_PROFILE=matrix and "baseline" or "mixed"}
+  local session=module.open()
+  local t=session.data
+  G.P_CENTERS=setmetatable({},{__index=function(_,key) return {key=key} end})
+  MQOL.verify=dofile("src/verify.lua")
+  session.install()
+  local n=matrix and 96 or 1000
+  for i=1,n do
+    if matrix or i==1 then G.FUNCS.start_run=function(_,args)
+      G.GAME.stake=args.stake
+      G.GAME.selected_back=G.GAME.viewed_back
+    end
+      G.FUNCS.start_run(nil,session.run())
+    end
+    G.hand.highlighted={G.hand.cards[1]}
+    G.STATE=G.STATES.SELECTING_HAND
+    session.begin(MQOL.snapshot.build(),{1},"advice")
+    MQOL.verify.before_play()
+    MQOL.verify.observe({initial_scoring_step=true,scoring_name="High Card",full_hand=G.hand.highlighted,scoring_hand=G.hand.highlighted})
+    MQOL.verify.after_score(7)
+    G.GAME.dollars=G.GAME.dollars+3
+    G.STATE=G.STATES.NEW_ROUND
+    MQOL.verify.tick()
+    session.settle(MQOL.verify.last_settled())
+    if i<n then assert(not session.stop(false)) end
+    -- Bound memory in the mock filesystem only.
+    if i%10==0 then for k in pairs(files) do if k:match("%.jsonl$") then files[k]="" end end end
+  end
+  assert(session.stop(false)==(matrix and "matrix" or "hands"))
+  session.finish(session.stop(false))
+  assert(t.hands==n and t.comparisons.match==2*n and t.errors==0)
+  assert(t.diagnostics.legality.unobserved==n and t.diagnostics.submission.match==n)
+end
+stress(true)
+stress(false)
+os.getenv=getenv
+print("test_soak: matrix and 1000 synthetic settlements passed")

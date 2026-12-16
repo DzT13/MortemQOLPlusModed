@@ -57,6 +57,7 @@ local WAIT_AFTER_SETUP = 0.6
 
 local session = assert(SMODS.load_file("tests/ingame/soak_session.lua"))().open()
 local rng, stats, log = session.rng, session.data, session.log
+local profile=stats.target.profile
 local function pick(list) return list[rng:random(#list)] end
 local phase, timer, stuck = "boot", 0, 0
 local function finish(reason, err)
@@ -67,6 +68,7 @@ end
 local function start_run(reason)
   local stop=session.stop(true)
   if stop then return finish(stop) end
+  stats.last_run_hand=nil
   local args=session.run()
   log("run_started="..stats.runs.." reason="..reason)
   G.FUNCS.start_run(nil,args)
@@ -74,7 +76,8 @@ local function start_run(reason)
 end
 
 local function randomize_card(card)
-  if rng:random()<0.18 then
+  if profile=="baseline" then return end
+  if profile=="borders" or profile=="mixed_effects" or rng:random()<0.18 then
     BRS.set_border(card,pick({BRS.BORDER.mirrored,BRS.BORDER.secured,BRS.BORDER.infected,BRS.BORDER.repeating}),true)
   end
   if rng:random() < 0.35 then card:set_ability(G.P_CENTERS[pick(ENH)], nil, true) end
@@ -85,7 +88,7 @@ end
 
 local function randomize_joker(card)
   local a = card.ability
-  if rng:random()<0.35 then
+  if profile=="stickers" or profile=="mixed_effects" or rng:random()<0.35 then
     a.brs_stake=pick({"white","red","green","black","blue","purple","orange","gold"})
     card.sticker_run=a.brs_stake
   end
@@ -129,7 +132,7 @@ local function setup_hand()
   active = nil
   for i = #G.jokers.cards, 1, -1 do G.jokers.cards[i]:remove() end
   G.jokers.config.card_limit = 8
-  for _ = 1, rng:random(0, 6) do
+  for _ = 1, profile=="baseline" and 0 or rng:random(profile=="stickers" and 1 or 0, 6) do
     local key = pick(KEYS)
     local card = SMODS.add_card({ key = key, set = "Joker", edition = "e_base" })
     if card then
@@ -171,7 +174,7 @@ local function choose_play(snapshot)
   if rng:random()<0.3 and state.status=="ready" and state.result and MQOL.live.select_best() then return "advice" end
   local maximum=math.min(limit,n)
   local want = rng:random(1,maximum)
-  if maximum>=6 and rng:random()<0.5 then want=rng:random(6,maximum) end
+  if maximum>=6 and (profile=="extended" or rng:random()<0.5) then want=rng:random(6,maximum) end
   local order = {}
   for i,c in ipairs(snapshot.hand) do
     if c.forced then G.hand:add_to_highlighted(G.hand.cards[i])
@@ -221,6 +224,7 @@ local function step(dt)
     local last=MQOL.verify.last_settled()
     assert(last and last.play_id==stats.session.."-"..(stats.hands+1), "missing settled comparison")
     session.settle(last)
+    stats.last_run_hand=stats.hands
     phase,stuck="wait",0
   end
   if session.hold() then stuck=0; return end
@@ -278,6 +282,11 @@ local function step(dt)
   if G.STATE ~= G.STATES.SELECTING_HAND or not idle() or #G.hand.cards == 0 then
     return
   end
+  if stats.target.matrix and phase=="wait" and stats.hands>0 and stats.hands==stats.last_run_hand then
+    stats.last_run_hand=nil
+    return start_run("matrix")
+  end
+  assert(MQOL.snapshot.validate())
   if phase ~= "setup_done" then
     if G.GAME.blind and G.GAME.blind.chips then setup_hand() end
     phase, timer = "setup_done", 0

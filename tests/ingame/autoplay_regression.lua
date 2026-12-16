@@ -239,6 +239,8 @@ local function bind(phase,snapshot,play,prediction,entry)
   MQOL.verify._write("bindings.jsonl", MQOL.json.encode(row).."\n")
 end
 
+local trace=assert(SMODS.load_file("tests/ingame/trace.lua"))()
+local restore_events
 local function reset_logs()
   love.filesystem.createDirectory(DIR)
   original_verify_write = MQOL.verify._write
@@ -284,6 +286,13 @@ local function reset_logs()
   MQOL.verify._write = function(file, contents)
     local path = DIR .. "/" .. file
     assert(love.filesystem.append(path, contents))
+  end
+  if FOCUS=="focused" then
+    restore_events=trace.install(function(event,row)
+      row.event,row.case,row.phase=event,active and active.name,PHASE
+      row.play_id=active and active.submitted and active.submitted.play_id
+      MQOL.verify._write("events.jsonl",MQOL.json.encode(row).."\n")
+    end,function() end,true)
   end
   log("START suite=" .. (FOCUS or "full-regression-v2") .. " cases=" .. #CASES .. " seed=MQOL_FULL_REGRESSION")
 end
@@ -697,6 +706,7 @@ local function finalize(reason)
   log(summary)
   love.filesystem.write(DIR .. "/complete", (passed and "PASS\n" or "FAIL\n") .. summary .. "\n")
   if original_rng then pseudorandom=original_rng end
+  if restore_events then restore_events() end
   restore_poly_trace()
   restore_reshuffled_test_hooks()
   if original_verify_write then MQOL.verify._write = original_verify_write end
