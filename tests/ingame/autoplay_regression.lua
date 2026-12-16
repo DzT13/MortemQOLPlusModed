@@ -706,8 +706,8 @@ local function finalize(reason)
   log(summary)
   love.filesystem.write(DIR .. "/complete", (passed and "PASS\n" or "FAIL\n") .. summary .. "\n")
   if original_rng then pseudorandom=original_rng end
-  if restore_events then restore_events() end
   restore_poly_trace()
+  if restore_events then restore_events() end
   restore_reshuffled_test_hooks()
   if original_verify_write then MQOL.verify._write = original_verify_write end
   MQOL.verify.trace, MQOL.verify.audit_estimates, MQOL.verify.on_submit = false, nil, nil

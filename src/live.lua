@@ -234,6 +234,10 @@ local function highlight_card_ids(target_ids, limit_key)
 	for _, card in ipairs(cards) do
 		if not already[card] then G.hand:add_to_highlighted(card) end
 	end
+	if not MQOL.snapshot.validate() or #G.hand.highlighted~=#cards then return false end
+	for _, card in ipairs(G.hand.highlighted) do
+		if not chosen[MQOL.snapshot.id(card)] then return false end
+	end
 	return true
 end
 

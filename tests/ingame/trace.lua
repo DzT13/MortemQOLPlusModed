@@ -39,7 +39,9 @@ local function context(ctx)
 end
 local function balance()
   local game=G.GAME or {}
-  return {mult=mult,chips=hand_chips,cash=game.dollars,buffer=game.dollar_buffer}
+  local params=SMODS.Scoring_Parameters or {}
+  return {mult=mult,chips=hand_chips,current_mult=(params.mult or {}).current,
+    current_chips=(params.chips or {}).current,cash=game.dollars,buffer=game.dollar_buffer}
 end
 function M.install(emit,hit,details)
   local hooks={}
