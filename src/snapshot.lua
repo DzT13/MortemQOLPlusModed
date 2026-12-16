@@ -86,7 +86,10 @@ local function hand_card(card)
   local enhancements = {}
   if primary then enhancements[1] = primary end
   local cache = SMODS and SMODS.enh_cache and SMODS.enh_cache.data
-  local cached = cache and rawget(cache, card)
+  local quantum = SMODS and SMODS.optional_features and SMODS.optional_features.quantum_enhancements
+  local cached = quantum and not G.OVERLAY_MENU and cache and rawget(cache, card)
+  -- A warm entry for another primary is stale. Never invoke scoring callbacks to refill it.
+  if cached and primary and not cached[primary] then cached=nil end
   for key, active in pairs(cached or {}) do
     if active and key ~= primary and key ~= "c_base" then enhancements[#enhancements+1] = key end
   end
@@ -97,7 +100,7 @@ local function hand_card(card)
     if x == y then return a < b end
     return x < y
   end)
-  local missing = SMODS and SMODS.optional_features and SMODS.optional_features.quantum_enhancements and not cached
+  local missing = quantum and not cached
   local perma_x = number_or(ability.perma_x_mult, 0)
   local perma_x_chips = not ability.extra_enhancement and number_or(ability.perma_x_chips, 0) or 0
   return {
@@ -272,6 +275,10 @@ local function reshuffled_data(game)
     runtime = {
       version = mod and mod.version, smods = smods and smods.version, game = G.VERSION,
       flags = sanitize(flags, {}, 0), stake = game.stake, hand_order = sanitize(G.handlist, {}, 0),
+      blind_mult = starting.ante_scaling, added_rarity = game.brs_added_rarity,
+      deck_rarity = game.brs_deck_item_rarity, shop_cost_mult = game.brs_shop_cost_mult,
+      shop_ban = game.brs_ban_shop, only_packs = game.brs_only_packs,
+      playing_only = game.brs_shop_playing_cards_only == true,
       infinite_ante = game.brs_inf_win_ante == true,
       win_ante = game.win_ante ~= math.huge and game.win_ante or nil,
       interest_per = game.brs_interest_per, interest_cap = game.interest_cap,

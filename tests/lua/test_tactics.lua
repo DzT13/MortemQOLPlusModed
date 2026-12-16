@@ -52,6 +52,14 @@ local res = { best = { hand = "Pair", floor = 100, expected = 100, ceiling = 100
 local function plan_for(blindkey)
   return MQOL.planner.evaluate(snap({ levels = levels, blind = { key = blindkey, target = 1000 } }), res, "win")
 end
+do
+  local s=snap({reshuffled={enabled=true,runtime={tax=true,lose_at_zero=true,ante=4}}})
+  local p=MQOL.planner.evaluate(s,res,"win")
+  check(p.economy.survival_risk and p.warning:find("$5",1,true) and p.remaining==1000,"Bloody reserve and live blind")
+  s.round.dollars=5
+  check(not MQOL.planner.economy(s,res.best).survival_risk,"Bloody above tax")
+  check(MQOL.planner.economy(s,{money_floor=-1}).survival_risk,"Bloody play downside")
+end
 local mouth = plan_for("bl_mouth").boss or {}
 check(mouth.locked_hand == "Pair", "Boca: bloquea en Pair")
 check(not (mouth.forbidden_hands and mouth.forbidden_hands["Pair"]), "Boca: Pair no queda prohibida")

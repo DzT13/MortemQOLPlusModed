@@ -339,6 +339,13 @@ function tests.contract_reads_only_cached_visible_enhancements()
   assert(s.hand[1].extra_enhancement and s.hand[1].enhancements[1] == "m_bonus")
   assert(s.hand[2].hidden and not s.hand[2].enhancements)
   assert(deep_equal(G, before) and calls == 0)
+  card.config.center={key="m_glass",set="Enhanced"}
+  local stale=MQOL.snapshot.build().hand[1]
+  assert(stale.enhancement_cache_missing and #stale.enhancements==1)
+  SMODS.enh_cache.data[card]={m_glass=true,m_steel=true}
+  assert(MQOL.snapshot.build().hand[1].extra_enhancement)
+  SMODS.enh_cache.data={}
+  assert(MQOL.snapshot.build().hand[1].enhancement_cache_missing and calls==0)
   BRS, SMODS = nil, nil
 end
 

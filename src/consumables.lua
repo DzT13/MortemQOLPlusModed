@@ -573,7 +573,8 @@ local function build_death_sim(spec, snapshot, boss, best_play)
 
 	local mutations = {
 		[recipient.id] = {
-			rank = donor.rank,
+			rank = donor.rank, value = donor.value, nominal = donor.nominal,
+      edition_x_mult = donor.edition_x_mult, secured = donor.secured,
 			suit = donor.suit,
 			enh = donor.enh,
       border = donor.border,
@@ -590,7 +591,7 @@ local function build_death_sim(spec, snapshot, boss, best_play)
 
 	-- Death copies everything: a donor without enhancement, edition or seal strips them from the recipient.
 	local clear = {}
-	for _, field in ipairs({ "enh", "ed", "seal", "border" }) do
+	for _, field in ipairs({ "enh", "ed", "seal", "border", "value", "nominal", "edition_x_mult", "secured" }) do
 		if donor[field] == nil then clear[#clear + 1] = field end
 	end
 	mutations[recipient.id].__clear = clear

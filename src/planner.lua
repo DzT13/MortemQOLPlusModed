@@ -188,7 +188,12 @@ function M.economy(snapshot, best)
   local per = math.max(1, r.interest_per or 5)
   local balance = (snapshot.round or {}).dollars or 0
   local intervals = math.max(0, math.floor(math.min(balance, r.interest_cap or 25) / per))
-  return { confidence = "estimate", held_gold = gold, stickers = stickers,
+  -- The tax queues ease_dollars after end_round. Keep a reserve without
+  -- counting unsettled round income or treating event ordering as certain.
+  local reserve = r.lose_at_zero and (1 + (r.tax and (r.ante or 1) or 0)) or 0
+  local downside = math.min(0, M.to_number(best and best.money_floor,0))
+  return { reserve=reserve, survival_risk=reserve>0 and balance+downside<reserve,
+    confidence = "estimate", held_gold = gold, stickers = stickers,
     interest_at_current_balance = r.no_interest and 0 or intervals * (r.interest_amount or 1),
     round_tax = r.tax and -(r.ante or 1) or 0, lose_at_zero = r.lose_at_zero,
     discard_per_card = flags.discard_dollars or 0, infinite_ante = r.infinite_ante }
@@ -201,7 +206,7 @@ function M.evaluate(snapshot, result, mode)
 	local round = snapshot.round or {}
 	local blind = snapshot.blind or {}
 	local deck = snapshot.deck or {}
-	local deck_profile = DECK_PROFILES[deck.back or ""] or {}
+	local deck_profile = (snapshot.reshuffled or {}).enabled and {} or DECK_PROFILES[deck.back or ""] or {}
 	local boss = inspect_boss(snapshot)
 
 	local target = M.to_number(blind.target, 0)
@@ -326,7 +331,10 @@ function M.evaluate(snapshot, result, mode)
 
 	-- Append critical boss or deck warnings if space allows.
 	local warning = ""
-	if boss.active and boss.ox_penalty and best and best.hand == round.most_played and (round.dollars or 0) > 4 then
+	local economy = M.economy(snapshot, best)
+	if economy and economy.survival_risk then
+		warning = T("plan.warn_tax", economy.reserve)
+	elseif boss.active and boss.ox_penalty and best and best.hand == round.most_played and (round.dollars or 0) > 4 then
 		warning = T("plan.warn_ox")
 	elseif boss.active and boss.tooth_penalty and mode == "money" then
 		warning = T("plan.warn_tooth")
@@ -337,7 +345,7 @@ function M.evaluate(snapshot, result, mode)
 	end
 
 	return {
-		economy = M.economy(snapshot, best),
+		economy = economy,
 		mode = mode,
 		action = action,
 		summary = summary,
