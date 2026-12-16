@@ -634,107 +634,131 @@ fn planet_hand(key: &str) -> Option<&'static str> {
     })
 }
 
-/// Runs one evaluation. `level_ups` is how many Space Joker triggers fire.
-fn run(
-    s: &Snapshot,
-    play: &[usize],
-    order: &[usize],
-    det: &Detected,
+/// Immutable for all chance branches of one play in one Joker order.
+/// Every branch still gets private mutable state for before/individual effects.
+struct Evaluation<'a> {
+    s: &'a Snapshot,
+    play: &'a [usize],
+    order: &'a [usize],
+    det: &'a Detected,
     rules: Rules,
-    chance: &mut dyn Chance,
-    level_ups: u32,
-) -> Expected {
-    let played: Vec<Cow<Card>> = play.iter().map(|&i| Cow::Borrowed(&s.hand[i])).collect();
-    let held: Vec<Cow<Card>> = s
-        .hand
-        .iter()
-        .enumerate()
-        .filter(|(i, _)| !play.contains(i))
-        .map(|(_, c)| Cow::Borrowed(c))
-        .collect();
-    let level = s.levels.get(det.name);
-    let (mut lvl_chips, mut lvl_mult) = level.map_or((0.0, 1.0), |l| (l.chips, l.mult));
-    let (l_chips, l_mult) = level.map_or((0.0, 0.0), |l| (l.l_chips, l.l_mult));
-    let mut blind_triggered = false;
-    if level.is_some_and(|l| blinds::arm_lowers(s, l.level)) {
-        lvl_chips = (lvl_chips - l_chips).max(0.0);
-        lvl_mult = (lvl_mult - l_mult).max(1.0);
-        blind_triggered = true;
-    }
-    let mut dollars = s.round.dollars;
-    if blinds::ox_takes_money(s, det.name) {
-        dollars = 0.0;
-        blind_triggered = true;
-    }
-    dollars -= blinds::tooth_cost(s, play.len());
-    let oops = s.jokers.iter().filter(|j| j.is("j_oops") && !j.debuff).count();
-    let dispatch = jokers::dispatch(s, order);
-    let mut ctx = ScoreCtx {
-        dispatch: &dispatch,
-        s,
-        chance,
-        order,
-        perma_add: vec![0.0; played.len()],
-        played,
-        held,
-        det,
-        rules,
-        chips: 0.0,
-        mult: 0.0,
-        level_chips: lvl_chips + l_chips * level_ups as f64,
-        level_mult: lvl_mult + l_mult * level_ups as f64,
-        dollars,
-        deferred_wild_dollars: 0.0,
-        hands_left: s.round.hands_left - 1.0,
-        blind_triggered,
-        oops: 2f64.powi(oops as i32),
-        jstate: jokers::initial_state(s),
-        cards_added: 0.0,
-    };
-
-    jokers::before(&mut ctx);
-    ctx.chips = ctx.level_chips;
-    ctx.mult = ctx.level_mult;
-    if blinds::flint_active(s) {
-        ctx.mult = (ctx.mult * 0.5 + 0.5).floor().max(1.0);
-        ctx.chips = (ctx.chips * 0.5 + 0.5).floor().max(0.0);
-        ctx.blind_triggered = true;
-    }
-    if s.reshuffled.enabled {
-        if s.reshuffled.halve_base_mult {
-            ctx.mult = (ctx.mult * 0.5 + 0.5).floor().max(1.0);
-        }
-        if s.reshuffled.halve_base_chips {
-            ctx.chips = (ctx.chips * 0.5 + 0.5).floor().max(0.0);
-        }
-        if s.reshuffled.double_base_mult {
-            ctx.mult = (ctx.mult * 2.0 + 0.5).floor().max(1.0);
-        }
-        if s.reshuffled.double_base_chips {
-            ctx.chips = (ctx.chips * 2.0 + 0.5).floor().max(0.0);
-        }
-    }
-    for i in 0..ctx.played.len() {
-        if det.scoring.contains(&i) {
-            score_played_card(&mut ctx, i);
-        }
-    }
-    for i in 0..ctx.held.len() {
-        score_held_card(&mut ctx, i);
-    }
-    jokers::main_phase(&mut ctx);
-    observatory(&mut ctx);
-    if s.deck.back == "b_plasma" {
-        let half = ((ctx.chips + ctx.mult) / 2.0).floor();
-        ctx.chips = half;
-        ctx.mult = half;
-    }
-    Expected {
-        score: ctx.chips * ctx.mult,
-        money: ctx.dollars - s.round.dollars + ctx.deferred_wild_dollars,
-    }
+    dispatch: Vec<jokers::Dispatch>,
+    initial: Vec<JState>,
+    oops: f64,
 }
 
+impl<'a> Evaluation<'a> {
+    fn new(
+        s: &'a Snapshot,
+        play: &'a [usize],
+        order: &'a [usize],
+        det: &'a Detected,
+        rules: Rules,
+    ) -> Self {
+        let oops = s.jokers.iter().filter(|j| j.is("j_oops") && !j.debuff).count();
+        Self {
+            s,
+            play,
+            order,
+            det,
+            rules,
+            dispatch: jokers::dispatch(s, order),
+            initial: jokers::initial_state(s),
+            oops: 2f64.powi(oops as i32),
+        }
+    }
+
+    fn run(&self, chance: &mut dyn Chance, level_ups: u32) -> Expected {
+        let Self { s, play, order, det, rules, .. } = *self;
+        let played: Vec<Cow<Card>> = play.iter().map(|&i| Cow::Borrowed(&s.hand[i])).collect();
+        let held: Vec<Cow<Card>> = s
+            .hand
+            .iter()
+            .enumerate()
+            .filter(|(i, _)| !play.contains(i))
+            .map(|(_, c)| Cow::Borrowed(c))
+            .collect();
+        let level = s.levels.get(det.name);
+        let (mut lvl_chips, mut lvl_mult) = level.map_or((0.0, 1.0), |l| (l.chips, l.mult));
+        let (l_chips, l_mult) = level.map_or((0.0, 0.0), |l| (l.l_chips, l.l_mult));
+        let mut blind_triggered = false;
+        if level.is_some_and(|l| blinds::arm_lowers(s, l.level)) {
+            lvl_chips = (lvl_chips - l_chips).max(0.0);
+            lvl_mult = (lvl_mult - l_mult).max(1.0);
+            blind_triggered = true;
+        }
+        let mut dollars = s.round.dollars;
+        if blinds::ox_takes_money(s, det.name) {
+            dollars = 0.0;
+            blind_triggered = true;
+        }
+        dollars -= blinds::tooth_cost(s, play.len());
+        let mut ctx = ScoreCtx {
+            dispatch: &self.dispatch,
+            s,
+            chance,
+            order,
+            perma_add: vec![0.0; played.len()],
+            played,
+            held,
+            det,
+            rules,
+            chips: 0.0,
+            mult: 0.0,
+            level_chips: lvl_chips + l_chips * level_ups as f64,
+            level_mult: lvl_mult + l_mult * level_ups as f64,
+            dollars,
+            deferred_wild_dollars: 0.0,
+            hands_left: s.round.hands_left - 1.0,
+            blind_triggered,
+            oops: self.oops,
+            jstate: self.initial.clone(),
+            cards_added: 0.0,
+        };
+
+        jokers::before(&mut ctx);
+        ctx.chips = ctx.level_chips;
+        ctx.mult = ctx.level_mult;
+        if blinds::flint_active(s) {
+            ctx.mult = (ctx.mult * 0.5 + 0.5).floor().max(1.0);
+            ctx.chips = (ctx.chips * 0.5 + 0.5).floor().max(0.0);
+            ctx.blind_triggered = true;
+        }
+        if s.reshuffled.enabled {
+            if s.reshuffled.halve_base_mult {
+                ctx.mult = (ctx.mult * 0.5 + 0.5).floor().max(1.0);
+            }
+            if s.reshuffled.halve_base_chips {
+                ctx.chips = (ctx.chips * 0.5 + 0.5).floor().max(0.0);
+            }
+            if s.reshuffled.double_base_mult {
+                ctx.mult = (ctx.mult * 2.0 + 0.5).floor().max(1.0);
+            }
+            if s.reshuffled.double_base_chips {
+                ctx.chips = (ctx.chips * 2.0 + 0.5).floor().max(0.0);
+            }
+        }
+        for i in 0..ctx.played.len() {
+            if det.scoring.contains(&i) {
+                score_played_card(&mut ctx, i);
+            }
+        }
+        for i in 0..ctx.held.len() {
+            score_held_card(&mut ctx, i);
+        }
+        jokers::main_phase(&mut ctx);
+        observatory(&mut ctx);
+        if s.deck.back == "b_plasma" {
+            let half = ((ctx.chips + ctx.mult) / 2.0).floor();
+            ctx.chips = half;
+            ctx.mult = half;
+        }
+        Expected {
+            score: ctx.chips * ctx.mult,
+            money: ctx.dollars - s.round.dollars + ctx.deferred_wild_dollars,
+        }
+    }
+}
 fn binomial(n: u32, k: u32) -> f64 {
     (0..k).fold(1.0, |acc, i| acc * (n - i) as f64 / (i + 1) as f64)
 }
@@ -861,9 +885,10 @@ pub fn score_play(s: &Snapshot, play: &[usize], order: &[usize]) -> Scored {
         return out;
     }
     let (triggers, gold, p) = space_chance(s, order);
+    let eval = Evaluation::new(s, play, order, &det, rules);
     let run_at = |mode, k, outcomes: &mut Vec<Expected>| {
         wild_paths(mode, s.reshuffled.effects.wild_pick, true, outcomes, |chance| {
-            run(s, play, order, &det, rules, chance, k)
+            eval.run(chance, k)
         })
     };
     if triggers == 0 || p >= 1.0 {
@@ -1007,6 +1032,7 @@ pub(crate) fn prepare_expected<'a>(
             return Expected { score: 0.0, money: jokers::debuffed_hand_money(s, order) };
         }
         let (triggers, gold, p) = space_chance(s, order);
+        let eval = Evaluation::new(s, play, order, &det, rules);
         let at = |k| {
             if wild {
                 return wild_paths(
@@ -1014,12 +1040,12 @@ pub(crate) fn prepare_expected<'a>(
                     s.reshuffled.effects.wild_pick,
                     false,
                     &mut Vec::new(),
-                    |chance| run(s, play, order, &det, rules, chance, k),
+                    |chance| eval.run(chance, k),
                 )
                 .0;
             }
             let mut chance = ModeChance::new(Mode::Expected);
-            run(s, play, order, &det, rules, &mut chance, k)
+            eval.run(&mut chance, k)
         };
         if triggers == 0 {
             at(0)
@@ -1051,7 +1077,7 @@ pub fn run_with(
             fired += 1 + u32::from(chance.weight(p) >= 1.);
         }
     }
-    run(s, play, order, &det, rules, chance, fired)
+    Evaluation::new(s, play, order, &det, rules).run(chance, fired)
 }
 
 #[derive(Deserialize)]
