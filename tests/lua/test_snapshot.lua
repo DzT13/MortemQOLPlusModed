@@ -288,6 +288,19 @@ function tests.json_output_is_deterministic()
   assert(a == '{"x":{"a":2,"b":1},"y":2,"z":1}', a)
 end
 
+function tests.json_signed_32_formatter()
+  local fmt = string.format
+  string.format = function(f,n,...)
+    if f=="%d" then n=(n+2^31)%2^32-2^31 end
+    return fmt(f,n,...)
+  end
+  local values={2147483648,319133249961984,4449586118656,2611340115968,8153729536,8858370048}
+  local raw=MQOL.json.encode(values)
+  string.format=fmt
+  local out=MQOL.json.decode(raw)
+  for i,n in ipairs(values) do assert(out[i]==n,raw) end
+end
+
 function tests.json_large_integers_keep_precision()
   assert(MQOL.json.encode({ 123456789012 }) == "[123456789012]")
   assert(MQOL.json.decode(MQOL.json.encode({ 0.1 }))[1] == 0.1)
