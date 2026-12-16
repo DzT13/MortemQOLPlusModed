@@ -39,9 +39,43 @@ local function is_secured(card)
   return ok and secured == true
 end
 
-local function hand_card(card)
-  -- Card.ID is unique; sort_id is a sort key and can collide on copied cards.
+-- One namespace for an entire game instance, including in-flight predictions.
+-- Keep old log numbers where possible. Never recycle a slot after GC or load.
+local owner, handles, reserved, next_copy
+function M.id(card)
+  if owner ~= G then
+    owner, handles, reserved, next_copy = G, setmetatable({}, {__mode="k"}), {}, -1
+  end
+  if handles[card] then return handles[card] end
   local id = card.ID or card.sort_id
+  if type(id) ~= "number" or id < 0 or id >= 2^53 or id % 1 ~= 0 or reserved[id] then
+    id, next_copy = next_copy, next_copy - 1
+  else
+    reserved[id] = true
+  end
+  handles[card] = id
+  return id
+end
+
+function M.validate()
+  local seen, selected = {}, {}
+  for _, card in ipairs(G.hand and G.hand.cards or {}) do
+    if seen[card] then return false, "repeated hand object " .. M.id(card) end
+    seen[card] = true
+  end
+  for _, card in ipairs(G.hand and G.hand.highlighted or {}) do
+    if not seen[card] or selected[card] then return false, "ambiguous highlighted object " .. M.id(card) end
+    selected[card] = true
+  end
+  for _, card in ipairs(G.jokers and G.jokers.cards or {}) do
+    if seen[card] then return false, "repeated joker object " .. M.id(card) end
+    seen[card] = true
+  end
+  return true
+end
+
+local function hand_card(card)
+  local id = M.id(card)
   if card.facing == "back" then
     return { id = id, hidden = true }
   end
@@ -98,11 +132,11 @@ end
 
 local function joker_card(card)
   if card.facing == "back" then
-    return { id = card.sort_id, hidden = true }
+    return { id = M.id(card), hidden = true }
   end
   local center = card.config and card.config.center or {}
   return {
-    id = card.sort_id,
+    id = M.id(card),
     key = center.key,
     rarity = center.rarity,
     ed = edition_key(card),
@@ -285,6 +319,7 @@ local function reshuffled_data(game)
 end
 
 function M.build()
+  assert(M.validate())
   local game = G.GAME
   local round = game.current_round or {}
   local idol = round.idol_card or {}
@@ -347,11 +382,12 @@ end
 
 -- Highlighted card ids, in the order they sit in hand, which is the order they would play.
 function M.selected_ids()
+  assert(M.validate())
   local chosen = {}
   for _, card in ipairs(G.hand and G.hand.highlighted or {}) do chosen[card] = true end
   local ids = {}
   for _, card in ipairs(G.hand and G.hand.cards or {}) do
-    if chosen[card] then ids[#ids + 1] = card.ID or card.sort_id end
+    if chosen[card] then ids[#ids + 1] = M.id(card) end
   end
   return ids
 end

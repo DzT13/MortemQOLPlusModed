@@ -143,7 +143,7 @@ function M.observe(context)
   pending.actual_hand = context.scoring_name
   pending.actual_scored = {}
   for i, card in ipairs(context.scoring_hand or {}) do
-    pending.actual_scored[i] = card.ID or card.sort_id
+    pending.actual_scored[i] = MQOL.snapshot.id(card)
   end
 end
 

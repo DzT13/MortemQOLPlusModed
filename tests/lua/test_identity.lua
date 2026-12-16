@@ -29,3 +29,18 @@ for n=6,7 do
   assert(#m.selected_ids()==n)
 end
 print("test_identity: ok")
+MQOL.live=dofile("src/live.lua")
+G.hand.highlighted={}
+G.hand.unhighlight_all=function(self) self.highlighted={} end
+G.hand.add_to_highlighted=function(self,c) self.highlighted[#self.highlighted+1]=c end
+local result={best={play={}}}
+MQOL.live.state().result=result
+for i=1,7 do result.best.play[i]=m.id(G.hand.cards[i]) end
+assert(MQOL.live.select_best() and #G.hand.highlighted==7)
+local previous=G.hand.highlighted
+G.hand.cards[8]=G.hand.cards[3]
+assert(not MQOL.live.select_best() and G.hand.highlighted==previous)
+G.hand.cards[8]=nil
+G.hand.cards[3]=fake.card(1,7,"Diamonds")
+G.hand.highlighted={}
+assert(not MQOL.live.select_best()) -- reloaded lookalike cannot satisfy the old play

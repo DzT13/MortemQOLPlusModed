@@ -179,6 +179,7 @@ local function step(dt)
 		state.timer = REBUILD_INTERVAL
 		return
 	end
+	assert(MQOL.snapshot.validate())
 	state.timer = state.timer + dt
 	if state.timer >= REBUILD_INTERVAL then
 		state.timer = 0
@@ -202,10 +203,9 @@ function M.update(dt)
 	local ok, err = pcall(step, dt)
 	if not ok then
 		log_once(err)
+		clear()
+		state.timer = REBUILD_INTERVAL
 		state.status = "unavailable"
-		state.result = nil
-		state.search_id = nil
-		state.snapshot_json = nil
 	end
 end
 
@@ -217,12 +217,15 @@ local function highlight_card_ids(target_ids, limit_key)
 	if not target_ids or #target_ids == 0 or not selecting_hand() then return false end
 	local params = G.GAME.starting_params or {}
   if #target_ids > math.min(params[limit_key] or math.huge, (G.hand.config or {}).highlighted_limit or math.huge) then return false end
-  local cards = {}
-  for i, id in ipairs(target_ids) do
-		for _, card in ipairs(G.hand.cards) do
-			if (card.ID or card.sort_id) == id then cards[i] = card end
-		end
-		if not cards[i] then return false end
+	if not MQOL.snapshot.validate() then return false end
+	local cards, objects, chosen = {}, {}, {}
+	for _, card in ipairs(G.hand.cards) do objects[MQOL.snapshot.id(card)] = card end
+	for i, id in ipairs(target_ids) do
+		if chosen[id] or not objects[id] then return false end
+		cards[i], chosen[id] = objects[id], true
+	end
+	for id, card in pairs(objects) do
+		if card.ability and card.ability.forced_selection and not chosen[id] then return false end
 	end
 	G.hand:unhighlight_all()
 	local already = {}

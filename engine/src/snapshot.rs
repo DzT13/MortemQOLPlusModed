@@ -448,6 +448,12 @@ pub fn parse(json: &[u8]) -> Result<Snapshot, String> {
     if s.schema != SCHEMA {
         return Err(format!("unsupported snapshot schema {}", s.schema));
     }
+    // Every order, selection and scoring observation addresses one object per id.
+    for (i, card) in s.hand.iter().enumerate() {
+        if s.hand[..i].iter().any(|prior| prior.id == card.id) {
+            return Err(format!("duplicate hand identity {}", card.id));
+        }
+    }
     let r = &s.reshuffled;
     if r.enabled
         && (r.rules_version > 1
