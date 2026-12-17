@@ -2,6 +2,9 @@
 
 ## Unreleased / Sin publicar
 
+- Fixed stale deck counts and face debuffs during Broken Deck conversion. Added three replay controls, scoped confidence by dimension and reduced repeated work in extended searches. See the [offline report](docs/STABILIZATION.md).
+- Se corrigieron los recuentos de la baraja y las penalizaciones de figuras al convertir cartas a Cristal. Se añadieron tres pruebas y se redujo el trabajo repetido en búsquedas de manos grandes.
+
 - Projected Broken Deck Glass conversion before scoring, including blind rechecks, held effects and suit Joker overlays. Corrected tied flush membership on Death Deck.
 - Added 298 archived diagnostics, 25 Broken controls, targeted deck and stake runs, slow request capture and full-precision score traces. Windows gameplay verification remains pending.
 - Se corrigieron la conversión a Cristal al jugar y los empates de color. Se añadieron 298 registros y 25 pruebas para la baraja rota. Falta validar la nueva versión en Windows.

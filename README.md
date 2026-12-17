@@ -74,7 +74,7 @@ Hover over the label for the reason. It appears when the result cannot be exact:
 
 ### Balatro: Reshuffled compatibility
 
-On Broken Deck the calculator projects Glass conversion as selected cards enter play. It keeps held cards unchanged and follows the live suit order for tied flushes. The [new audit and Windows guide](docs/PARITY_VALIDATION.md) covers 298 records and 25 Broken controls. Three primary scores and two estimate records still need raw Windows measurements.
+On Broken Deck the calculator projects Glass conversion before scoring, rechecks face and suit debuffs and updates Steel, Stone and enhanced-card counts. All three disputed scores now match [offline replay](docs/STABILIZATION.md). [Windows verification](docs/PARITY_VALIDATION.md#windows-staging-and-execution) is pending.
 
 The current draft uses stable per-object card handles, checks the actual submitted play and models Polychrome effects at collection and application. The [193feac replay](docs/PARITY_VALIDATION.md) resolves the seven captured score differences offline. The cause of repeated objects or IDs in hand 829 still needs a movement trace. The [96-row matrix](docs/progression.jsonl) covers all decks, stakes and permanent rewards. Shop optimization, future removals and arbitrary mod callbacks remain outside certified scoring.
 
@@ -184,7 +184,7 @@ Pasa el cursor por la etiqueta para ver el motivo. Aparece cuando el resultado n
 
 ### Compatibilidad con Balatro: Reshuffled
 
-La calculadora anticipa la conversión a Cristal al jugar cada carta y conserva los efectos de las que quedan en la mano. Los empates de color respetan el orden de palos de Steamodded. La [guía de Windows](docs/PARITY_VALIDATION.md) incluye 25 pruebas nuevas. Quedan cinco registros de puntuación por comprobar en el juego.
+La calculadora anticipa la conversión a Cristal, vuelve a comprobar las penalizaciones de figuras y palos y actualiza los recuentos de Acero, Piedra y cartas mejoradas. Las tres puntuaciones ya coinciden en la [reproducción sin conexión](docs/STABILIZATION.md). Falta la [validación en Windows](docs/PARITY_VALIDATION.md#windows-staging-and-execution).
 
 El borrador distingue copias por objeto, verifica la jugada enviada y calcula Policromo en dos fases. Las siete diferencias de puntuación se reproducen correctamente en las pruebas locales. La [matriz](docs/progression.jsonl) incluye las 96 combinaciones de baraja y apuesta. Falta confirmar la causa de los identificadores repetidos en la mano 829 y validar la nueva DLL en Windows.
 

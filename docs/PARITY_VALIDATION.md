@@ -2,6 +2,12 @@
 
 **Merge and release blocked pending live Windows validation.** The Linux tests and cross-build succeeded. No Balatro executable, trusted game installation or player profile was available. The candidate has no live pass count. Earlier logs are reference observations only.
 
+## Windows evidence at b938a9e
+
+The [stabilization report](STABILIZATION.md) covers the updated archive, three deterministic corrections, per-Joker and interaction counts, remaining limitations, performance and reproduction. The [offline audit](coverage_b93.json) preserves the 112 selected suite controls and replays all 1,496 soak submissions, including the 96-row baseline. All three deterministic failures now match. The [next Windows run](#windows-staging-and-execution) starts with three new controls.
+
+Engine commit `b13d477469be5a44ed2c4541f899f3207eff694b`, Windows GNU x64 release DLL SHA-256 `8eae7c4cb7deeb35e3b67ce6a39347707b6b8efdb05a2526cc9d0eee36de42ac`. The live observations below describe earlier revisions.
+
 ## Windows evidence at d96dc1d
 
 The [pinned archive](https://github.com/DzT13/MortemQOLPlusModed/tree/3190560c80be50da7fd916a9c0c6f9bd09005c73/debug/parity-validation-d96dc1d) has SHA-256 `9e0e335d4a433367c58076fd8d98937593f565aa31c9747f69ab8a4cf602cd78`. The owner ran `d96dc1d77d8fa21226fca282d2406b174b425bdb`, DLL `c141f69cb0af2d56908645e5f8df7ae106bfc12d30613c84df3db69cc56ca67a`, Balatro 1.0.1o-FULL, Reshuffled 0.3.2, Steamodded 26.1002.0 and Lovely 0.10.0 with seed 2731.
@@ -23,7 +29,7 @@ The first regression run at `e73fad7` reproduced all 98 disputed numeric, joint 
 | 32 hand records, including ten wrong classifications and 29 wrong ordered scoring lists | All names and ordered scoring IDs match, including the 31 Broken plays and Death 772 |
 | 200 unsupported disagreements on 138 plays | 20 of 97 scores and 12 of 103 money points match. Another 77 scores and 57 money observations lie inside diagnostic ranges. All 34 outside are money observations with Infected |
 
-Only three of those 20 score points and four of those 12 money points now have deterministic confidence. The other 193 records remain unsupported. Original tags overlap across 88 Wild, 84 Infected, 65 Gold Sticker, 59 Polychrome and six Wild budget records. Glass and Steel appear in the visible hands of 104 and 91 records respectively. Three Gold records have a copy Joker present. None report a second effective enhancement. Exposure cannot establish which callbacks ran. The seven historical Polychrome corrections and prior Wild distribution tests remain separate gates.
+Only three of those 20 score points and four of those 12 money points now have deterministic confidence. Eleven additional score observations now have bounded estimates. The remaining 182 records are unsupported. Original tags overlap across 88 Wild, 84 Infected, 65 Gold Sticker, 59 Polychrome and six Wild budget records. Glass and Steel appear in the visible hands of 104 and 91 records respectively. Three Gold records have a copy Joker present. None report a second effective enhancement. Exposure cannot establish which callbacks ran. The seven historical Polychrome corrections and prior Wild distribution tests remain separate gates.
 
 Each outside money record has a $10 destroy reward. Subtracting one possible dissolve in 29 cases or two in five cases places settlement in the original immediate range. These are conditional explanations. No range was enlarged and no shatter payout was added. Check actual dissolution, copied callbacks and cash timing on Windows.
 
@@ -48,9 +54,9 @@ Each outside money record has a $10 destroy reward. Subtracting one possible dis
 | 985 | 268435456 | 8858370048 | Estimate miss |
 | 806 | 1858140617 | 25904805902793 | The archive recorded the same truncated value for prediction and actual, so this control was outside the diagnostic corpus |
 
-Every recorded value equals the signed low 32 bits of the projection. The three zeros have matching ordered IDs and positive legality observations. A simulated 32-bit integer formatter reproduces the pattern. Local LuaJIT preserves the integers, so the exact narrowing site in Windows remains unproven. JSON now uses `%.17g` beyond signed 32-bit magnitude. Predictions retain full precision. A complete mixed replay has 618 deterministic score agreements, these six raw differences, 134 in-range score estimates and 242 unsupported scores. Money has 632 deterministic agreements, 133 compatible estimates and 235 unsupported results. No prior numeric match changed except the serialized 806 control.
+Every recorded value equals the signed low 32 bits of the projection. The three zeros have matching ordered IDs and positive legality observations. A simulated 32-bit integer formatter reproduces the pattern. Local LuaJIT preserves the integers, so the exact narrowing site in Windows remains unproven. JSON now uses `%.17g` beyond signed 32-bit magnitude. Predictions retain full precision. A complete mixed replay has 619 deterministic score agreements, these six raw differences, 145 in-range score estimates and 230 unsupported scores. Money has 633 deterministic agreements, 133 compatible estimates and 234 unsupported results. No prior numeric match changed except the serialized 806 control.
 
-On the next run compare `round_score` and its parameters, `last_score.raw`, `format_probe` (expected string `4294967296`), `verification.raw_score`, numeric settlement and the blind context. An intact raw value alongside a shortened number isolates logging. A zero already present in the calculation requires a scoring trace. Never substitute the low bits for a score.
+The b938a9e archive confirms integer formatting wraps to zero on the Windows host. All 66 large numeric scores there retain their raw values. For new captures compare `round_score` and its parameters, `last_score.raw`, `format_probe` (record whether `4294967296` becomes `0`), `verification.raw_score`, numeric settlement and the blind context. An intact raw value alongside a shortened number isolates logging. A zero already present in the calculation requires a scoring trace. Never substitute the low bits for a score.
 
 ### Reproduce the audit
 
@@ -153,7 +159,7 @@ The old fixture named `wild_card_money_bound_reaches_bull` retains its input and
 
 ## Offline results
 
-Linux x86-64 passed formatting, Clippy with warnings denied, 366 Rust tests, Linux release build and Windows GNU x86-64 cross-build. All 17 LuaJIT scripts passed, including native FFI, bridge, end to end, 41 verifier tests, 45 tactical tests, 1,000 synthetic settlements and a separate 96-row mock matrix. The fixture script checks 83 predictions, comprising the original 73 plus 10 focused controls. It does not run the game. Windows and macOS CI are separate.
+Linux x86-64 passed formatting, Clippy with warnings denied, 374 Rust tests, Linux release build and Windows GNU x86-64 cross-build. All 17 LuaJIT scripts passed, including native FFI, bridge, end to end, 41 verifier tests, 45 tactical tests, 1,000 synthetic settlements and a separate 96-row mock matrix. Eight development runners stage with the recorded revision and DLL. A separate LuaJIT script checks 25 Broken and three stabilization oracles. The fixture script checks 83 predictions, comprising the original 73 plus 10 focused controls. It does not run the game. Windows and macOS CI are separate.
 
 Run from the checkout root with LuaJIT on PATH and the clean pinned checkouts in sibling directories.
 
@@ -188,11 +194,15 @@ Run `cargo run --release --example bench`, `cargo run --release --example bench 
 
 ## Windows staging and execution
 
-Use an isolated Balatro installation and save with disposable **profile 3**, Lovely, Steamodded 26.1002.0 and Reshuffled 0.3.2 at the pins above. Back up saves and remove duplicate calculator installations. Autoplay changes the save, cards and run state. Never put the staged driver in a normal installation or release. Use Python 3.11+, Git and Rust with the x64 MSVC build tools. Start in PowerShell from a clean checkout. Replace the executable path if Steam uses another library.
+Wait for the suite marker before quitting each launch. Use an isolated Balatro installation and save with disposable **profile 3**, Lovely, Steamodded 26.1002.0 and Reshuffled 0.3.2 at the pins above. Back up saves and remove duplicate calculator installations. Autoplay changes the save, cards and run state. Never put the staged driver in a normal installation or release. Use Python 3.11+, Git and Rust with the x64 MSVC build tools. Start in PowerShell from a clean checkout. Replace the executable path if Steam uses another library.
 
 ```powershell
+$ErrorActionPreference = 'Stop'
 git switch dev/reshuffled-parity
+if ($LASTEXITCODE) { throw "Branch switch failed" }
 git pull --ff-only
+if ($LASTEXITCODE) { throw "Branch update failed" }
+if (git status --porcelain) { throw "Use a clean checkout" }
 git rev-parse HEAD
 cargo build --release --manifest-path engine/Cargo.toml
 if ($LASTEXITCODE) { throw "DLL build failed" }
@@ -213,6 +223,14 @@ Remove-Item Env:MQOL_DECK,Env:MQOL_STAKE -ErrorAction SilentlyContinue
 $env:MQOL_PROFILE = 'mixed'
 $env:MQOL_MATRIX = '0'
 $env:MQOL_TRACE = '0'
+Invoke-MortemReplay stabilization
+$marker = Join-Path $save 'MortemQOLPlus\stabilization\complete'
+if ((Get-Content $marker -First 1) -ne 'PASS') { throw "Stabilization failed" }
+```
+
+Wait for each completion marker before closing the game. The helper waits for exit. Inspect `MortemQOLPlus\stabilization` for three passes and zero failed assertions. Retain bindings and events. Require deterministic High Card predictions and exactly one debuffed scoring card in each case. Expect Window 12 with +$8, Plant Foil 7.5 with $0, then Plant Polychrome 1265 with $0. The last control fixes the Joker bonus at +12 so it is independent of deck size. Confirm the Steel count drops from two to one and both Kings stay debuffed after movement. Stop on any discrepancy and preserve the staged build and logs. Continue in the same session.
+
+```powershell
 Invoke-MortemReplay focused
 ```
 
@@ -225,7 +243,7 @@ Invoke-MortemReplay polychrome_probe
 Invoke-MortemReplay overnight
 ```
 
-Check regression-replay-v2 (53), parity (20), polychrome-probe-v2 (4) and overnight-replay (3) under MortemQOLPlus. Require completion with no failed assertions. Preserve the marker, autoplay.log, observations and diagnostic JSONL files wherever present. Compare POLY_EFFECT with APPLIED and check actual score and cash. Staging refuses to overwrite an existing directory. Each staged copy receives a timestamp in the archive. Save case logs before repeating a suite. The cross-built PE DLL tested for packaging here has SHA-256 `f13b0e98eec2dd6bbf107a64b7cdb79fcd135dbfcba8d06d59b3531c074b6aa4`. A local rebuild will have its own identity. Test the exact candidate intended for distribution.
+Check regression-replay-v2 (53), parity (20), polychrome-probe-v2 (4) and overnight-replay (3) under MortemQOLPlus. Require completion with no failed assertions. Preserve the marker, autoplay.log, observations and diagnostic JSONL files wherever present. Compare POLY_EFFECT with APPLIED and check actual score and cash. Staging refuses to overwrite an existing directory. Each staged copy receives a timestamp in the archive. Save case logs before repeating a suite. The cross-built PE DLL tested for packaging here has SHA-256 `8eae7c4cb7deeb35e3b67ce6a39347707b6b8efdb05a2526cc9d0eee36de42ac`. A local rebuild will have its own identity. Test the exact candidate intended for distribution.
 
 ### Broken and Death runs
 
@@ -259,7 +277,7 @@ $env:MQOL_HANDS = '1000'
 Invoke-MortemReplay soak
 ```
 
-Choose stake 1 through 8 or clear it for a random stake. A targeted baseline randomizes cards and Jokers with no account upgrades. The untargeted baseline remains the original plain configuration. The matrix runs 96 configurations regardless of `MQOL_HANDS`. For each soak check the new session's `COMPLETE`, summary, errors, submissions, dimensions and movement before quitting to advance. `slow.jsonl` saves completed requests and results at the threshold with their search ID. Trace mode also captures individual Joker returns, shatter and dissolve calls. A scheduled event alone cannot establish payout. Detailed tracing changes timings.
+Choose stake 1 through 8 or clear it for a random stake. A targeted baseline randomizes cards and Jokers with no account upgrades. The untargeted baseline remains the original plain configuration. The matrix runs 96 configurations regardless of `MQOL_HANDS`. For each soak check the new session's `COMPLETE`, summary, errors, submissions, dimensions and movement before quitting to advance. `slow.jsonl` saves completed requests and results at the threshold with their search ID. `timings.jsonl` records every completed search. Join to slow requests by poll ID and compare p50, p95, p99 and maximum within the same configuration. Trace mode also captures individual Joker returns, shatter and dissolve calls. A scheduled event alone cannot establish payout. Detailed tracing changes timings.
 
 ### Soak controls and evidence
 
