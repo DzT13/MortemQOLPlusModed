@@ -47,10 +47,13 @@ pub fn rank_of(card: &Card) -> Option<i32> {
 }
 
 pub fn is_face(card: &Card, rules: &Rules) -> bool {
-    if card.debuff {
-        return false;
-    }
-    rules.pareidolia || matches!(rank_of(card), Some(11..=13))
+    !card.debuff && is_face_bypass(card, rules)
+}
+
+/// The Plant evaluates the underlying face even when the previous
+/// enhancement was already debuffed. Ordinary Joker checks still use is_face.
+pub(crate) fn is_face_bypass(card: &Card, rules: &Rules) -> bool {
+    !card.hidden && (rules.pareidolia || matches!(rank_of(card), Some(11..=13)))
 }
 
 /// Card:is_suit outside of flush checks: debuffed cards match nothing.
@@ -195,17 +198,16 @@ fn get_straight(played: &[&Card], rules: &Rules) -> Option<Vec<usize>> {
     get_straight_length(played, rules, if rules.four_fingers { 4 } else { 5 }, None)
 }
 
-/// Groups of at least `num` same-ranked cards, highest rank first.
-fn get_x_same(num: usize, played: &[&Card]) -> Vec<Vec<usize>> {
-    let mut out = Vec::new();
-    for rank in (2..=14).rev() {
-        let group: Vec<usize> =
-            (0..played.len()).filter(|&i| rank_of(played[i]) == Some(rank)).collect();
-        if group.len() >= num {
-            out.push(group);
+/// Bucket once per play, retaining input order within each rank. Larger
+/// groups count at every lower threshold, highest qualifying rank first.
+fn repeated_ranks(played: &[&Card]) -> Vec<Vec<usize>> {
+    let mut ranks: [Vec<usize>; 13] = Default::default();
+    for (i, card) in played.iter().enumerate() {
+        if let Some(rank @ 2..=14) = rank_of(card) {
+            ranks[(14 - rank) as usize].push(i);
         }
     }
-    out
+    ranks.into_iter().filter(|g| g.len() >= 2).collect()
 }
 
 /// Card:get_nominal, used to choose the High Card.
@@ -272,18 +274,19 @@ fn same_suit_group(group: &[usize], played: &[&Card], rules: &Rules) -> bool {
 fn classify(played: &[&Card], rules: &Rules) -> Classified {
     let flush = get_flush(played, rules);
     let straight = get_straight(played, rules);
-    let twos = get_x_same(2, played);
-    let threes = get_x_same(3, played);
-    let fours = get_x_same(4, played);
-    let fives = get_x_same(5, played);
-    let sixes = get_x_same(6, played);
-    let sevens = get_x_same(7, played);
+    let twos = repeated_ranks(played);
+    let threes: Vec<_> = twos.iter().filter(|g| g.len() >= 3).cloned().collect();
+    let highest = |n: usize| twos.iter().find(|g| g.len() >= n);
+    let four = highest(4);
+    let five = highest(5);
+    let six = highest(6);
+    let seven = highest(7);
 
     let mut contains: Vec<&'static str> = Vec::new();
     let has_flush = flush.is_some();
     let has_straight = straight.is_some();
-    let has_five = !fives.is_empty();
-    let has_four = !fours.is_empty();
+    let has_five = five.is_some();
+    let has_four = four.is_some();
     let has_three = !threes.is_empty();
     let has_two_pair = twos.len() >= 2;
     let has_pair = !twos.is_empty();
@@ -326,19 +329,19 @@ fn classify(played: &[&Card], rules: &Rules) -> Classified {
             contains.push("High Card");
         }
 
-        if let (Some(five), Some(f)) = (fives.first(), &flush) {
+        if let (Some(five), Some(f)) = (five, &flush) {
             return ("Flush Five", merged(five, f), contains);
         }
         if let (true, true, Some(f)) = (has_three, has_two_pair, &flush) {
             return ("Flush House", merged(&flat(&twos), f), contains);
         }
-        if let Some(five) = fives.first() {
+        if let Some(five) = five {
             return ("Five of a Kind", five.clone(), contains);
         }
         if let (Some(s), Some(f)) = (&straight, &flush) {
             return ("Straight Flush", merged(s, f), contains);
         }
-        if let Some(four) = fours.first() {
+        if let Some(four) = four {
             return ("Four of a Kind", four.clone(), contains);
         }
         if has_three && has_two_pair {
@@ -361,7 +364,7 @@ fn classify(played: &[&Card], rules: &Rules) -> Classified {
         }
     } else {
         let flush_set = flush.as_deref().unwrap_or(&[]);
-        let flush_five = fives.first().and_then(|group| {
+        let flush_five = five.and_then(|group| {
             let pick = pick_n_flush_first(group, flush_set, 5);
             (pick.len() == 5
                 && pick.iter().filter(|i| flush_set.contains(i)).count()
@@ -394,10 +397,10 @@ fn classify(played: &[&Card], rules: &Rules) -> Classified {
         });
         let straighter = get_straight_length(played, rules, 6, None);
         let straightest = get_straight_length(played, rules, 7, None);
-        let six_flush = sixes.first().filter(|g| same_suit_group(g, played, rules));
-        let seven_flush = sevens.first().filter(|g| same_suit_group(g, played, rules));
+        let six_flush = six.filter(|g| same_suit_group(g, played, rules));
+        let seven_flush = seven.filter(|g| same_suit_group(g, played, rules));
         let fuller = (threes.len() >= 2).then(|| merged(&threes[0], &threes[1]));
-        let fullest = fours.first().and_then(|quad| {
+        let fullest = four.and_then(|quad| {
             threes
                 .iter()
                 .find(|trip| played[trip[0]].rank != played[quad[0]].rank)
@@ -410,13 +413,13 @@ fn classify(played: &[&Card], rules: &Rules) -> Classified {
         if seven_flush.is_some() {
             contains.push("Flush Seven");
         }
-        if !sevens.is_empty() {
+        if seven.is_some() {
             contains.push("Seven of a Kind");
         }
         if six_flush.is_some() {
             contains.push("Flush Six");
         }
-        if !sixes.is_empty() {
+        if six.is_some() {
             contains.push("Six of a Kind");
         }
         if fullest.is_some() {
@@ -474,13 +477,13 @@ fn classify(played: &[&Card], rules: &Rules) -> Classified {
         if let Some(group) = seven_flush {
             return ("Flush Seven", group.clone(), contains);
         }
-        if let Some(group) = sevens.first() {
+        if let Some(group) = seven {
             return ("Seven of a Kind", group.clone(), contains);
         }
         if let Some(group) = six_flush {
             return ("Flush Six", group.clone(), contains);
         }
-        if let Some(group) = sixes.first() {
+        if let Some(group) = six {
             return ("Six of a Kind", group.clone(), contains);
         }
         if let Some(scoring) = fullest {
@@ -495,7 +498,7 @@ fn classify(played: &[&Card], rules: &Rules) -> Classified {
         if let Some(scoring) = flush_house {
             return ("Flush House", scoring, contains);
         }
-        if let Some(group) = fives.first() {
+        if let Some(group) = five {
             return ("Five of a Kind", group.clone(), contains);
         }
         if let Some(scoring) = straighter {
@@ -504,7 +507,7 @@ fn classify(played: &[&Card], rules: &Rules) -> Classified {
         if let Some(scoring) = straight_flush {
             return ("Straight Flush", scoring, contains);
         }
-        if let Some(group) = fours.first() {
+        if let Some(group) = four {
             return ("Four of a Kind", group.clone(), contains);
         }
         if has_three && has_two_pair {

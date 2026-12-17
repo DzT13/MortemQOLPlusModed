@@ -7,8 +7,18 @@ use crate::{
 use serde_json::{json, Value};
 use std::ops::Deref;
 
+/// Changes to the full-deck counters between submission and evaluation.
+/// A card can change these without belonging to the scoring subset.
+#[derive(Clone, Copy, Default)]
+pub(crate) struct TallyChange {
+    pub steel: f64,
+    pub stone: f64,
+    pub enhanced: f64,
+}
+
 pub(crate) struct Entry<'a> {
     pub rules: crate::hand::Rules,
+    pub initial: Vec<crate::score::JState>,
     visible: &'a Snapshot,
     converted: Vec<Option<Card>>,
 }
@@ -22,7 +32,12 @@ impl Deref for Entry<'_> {
 
 impl<'a> Entry<'a> {
     pub fn new(s: &'a Snapshot) -> Self {
-        let mut view = Self { visible: s, rules: jokers::rules(s), converted: Vec::new() };
+        let mut view = Self {
+            visible: s,
+            rules: jokers::rules(s),
+            initial: jokers::initial_state(s),
+            converted: Vec::new(),
+        };
         if view.active() {
             view.converted = s.hand.iter().map(|card| view.convert(card)).collect();
         }
@@ -59,6 +74,29 @@ impl<'a> Entry<'a> {
 
     pub fn played(&self, i: usize) -> &Card {
         self.converted.get(i).and_then(Option::as_ref).unwrap_or(&self.hand[i])
+    }
+
+    pub fn tally_change(&self, play: &[usize]) -> TallyChange {
+        let mut delta = TallyChange::default();
+        if self.converted.is_empty() {
+            return delta;
+        }
+        // Steamodded fixes.toml checks effective enhancements for all three
+        // counters. Only selected objects with a changed primary contribute.
+        for &i in play {
+            if let Some(after) = &self.converted[i] {
+                let before = &self.hand[i];
+                for (key, count) in [("m_steel", &mut delta.steel), ("m_stone", &mut delta.stone)] {
+                    if before.has_enh(key) && !after.has_enh(key) {
+                        *count -= 1.;
+                    }
+                }
+                if before.enh.is_none() && before.extras().next().is_none() {
+                    delta.enhanced += 1.;
+                }
+            }
+        }
+        delta
     }
 
     pub fn draws(&self) -> Vec<Card> {

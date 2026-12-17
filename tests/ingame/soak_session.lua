@@ -123,8 +123,10 @@ function M.open()
       if code==1 and search_start and search_id==select(1,...) then
         search_time=(now()-search_start)*1000
         measure(t.search,search_time)
+        local id=t.session.."/poll/"..t.search.samples
+        s.row("timings.jsonl",{id=id,ms=search_time,search_id=tostring(search_id),run=t.runs,index=t.hands+1})
         if search_time>=config.slow_ms and search_request then
-          s.row("slow.jsonl",{id=t.session.."/poll/"..t.search.samples,ms=search_time,search_id=tostring(search_id),
+          s.row("slow.jsonl",{id=id,ms=search_time,search_id=tostring(search_id),
             run=t.runs,index=t.hands+1,request=MQOL.json.decode(search_request),
             result=data and MQOL.json.decode(data)})
         end

@@ -185,6 +185,7 @@ pub struct ScoreCtx<'a> {
     pub perma_add: Vec<f64>,
     /// Playing cards added during this hand, such as DNA's copy.
     pub cards_added: f64,
+    pub(crate) tally: crate::entry::TallyChange,
 }
 
 impl ScoreCtx<'_> {
@@ -274,10 +275,18 @@ impl Scored {
         self.approximate.iter().any(|t| t != "reshuffled_infected_dissolve_money")
     }
     pub fn confidence(&self) -> Value {
-        let wild_only = !self.wild_outcomes.is_empty()
-            && self.approximate.iter().all(|t| t == "reshuffled_wild_card");
+        // A complete Wild distribution can still bound one dimension when
+        // a callback only affects the other. Never certify sampled paths.
+        let unknown = |money: bool| {
+            self.approximate.iter().any(|tag| match tag.as_str() {
+                "reshuffled_wild_card" => self.wild_probabilities.is_empty(),
+                "reshuffled_infected_dissolve_money" => money,
+                "reshuffled_polychrome_runtime_mult" | "unknown_secured_vampire_count" => !money,
+                _ => true,
+            })
+        };
         let classify = |unknown: bool, lo: f64, hi: f64| {
-            if (unknown && !wild_only) || !lo.is_finite() || !hi.is_finite() {
+            if unknown || !lo.is_finite() || !hi.is_finite() {
                 "unsupported"
             } else if lo != hi {
                 "estimate"
@@ -285,13 +294,13 @@ impl Scored {
                 "deterministic"
             }
         };
-        let money_unknown =
-            self.approximate.iter().any(|t| t != "reshuffled_polychrome_runtime_mult");
         let legality_unknown = self.approximate.iter().any(|t| {
-            t.contains("hidden") || t.contains("enhancement") || t.starts_with("unknown_")
+            t.contains("hidden")
+                || t.contains("enhancement")
+                || (t.starts_with("unknown_") && t != "unknown_secured_vampire_count")
         });
-        json!({"score":classify(self.score_uncertain(),self.floor,self.ceiling),
-            "money":classify(money_unknown,self.money_floor,self.money_ceiling),
+        json!({"score":classify(unknown(false),self.floor,self.ceiling),
+            "money":classify(unknown(true),self.money_floor,self.money_ceiling),
             "legality":if legality_unknown {"unsupported"} else {"deterministic"},
             "transitions":"unsupported"})
     }
@@ -576,23 +585,25 @@ fn score_played_card(ctx: &mut ScoreCtx, i: usize) {
         for key in card.extras() {
             lucky_p += apply_enhancement(ctx, i, &card, Some(key));
         }
-        jokers::per_card(ctx, i, lucky_p);
+        jokers::per_card(ctx, i, &card, lucky_p);
     }
 }
 
-fn score_held_card(ctx: &mut ScoreCtx, i: usize) {
+fn score_held_card(ctx: &mut ScoreCtx, i: usize, effects: &jokers::HeldEffects) {
     if ctx.held[i].debuff || ctx.held[i].hidden {
         return;
     }
     let steel = ctx.held[i].has_enh("m_steel");
-    let reps = 1 + u32::from(ctx.held[i].is_seal("Red")) + jokers::held_repetitions(ctx);
+    let reps = 1 + u32::from(ctx.held[i].is_seal("Red")) + effects.repetitions;
     for _ in 0..reps {
         if steel {
             let x =
                 if ctx.s.reshuffled.enabled { ctx.s.reshuffled.effects.steel_xmult } else { 1.5 };
             ctx.x_mult(x);
         }
-        jokers::held_card(ctx, i);
+        if effects.individual {
+            jokers::held_card(ctx, i);
+        }
     }
 }
 
@@ -643,7 +654,8 @@ struct Evaluation<'a> {
     det: &'a Detected,
     rules: Rules,
     dispatch: Vec<jokers::Dispatch>,
-    initial: Vec<JState>,
+    held_effects: jokers::HeldEffects,
+    tally: crate::entry::TallyChange,
     oops: f64,
 }
 
@@ -656,14 +668,16 @@ impl<'a> Evaluation<'a> {
         rules: Rules,
     ) -> Self {
         let oops = s.jokers.iter().filter(|j| j.is("j_oops") && !j.debuff).count();
+        let dispatch = jokers::dispatch(s, order);
         Self {
             s,
             play,
             order,
             det,
             rules,
-            dispatch: jokers::dispatch(s, order),
-            initial: jokers::initial_state(s),
+            held_effects: jokers::held_effects(s, &dispatch),
+            dispatch,
+            tally: s.tally_change(play),
             oops: 2f64.powi(oops as i32),
         }
     }
@@ -712,8 +726,9 @@ impl<'a> Evaluation<'a> {
             hands_left: s.round.hands_left - 1.0,
             blind_triggered,
             oops: self.oops,
-            jstate: self.initial.clone(),
+            jstate: s.initial.clone(),
             cards_added: 0.0,
+            tally: self.tally,
         };
 
         jokers::before(&mut ctx);
@@ -744,7 +759,7 @@ impl<'a> Evaluation<'a> {
             }
         }
         for i in 0..ctx.held.len() {
-            score_held_card(&mut ctx, i);
+            score_held_card(&mut ctx, i, &self.held_effects);
         }
         jokers::main_phase(&mut ctx);
         observatory(&mut ctx);
@@ -869,6 +884,16 @@ pub(crate) fn score_entry(s: &crate::entry::Entry, play: &[usize], order: &[usiz
         wild_outcomes: Vec::new(),
         wild_probabilities: Vec::new(),
     };
+    // Vampire is evaluated after hand detection, on eligible scoring
+    // cards only. A protected card elsewhere cannot affect the count.
+    if hand_blocked
+        || !det.scoring.iter().any(|&i| {
+            let c = refs[i];
+            c.secured && !c.debuff && c.enh.is_some()
+        })
+    {
+        out.approximate.retain(|tag| tag != "unknown_secured_vampire_count");
+    }
     if s.reshuffled.enabled && !s.levels.contains_key(det.name) {
         push_unique(&mut out.approximate, "unknown_hand_level".into());
     }

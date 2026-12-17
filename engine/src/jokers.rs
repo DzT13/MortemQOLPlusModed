@@ -383,13 +383,27 @@ pub fn card_repetitions(ctx: &ScoreCtx, i: usize) -> u32 {
     reps as u32
 }
 
-/// context.repetition for a held card.
-pub fn held_repetitions(ctx: &ScoreCtx) -> u32 {
-    let s = ctx.s;
-    resolved_jokers(ctx.dispatch)
-        .filter(|(t, _)| s.jokers[*t].is("j_mime"))
-        .map(|(t, _)| s.jokers[t].extra(1.0) as u32)
-        .sum()
+/// Only Mime contributes held repetitions. Resolve copies and Gold once
+/// per order, preserving the original per-physical-owner multiplicity.
+#[derive(Default)]
+pub(crate) struct HeldEffects {
+    pub repetitions: u32,
+    pub individual: bool,
+}
+
+pub(crate) fn held_effects(s: &Snapshot, dispatch: &[Dispatch]) -> HeldEffects {
+    let mut effects = HeldEffects::default();
+    for (t, _) in resolved_jokers(dispatch) {
+        let j = &s.jokers[t];
+        match j.key.as_deref() {
+            Some("j_mime") => effects.repetitions += j.extra(1.) as u32,
+            Some("j_shoot_the_moon" | "j_baron" | "j_reserved_parking" | "j_raised_fist") => {
+                effects.individual = true
+            }
+            _ => {}
+        }
+    }
+    effects
 }
 
 fn is_rank(card: &Card, ranks: &[i32]) -> bool {
@@ -401,37 +415,36 @@ fn first_face(ctx: &ScoreCtx) -> Option<usize> {
 }
 
 /// context.individual for a scoring card.
-pub fn per_card(ctx: &mut ScoreCtx, i: usize, lucky_p: f64) {
+pub fn per_card(ctx: &mut ScoreCtx, i: usize, card: &Card, lucky_p: f64) {
     let s = ctx.s;
+    let face = hand::is_face(card, &ctx.rules);
     for (t, copied) in resolved_jokers(ctx.dispatch) {
         let j = &s.jokers[t];
         let rules = ctx.rules;
-        let card = ctx.played[i].clone();
-        let face = hand::is_face(&card, &rules);
         match j.key.as_deref().unwrap_or("") {
             "j_hiker" => ctx.perma_add[i] += j.extra(5.0),
             "j_lucky_cat" if !copied && lucky_p > 0.0 => {
                 let w = ctx.weight(lucky_p);
                 ctx.jstate[t].x_mult += j.extra(0.25) * w;
             }
-            "j_wee" if !copied && is_rank(&card, &[2]) => {
+            "j_wee" if !copied && is_rank(card, &[2]) => {
                 ctx.jstate[t].chips += j.extra_num("chip_mod", 8.0)
             }
             "j_photograph" if first_face(ctx) == Some(i) => ctx.x_mult(j.extra(2.0)),
             "j_idol"
-                if hand::rank_of(&card) == Some(s.round.idol.rank)
-                    && hand::is_suit(&card, &s.round.idol.suit, &rules) =>
+                if hand::rank_of(card) == Some(s.round.idol.rank)
+                    && hand::is_suit(card, &s.round.idol.suit, &rules) =>
             {
                 ctx.x_mult(j.extra(2.0))
             }
             "j_scary_face" if face => ctx.chips += j.extra(30.0),
             "j_smiley" if face => ctx.mult += j.extra(5.0),
             "j_ticket" if card.has_enh("m_gold") => ctx.dollars += j.extra(4.0),
-            "j_scholar" if is_rank(&card, &[14]) => {
+            "j_scholar" if is_rank(card, &[14]) => {
                 ctx.chips += j.extra_num("chips", 20.0);
                 ctx.mult += j.extra_num("mult", 4.0);
             }
-            "j_walkie_talkie" if is_rank(&card, &[10, 4]) => {
+            "j_walkie_talkie" if is_rank(card, &[10, 4]) => {
                 ctx.chips += j.extra_num("chips", 10.0);
                 ctx.mult += j.extra_num("mult", 4.0);
             }
@@ -439,30 +452,30 @@ pub fn per_card(ctx: &mut ScoreCtx, i: usize, lucky_p: f64) {
                 let p = ctx.prob(j.extra(2.0));
                 ctx.chance_dollars(p, 2.0);
             }
-            "j_fibonacci" if is_rank(&card, &[2, 3, 5, 8, 14]) => ctx.mult += j.extra(8.0),
-            "j_even_steven" if is_rank(&card, &[2, 4, 6, 8, 10]) => ctx.mult += j.extra(4.0),
-            "j_odd_todd" if is_rank(&card, &[3, 5, 7, 9, 14]) => ctx.chips += j.extra(31.0),
+            "j_fibonacci" if is_rank(card, &[2, 3, 5, 8, 14]) => ctx.mult += j.extra(8.0),
+            "j_even_steven" if is_rank(card, &[2, 4, 6, 8, 10]) => ctx.mult += j.extra(4.0),
+            "j_odd_todd" if is_rank(card, &[3, 5, 7, 9, 14]) => ctx.chips += j.extra(31.0),
             "j_greedy_joker" | "j_lusty_joker" | "j_wrathful_joker" | "j_gluttenous_joker"
                 // The Broken overlay replaces "Suit Mult" on these four
                 // Jokers (glass_joker_visual.lua:16). See plays 471 and 878.
                 if !(ctx.s.reshuffled.enabled && j.ab["brs_glass"]==true && j.ab["effect"]=="Glass Card")
-                    && hand::is_suit(&card, j.extra_str("suit").unwrap_or(""), &rules) =>
+                    && hand::is_suit(card, j.extra_str("suit").unwrap_or(""), &rules) =>
             {
                 ctx.mult += j.extra_num("s_mult", 3.0)
             }
-            "j_rough_gem" if hand::is_suit(&card, "Diamonds", &rules) => {
+            "j_rough_gem" if hand::is_suit(card, "Diamonds", &rules) => {
                 ctx.dollars += j.extra(1.0)
             }
-            "j_onyx_agate" if hand::is_suit(&card, "Clubs", &rules) => ctx.mult += j.extra(7.0),
-            "j_arrowhead" if hand::is_suit(&card, "Spades", &rules) => ctx.chips += j.extra(50.0),
-            "j_bloodstone" if hand::is_suit(&card, "Hearts", &rules) => {
+            "j_onyx_agate" if hand::is_suit(card, "Clubs", &rules) => ctx.mult += j.extra(7.0),
+            "j_arrowhead" if hand::is_suit(card, "Spades", &rules) => ctx.chips += j.extra(50.0),
+            "j_bloodstone" if hand::is_suit(card, "Hearts", &rules) => {
                 let p = ctx.prob(j.extra_num("odds", 2.0));
                 ctx.chance_x_mult(p, j.extra_num("Xmult", 1.5));
             }
-            "j_ancient" if hand::is_suit(&card, &s.round.ancient_suit, &rules) => {
+            "j_ancient" if hand::is_suit(card, &s.round.ancient_suit, &rules) => {
                 ctx.x_mult(j.extra(1.5))
             }
-            "j_triboulet" if is_rank(&card, &[12, 13]) => ctx.x_mult(j.extra(2.0)),
+            "j_triboulet" if is_rank(card, &[12, 13]) => ctx.x_mult(j.extra(2.0)),
             _ => {}
         }
     }
@@ -486,11 +499,11 @@ pub fn held_card(ctx: &mut ScoreCtx, i: usize) {
     let s = ctx.s;
     for (t, _copied) in resolved_jokers(ctx.dispatch) {
         let j = &s.jokers[t];
-        let card = ctx.held[i].clone();
+        let card = &ctx.held[i];
         match j.key.as_deref().unwrap_or("") {
-            "j_shoot_the_moon" if is_rank(&card, &[12]) => ctx.mult += 13.0,
-            "j_baron" if is_rank(&card, &[13]) => ctx.x_mult(j.extra(1.5)),
-            "j_reserved_parking" if hand::is_face(&card, &ctx.rules) => {
+            "j_shoot_the_moon" if is_rank(card, &[12]) => ctx.mult += 13.0,
+            "j_baron" if is_rank(card, &[13]) => ctx.x_mult(j.extra(1.5)),
+            "j_reserved_parking" if hand::is_face(card, &ctx.rules) => {
                 let p = ctx.prob(j.extra_num("odds", 2.0));
                 ctx.chance_dollars(p, j.extra_num("dollars", 1.0));
             }
@@ -617,15 +630,20 @@ fn joker_main(ctx: &mut ScoreCtx, t: usize) {
             ctx.mult += j.extra(4.0) * (s.deck.starting - s.deck.total - ctx.cards_added)
         }
         "j_stone" if s.reshuffled.enabled => {
-            let x = 1.0 + j.extra(0.1) * j.num("stone_tally", 0.0);
+            let x = 1.0 + j.extra(0.1) * (j.num("stone_tally", 0.0) + ctx.tally.stone).max(0.);
             ctx.x_chips(x);
         }
         "j_stone" => ctx.chips += j.extra(25.0) * j.num("stone_tally", 0.0),
-        "j_steel_joker" if j.num("steel_tally", 0.0) > 0.0 => {
-            ctx.x_mult(1.0 + j.extra(0.2) * j.num("steel_tally", 0.0))
+        "j_steel_joker" => {
+            let count = j.num("steel_tally", 0.) + ctx.tally.steel;
+            if count > 0. {
+                ctx.x_mult(1.0 + j.extra(0.2) * count)
+            }
         }
         "j_bull" if ctx.dollars > 0.0 => ctx.chips += j.extra(2.0) * ctx.dollars,
-        "j_drivers_license" if j.num("driver_tally", 0.0) >= 16.0 => ctx.x_mult(j.extra(3.0)),
+        "j_drivers_license" if j.num("driver_tally", 0.0) + ctx.tally.enhanced >= 16.0 => {
+            ctx.x_mult(j.extra(3.0))
+        }
         "j_blackboard"
             if ctx.held.iter().all(|c| {
                 hand::flush_matches(c, "Clubs", &ctx.rules)

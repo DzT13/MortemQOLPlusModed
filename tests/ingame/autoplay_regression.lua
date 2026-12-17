@@ -15,9 +15,10 @@ for _, case in ipairs(load_cases("tests/ingame/regression_cases.lua")) do
   CASES[#CASES + 1] = case
 end
 local FOCUS = rawget(_G, "MQOL_REGRESSION_FOCUS")
+local entry_suite = FOCUS=="broken" or FOCUS=="stabilization"
 local original_glass,fixture_game
-if FOCUS=="broken" then
-  CASES=load_cases("tests/ingame/broken_cases.lua")
+if entry_suite then
+  CASES=load_cases("tests/ingame/"..FOCUS.."_cases.lua")
 elseif FOCUS == "focused" then
   CASES = load_cases("tests/ingame/focused_cases.lua")
 elseif FOCUS == "parity" then
@@ -152,7 +153,7 @@ local function accumulator(key)
 end
 
 local function install_poly_trace()
-  if FOCUS ~= "polychrome" and FOCUS ~= "focused" and FOCUS ~= "broken" then return end
+  if FOCUS ~= "polychrome" and FOCUS ~= "focused" and not entry_suite then return end
   local center = G.P_CENTERS and G.P_CENTERS.e_polychrome
   log("POLY_CENTER exists=" .. tostring(center ~= nil)
     .. " owner=" .. tostring(center and center.mod and center.mod.id)
@@ -290,7 +291,7 @@ local function reset_logs()
     local path = DIR .. "/" .. file
     assert(love.filesystem.append(path, contents))
   end
-  if FOCUS=="focused" or FOCUS=="broken" then
+  if FOCUS=="focused" or entry_suite then
     restore_events=trace.install(function(event,row)
       if active and active.entries and event=="emplace" and row.area=="play" and row.after then
         active.entries[row.after.object]=row
@@ -411,7 +412,7 @@ local function selected_cards_from_indices(indices)
 end
 
 local function set_case_state(spec)
-  if FOCUS=="broken" then
+  if entry_suite then
     if fixture_game~=G.GAME then fixture_game,original_glass=G.GAME,G.GAME.brs_everything_glass end
     G.GAME.brs_everything_glass=false
     spec.entries={}
@@ -466,7 +467,7 @@ local function set_case_state(spec)
   for _, index in ipairs(spec.secured_card_indices or {}) do
     secured_card = assert(created[index], "missing secured card index " .. tostring(index))
   end
-  if FOCUS=="broken" then G.GAME.brs_everything_glass=true end
+  if entry_suite then G.GAME.brs_everything_glass=true end
   active.watch_cards = created
   active.sort_collisions = 0
   local sort_ids = {}

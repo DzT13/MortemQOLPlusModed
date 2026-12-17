@@ -119,7 +119,7 @@ def scan(module):
                     "engine/src/blinds.rs",base,implemented,"none","block unless exactly five")
             elif path.stem=="joker_tweaks" and current in {"j_hiker","j_stone"}:
                 add(current,"take_ownership","individual or main","active Joker","jokers.ab",
-                    "engine/src/jokers.rs",base,implemented,"none","permanent chips or X Chips")
+                    "engine/src/jokers.rs",base,implemented,"none","permanent chips" if current=="j_hiker" else "X Chips from post-entry Stone tally")
             else:
                 add(current,"registration","registration",text.strip())
         for m in re.finditer(r"(?:function\s+([\w.:]+)\s*\(|([\w.:]+)\s*=\s*function\s*\()",text):
@@ -136,7 +136,7 @@ def scan(module):
             elif name=="CardArea:emplace" and path.stem=="secret_deck_mechanics":
                 add("everything_glass",name,"before poker evaluation","playing area insertion after host emplace",
                     "reshuffled.runtime hand.enhancements hand.secured blind.debuff","engine/src/entry.rs",
-                    "engine/tests/live_d96.rs",implemented,"none","new primary and blind debuff",
+                    "engine/tests/live_b93.rs",implemented,"none","new primary, blind recheck and Steel, Stone and enhanced tallies",
                     "Check live center and debuff trace, including conditional extra enhancements")
             elif name=="BRS.apply_glass_joker_visual":
                 add("everything_glass",name,"Joker creation","Glass badge overwrites Suit Mult","jokers.ab",

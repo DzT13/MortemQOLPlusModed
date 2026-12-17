@@ -75,7 +75,8 @@ local function unbounded(p, dim)
     if tag == "wild_budget" or tag == "reshuffled_gold_sticker"
       or (tag == "reshuffled_polychrome_runtime_mult" and dim == "score")
       or (tag == "reshuffled_infected_dissolve_money" and dim == "money")
-      or tag == "reshuffled_extra_enhancement" or tag:match("^unknown_") then return true end
+      or tag == "reshuffled_extra_enhancement"
+      or (tag:match("^unknown_") and not (tag=="unknown_secured_vampire_count" and dim=="money")) then return true end
   end
   return false
 end
