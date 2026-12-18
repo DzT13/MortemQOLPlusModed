@@ -1,6 +1,84 @@
 # Reshuffled 0.3.2 stabilization
 
-**Offline candidate only.** Engine commit `b13d477469be5a44ed2c4541f899f3207eff694b`. Release Windows GNU x64 DLL SHA-256 `8eae7c4cb7deeb35e3b67ce6a39347707b6b8efdb05a2526cc9d0eee36de42ac`. A documentation commit can change the staging revision without changing the engine. Record the actual checkout and DLL hash together for each run. [Windows commands and validation order](PARITY_VALIDATION.md#windows-staging-and-execution).
+## Windows validation at 8c6d63e
+
+**Draft PR #3 remains open. Only the dedicated 25-case Broken replay needs a new Windows run for this runner change.** Use the [single-suite commands](PARITY_VALIDATION.md#broken-only-windows-retest). The previous intact results stand. No changes to the shipped Lua, Rust, prediction bounds, confidence rules or search budgets.
+
+| Identity | Value |
+|---|---|
+| [Owner archive](https://github.com/DzT13/MortemQOLPlusModed/tree/58808fac2ac081431ec30f375c22ec95f25549e2/debug/parity-validation-8c6d63e) | ZIP SHA-256 `fc9f14893e300ec7b07a67a55a7a719c62c694ec4e218c28de57a45faf7ae168` |
+| Staged commit | `8c6d63e43f8cd88e884b8ddff1e924edf0f26db3` |
+| Windows DLL reported by the six summaries and structured bindings | SHA-256 `7ea3ef0c4038526b42b527721336b48329e83ca550b2ca823f543db6a37be56a` |
+| Logged versions | Balatro 1.0.1o-FULL, Reshuffled 0.3.2, Steamodded 26.1002.0, Lovely 0.10.0, MortemQOLPlus 1.2.1 |
+| Runner correction | `5257ebc82512f76e45898a83a76b4b5ed0c9fe3e` |
+| Audit and inventory | `8a6413a` |
+
+The [audit](../tools/audit_8c6.py) checks the ZIP hash and CRC, imports directly from Git and replays bound inputs with the Linux release library. The archive contains logs, so the Windows binary identity is the recorded hash. The standalone overnight log lacks a build binding. PR #3 was draft at the candidate with 53 commits and no discussion or review entries when work resumed.
+
+| Windows gate | Completed | Independent check |
+|---|---:|---|
+| Stabilization | 3/3 | 12 and +$8, 7.5 and $0, 1265 and $0 |
+| Focused | 10/10 | All ten settlements including the Red Seal and Gold controls |
+| Regression | 53/53 | 52 settlements plus the prediction-only active Gold control |
+| Parity | 20/20 | Includes 12 Wild joint controls |
+| Polychrome | 4/4 | Four settlements |
+| Overnight | 3/3 | Completion marker, three result lines and six matches. Only the over-limit play has a full diagnostic input |
+| Dedicated Broken | **Incomplete** | One selection, zero submissions or settlements, empty completion marker |
+
+The five completed structured suites provide 90 selected and 89 submitted predictions. All replayed classifications, ordered scoring IDs, limits, confidence and point predictions and bounds agree with the recorded predictions. All 18 observed joint pairs remain reachable. The hidden Joker control settled at 144 against a visible-only projection of 16. Its score, cash and legality remain unsupported. Neither its missing state nor the prediction-only control counts as a verified live score.
+
+### Soak results
+
+All six sessions reached their stop conditions with **1,496/1,496 hands, 1,847 matches, 1,145 approximate comparisons, zero deterministic mismatches, zero autoplay or verifier errors, zero stuck recoveries and zero forced restarts**. These numeric counters exclude the structured suites. All selected snapshots matched submissions. Each play and snapshot ID joined through settlement. All 6,255 bound hand-to-play schedules, insertions, projected primary enhancements and debuffs agree in order. All 1,496 names, ordered scoring lists and blind decisions agree. Later moves without a play ID are outside this check.
+
+| Session on 2026-12-17, seed 2731 | Hands | Matches | Approximate | Budget limited | Slow / total polls | Poll median / p95 / p99 / peak, ms |
+|---|---:|---:|---:|---:|---:|---|
+| 173700 Broken baseline | 100 | 170 | 30 | 1 | 0 / 317 | 15.78 / 402.36 / 531.08 / 768.36 |
+| 174726 Broken all | 100 | 115 | 85 | 17 | 67 / 222 | 655.90 / 2228.00 / 3667.72 / 4208.98 |
+| 180138 Death baseline | 100 | 132 | 68 | 8 | 0 / 318 | 14.94 / 421.42 / 589.22 / 665.82 |
+| 181551 Death all | 100 | 98 | 102 | 47 | 38 / 273 | 402.19 / 1590.30 / 2166.96 / 2795.97 |
+| 182724 baseline matrix | 96 | 192 | 0 | 0 | 0 / 407 | 5.69 / 12.98 / 16.67 / 31.29 |
+| 184612 mixed | 1,000 | 1,140 | 860 | 224 | 103 / 3074 | 70.08 / 799.30 / 1561.42 / 3546.67 |
+
+All 920 deterministic scores and 927 deterministic cash deltas agree. Of 1,145 approximate comparisons, 181 score and 178 cash estimates contain the outcome. The other 786 dimensions are unsupported. Float checks use the existing 1e-9 relative or absolute tolerance. All 1,496 Windows integer probes formatted 4294967296 as 0. The precise round calculation, last score, verifier string and numeric JSON agree for every hand, including 55 above 2147483647. This cannot recover the old truncated values.
+
+### Why Broken needs a retest
+
+The proven defect is in fixture scheduling. The runner started setup on the first SELECTING_HAND update, replaced eight cards with a Bonus Ace and left the hand limit at eight. It used only a timer before submission. [Steamodded handle_card_limit](https://github.com/Steamodded/smods/blob/af0fdb1eb2c9e191262c128bc88bbc4da991e12d/src/utils.lua#L3934-L3975) can enqueue a second event during DRAW_TO_HAND. The first event clears draw_queued. The second checks current free slots and can still run in SELECTING_HAND. The [pinned-source test](../tests/source_parity.lua) reproduces a refill of seven versus zero with capacity set to one.
+
+The new trace shows eight initial arrivals, eight removals, fixture object 839, High Card 32 (5 + 11, doubled by projected Glass), then seven deck-to-hand schedules. It ends before any of those seven arrivals. No play, timeout, exception or settlement is logged. The earlier passing b938a9e trace shares this prefix, then records seven arrivals, an eight-card submission and score 32. The new stabilization run also grew from three cards to eight on its first case. Thus the runner demonstrably allowed unrelated cards into fixtures. The seven calls fit a single refill. They cannot prove a loop, the cause of process termination or a gameplay failure. The two new Broken soaks completed 200 hands. No evidence supports a scoring change.
+
+The [runner](../tests/ingame/autoplay_regression.lua) now waits for the queue callback and 0.8 seconds without movement, checks controller, area, draw and verifier readiness, and sizes the Broken hand to the fixture. It refreshes the Steamodded limit after creation, checks exact card and highlighted membership before calling play, and still requires matching submission, entry and settlement. It logs state changes, waits and submission attempts. A changed fixture fails explicitly. A stalled queue still hits the 120-second watchdog. No forced state advance or retry. The [runner test](../tests/lua/test_broken_runner.lua) exercises delayed draws, controller lock, one submission, pending settlement, object substitution and timeout. Windows execution of this correction remains outstanding.
+
+### Remaining compatibility limits
+
+[Per-session counts](coverage_8c6.json) and the [810-row inventory](unsupported_8c6.jsonl) cover 786 soak and 24 structured unsupported dimensions. The inventory joins all 293 soak diagnostics and the single structured diagnostic. It includes point agreements, which the diagnostic files omit. Tags overlap.
+
+* **Unsupported results.** Of 395 unsupported soak scores, 271 agree at the point and 124 lie elsewhere inside diagnostic bounds. Of 391 unsupported cash observations, 222 agree at the point, 97 are elsewhere inside and 72 outside. No unsupported result is counted as deterministic. Two scores retain a protected Vampire warning.
+* **Gold Sticker.** The tag occurs on 164 soak plays, ten with Blueprint or Brainstorm present. Detailed traces show 22 Gold returns of one repetition with the same physical owner and other_card. The parity controls scored 216, 208, 208, 60 and 39 for main, Blueprint, target, Ticket/Chad and Wee. Focused Green with copy scored 144, To Do List settled at +$8 and the Gold Polychrome owner scored 216. Copied state, suppression and foreign callbacks remain context dependent.
+* **Runtime Polychrome.** Of 242 affected soak scores, 169 match at the point and 73 fall elsewhere inside diagnostic bounds. The focused Red Seal trace collects at Mult 1, then applies ×1.5 at 5. The repeat collects at 7.5, then adds 13.039595906444 at 11.5 for 662.56908947398. The held Steel case scores 120. The Gold owner applies two +4 effects before ×1.5. Future collection Mult cannot generally be known pre-play.
+* **Wild.** All 64 observed soak score/cash pairs are in joint support. Mixed chance sources leave 62 Wild plays without a joint distribution. Three carry the sampling budget tag, including one overlapping mixed case. Independent evaluations, repeated keys and sampled extrema remain uncertified.
+* **Infected.** All 72 outside cash results fit after subtracting one possible $10 dissolution reward in 69 or two in three. Detailed Broken all and Death all traces bind 27 matching Infected start_dissolve calls to the modeled source IDs on 25 plays. For example, Broken all hand 18 shows object 8712, $1 before and after the call, immediate $0 and settled +$10. The hook requests payment through ease_dollars. The trace does not isolate the eventual credit callback. The 47 mixed cases lack detailed callbacks. No unconditional payment or shatter reward was added.
+* **Over-limit fixture.** Regression and overnight each record one selection mismatch. Both submit the same six objects in the observed order within their own run, report a cap of five, retain within_play_limit=false, pass the blind and score 308. The two diagnostics remain visible. All soak submissions match.
+* **Search.** All 4,611 polls reconcile to the summaries. All 208 at or above 1,000 ms join to their slow requests. At play time 1,191 results were heuristic, 297 budget limited, seven pending and one calculating. Five hands lacked advice. No supplied recommendation was marked illegal. The 998 timed mixed hands have median / p95 / p99 / peak 111.31 / 1179.48 / 1839.59 / 3546.67 ms. Polls and hands have different denominators. The 32,768 selection and 200,000 order evaluation limits and Wild branch charges can prevent optimality.
+
+Replaying the slowest poll in each session with slow requests through Linux release `search::run` three times preserved the chosen IDs, scoring order, Joker order, confidence and budget status. Median stage milliseconds for selection / Joker order / card order were 15 / 407 / 1137 for Broken all poll 156, 878 / 497 / 545 for Death all poll 211 and 52 / 443 / 1377 for mixed poll 1804. All three were budget limited. These native timings isolate expensive stages. Windows polling includes frame delays and the sessions differ in workload.
+
+### Reproduce this audit
+
+With Python 3.11+ on Linux from the checkout root, run the [offline checks](PARITY_VALIDATION.md#offline-results) and then
+
+```sh
+git fetch origin debug/overnight-logs
+python3 tools/audit_8c6.py
+git diff --exit-code -- docs/coverage_8c6.json docs/unsupported_8c6.jsonl
+```
+
+Rust 1.100.1 passed formatting, Clippy with warnings denied, all 374 tests and release builds. LuaJIT `b82d612` passed 18 test scripts including FFI, plus both pinned-source harnesses. Regenerating the previous b938a9e fixtures and audit left them unchanged. The Linux x64 release library SHA-256 was `210aa842c35facfd97ac40db1830a62628d02bee58f0153111fdd63fa1dc181e`. The local x86_64-pc-windows-gnu cross-build SHA-256 was `61388cc501df30a79d61563cff52e6646d401cf3c2dc7bbb91ec208b263611a3`. This separate cross-build was not used in the owner's run. No live game was run here.
+
+## Historical stabilization against b938a9e
+
+**Prior offline candidate.** Engine commit `b13d477469be5a44ed2c4541f899f3207eff694b`. Release Windows GNU x64 DLL SHA-256 `8eae7c4cb7deeb35e3b67ce6a39347707b6b8efdb05a2526cc9d0eee36de42ac`. A documentation commit can change the staging revision without changing the engine. Record the actual checkout and DLL hash together for each run. [Windows commands and validation order](PARITY_VALIDATION.md#windows-staging-and-execution).
 
 ## Evidence and results
 

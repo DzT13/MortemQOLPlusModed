@@ -1,6 +1,6 @@
 # Reshuffled development audit
 
-**Live verification pending.** See [validation and reproduction instructions](PARITY_VALIDATION.md) and the [JSON Lines inventory](reshuffled.jsonl). The historical PR audit follows this update. Its earlier classifications describe a different binary.
+**[Windows results through 8c6d63e](STABILIZATION.md) are available. The dedicated Broken retest is pending.** See [validation and reproduction instructions](PARITY_VALIDATION.md) and the [JSON Lines inventory](reshuffled.jsonl). The historical PR audit follows this update. Its earlier classifications describe a different binary.
 
 ## Source boundaries and current implementation
 

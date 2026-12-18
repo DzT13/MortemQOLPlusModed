@@ -1,10 +1,93 @@
 # Reshuffled candidate validation
 
-**Merge and release blocked pending live Windows validation.** The Linux tests and cross-build succeeded. No Balatro executable, trusted game installation or player profile was available. The candidate has no live pass count. Earlier logs are reference observations only.
+**PR #3 remains draft.** The [8c6d63e audit](STABILIZATION.md#windows-validation-at-8c6d63e) verifies the five structured suites, overnight run and 1,496 soak hands. The dedicated Broken suite stopped before submission. The current correction affects the development runner only. Keep the completed runs and use the targeted retest below. The full sequence later in this document is for future runtime changes.
+
+## Broken-only Windows retest
+
+Use the same isolated Balatro installation, disposable profile **3**, Lovely 0.10.0, Steamodded 26.1002.0 and Reshuffled 0.3.2. Back up saves, close the game and disable duplicate calculator installs. The driver edits the run and save. Run from a clean clone in PowerShell with Python 3.11+ and Git. Adjust the Steam path if needed. The block reuses the earlier Windows DLL when its hash matches. If the local build is missing or different, point `$dll` at an archived staged copy or use the rebuild path with Rust and x64 MSVC tools. It records the actual hash either way.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+git switch dev/reshuffled-parity
+if ($LASTEXITCODE) { throw 'Branch switch failed' }
+git pull --ff-only
+if ($LASTEXITCODE) { throw 'Branch update failed' }
+if (git status --porcelain) { throw 'Use a clean checkout' }
+git merge-base --is-ancestor 5257ebc82512f76e45898a83a76b4b5ed0c9fe3e HEAD
+if ($LASTEXITCODE) { throw 'Missing Broken runner correction' }
+git diff --exit-code 8c6d63e43f8cd88e884b8ddff1e924edf0f26db3 HEAD -- engine src MortemQOL.lua config.lua
+if ($LASTEXITCODE) { throw 'Runtime changed. Reassess DLL and test scope.' }
+$revision = git rev-parse HEAD
+$expected = '7ea3ef0c4038526b42b527721336b48329e83ca550b2ca823f543db6a37be56a'
+$dll = 'engine\target\release\mortemqol_engine.dll'
+if (!(Test-Path $dll) -or (Get-FileHash $dll -Algorithm SHA256).Hash -ne $expected) {
+    cargo build --locked --release --manifest-path engine/Cargo.toml
+    if ($LASTEXITCODE) { throw 'DLL build failed' }
+    $dll = 'engine\target\release\mortemqol_engine.dll'
+}
+$hash = (Get-FileHash $dll -Algorithm SHA256).Hash.ToLowerInvariant()
+$game = "${env:ProgramFiles(x86)}\Steam\steamapps\common\Balatro\Balatro.exe"
+$save = Join-Path $env:APPDATA Balatro
+$stage = Join-Path $save 'Mods\MortemReplay'
+$logs = Join-Path $save 'MortemQOLPlus\broken'
+$archive = Join-Path $save ('BrokenReplay-' + (Get-Date -Format yyyyMMdd-HHmmss))
+if (!(Test-Path $game) -or (Test-Path $stage) -or (Test-Path "$save\MortemQOLPlus\hold")) {
+    throw 'Check the game path, previous staged mod and hold flag before launch'
+}
+New-Item -ItemType Directory -Path $archive
+if (Test-Path $logs) { Move-Item -LiteralPath $logs -Destination "$archive\previous" }
+"checkout=$revision dll_sha256=$hash" | Tee-Object -FilePath "$archive\build.txt"
+python tools/stage_replay.py broken $stage --dll $dll
+if ($LASTEXITCODE) { throw 'Staging failed' }
+try {
+    Start-Process -FilePath $game -WorkingDirectory (Split-Path $game) -Wait
+} finally {
+    Move-Item -LiteralPath $stage -Destination "$archive\staged"
+    if (Test-Path $logs) { Copy-Item -Recurse -LiteralPath $logs -Destination "$archive\broken" }
+}
+$marker = Get-Content "$logs\complete" -Raw
+if (!$marker -or $marker -notmatch '^PASS\r?\nCOMPLETE reason=complete cases=25 passed=25 failed=0 assertions_failed=0 .*mismatch=0 ') {
+    throw "Broken incomplete or failed. Preserve $archive"
+}
+$rows = Get-Content "$logs\bindings.jsonl" | ForEach-Object { $_ | ConvertFrom-Json }
+foreach ($phase in 'selected','submitted','settled') {
+    $group = @($rows | Where-Object { $_.phase -eq $phase })
+    if ($group.Count -ne 25 -or @($group.case | Sort-Object -Unique).Count -ne 25) {
+        throw "Check $phase bindings in $archive"
+    }
+}
+foreach ($submission in ($rows | Where-Object { $_.phase -eq 'submitted' })) {
+    $result = $rows | Where-Object { $_.phase -eq 'settled' -and $_.case -eq $submission.case }
+    $v = $result.verification
+    if (!$v -or $v.play_id -ne $submission.play_id -or $v.snapshot_id -ne $submission.snapshot_id -or
+        $v.submission -ne 'match' -or $v.legality -ne 'match' -or $v.hand_result -ne 'match' -or
+        $v.scoring_cards -ne 'match' -or $submission.snapshot.hand.Count -ne
+        ($rows | Where-Object { $_.phase -eq 'selected' -and $_.case -eq $submission.case }).snapshot.hand.Count) {
+        throw "Check submission and settlement for $($submission.case) in $archive"
+    }
+}
+$first = $rows | Where-Object { $_.case -eq 'enter_bonus' -and $_.phase -eq 'submitted' }
+if ($first.snapshot.hand.Count -ne 1 -or $first.engine.dll_sha256 -ne $hash -or $first.engine.engine_commit -ne $revision) {
+    throw "Check first fixture and build identity in $archive"
+}
+$marker
+$archive
+```
+
+Let the runner start from the menu. While PowerShell waits, monitor the files in a second PowerShell window. Wait for a **nonempty** completion marker before quitting normally. On a crash or stall, retain the logs, Lovely output and any crash report. The 120-second watchdog requires game updates to keep running.
+
+```powershell
+$logs = Join-Path $env:APPDATA 'Balatro\MortemQOLPlus\broken'
+Get-Content "$logs\autoplay.log" -Tail 20 -Wait
+# After COMPLETE, press Ctrl+C in this monitoring window.
+Get-Content "$logs\complete"
+```
+
+Check the first Bonus Ace stays alone until submission, enters play as Glass and settles at 32 and $0. Inspect MOVEMENT, STATE, SUBMIT, PLAY, events and the bound verification. Require 25 matching settlements, including the blocked Psychic zero, large legal Straightest and ordinary versus Glass Suit Mult. Retain every diagnostic. No repeat of the matrix, mixed soak, targeted deck runs or completed structured suites is requested for this runner fix.
 
 ## Windows evidence at b938a9e
 
-The [stabilization report](STABILIZATION.md) covers the updated archive, three deterministic corrections, per-Joker and interaction counts, remaining limitations, performance and reproduction. The [offline audit](coverage_b93.json) preserves the 112 selected suite controls and replays all 1,496 soak submissions, including the 96-row baseline. All three deterministic failures now match. The [next Windows run](#windows-staging-and-execution) starts with three new controls.
+The [stabilization report](STABILIZATION.md) covers the updated archive, three deterministic corrections, per-Joker and interaction counts, remaining limitations, performance and reproduction. The [offline audit](coverage_b93.json) preserves the 112 selected suite controls and replays all 1,496 soak submissions, including the 96-row baseline. All three deterministic failures now match. The three reduced stabilization controls subsequently passed at 8c6d63e.
 
 Engine commit `b13d477469be5a44ed2c4541f899f3207eff694b`, Windows GNU x64 release DLL SHA-256 `8eae7c4cb7deeb35e3b67ce6a39347707b6b8efdb05a2526cc9d0eee36de42ac`. The live observations below describe earlier revisions.
 
@@ -159,7 +242,7 @@ The old fixture named `wild_card_money_bound_reaches_bull` retains its input and
 
 ## Offline results
 
-Linux x86-64 passed formatting, Clippy with warnings denied, 374 Rust tests, Linux release build and Windows GNU x86-64 cross-build. All 17 LuaJIT scripts passed, including native FFI, bridge, end to end, 41 verifier tests, 45 tactical tests, 1,000 synthetic settlements and a separate 96-row mock matrix. Eight development runners stage with the recorded revision and DLL. A separate LuaJIT script checks 25 Broken and three stabilization oracles. The fixture script checks 83 predictions, comprising the original 73 plus 10 focused controls. It does not run the game. Windows and macOS CI are separate.
+Linux x86-64 passed formatting, Clippy with warnings denied, 374 Rust tests, Linux release build and Windows GNU x86-64 cross-build. All 18 LuaJIT scripts passed, including native FFI, bridge, end to end, 41 verifier tests, 45 tactical tests, 1,000 synthetic settlements and a separate 96-row mock matrix. Eight development runners stage with the recorded revision and DLL. A separate LuaJIT script checks 25 Broken and three stabilization oracles. The fixture script checks 83 predictions, comprising the original 73 plus 10 focused controls. It does not run the game. Windows and macOS CI are separate.
 
 Run from the checkout root with LuaJIT on PATH and the clean pinned checkouts in sibling directories.
 
@@ -194,7 +277,7 @@ Run `cargo run --release --example bench`, `cargo run --release --example bench 
 
 ## Windows staging and execution
 
-Wait for the suite marker before quitting each launch. Use an isolated Balatro installation and save with disposable **profile 3**, Lovely, Steamodded 26.1002.0 and Reshuffled 0.3.2 at the pins above. Back up saves and remove duplicate calculator installations. Autoplay changes the save, cards and run state. Never put the staged driver in a normal installation or release. Use Python 3.11+, Git and Rust with the x64 MSVC build tools. Start in PowerShell from a clean checkout. Replace the executable path if Steam uses another library.
+For the current runner correction use the [Broken-only retest](#broken-only-windows-retest). This full sequence is retained for runtime changes. Wait for the suite marker before quitting each launch. Use an isolated Balatro installation and save with disposable **profile 3**, Lovely, Steamodded 26.1002.0 and Reshuffled 0.3.2 at the pins above. Back up saves and remove duplicate calculator installations. Autoplay changes the save, cards and run state. Never put the staged driver in a normal installation or release. Use Python 3.11+, Git and Rust with the x64 MSVC build tools. Start in PowerShell from a clean checkout. Replace the executable path if Steam uses another library.
 
 ```powershell
 $ErrorActionPreference = 'Stop'
