@@ -17,6 +17,9 @@ end
 local FOCUS = rawget(_G, "MQOL_REGRESSION_FOCUS")
 local entry_suite = FOCUS=="broken" or FOCUS=="stabilization"
 local original_glass,fixture_game
+local broken = FOCUS == "broken"
+local original_hand, original_limit
+local movement, barrier, last_wait = 0, nil, nil
 if entry_suite then
   CASES=load_cases("tests/ingame/"..FOCUS.."_cases.lua")
 elseif FOCUS == "focused" then
@@ -293,6 +296,10 @@ local function reset_logs()
   end
   if FOCUS=="focused" or entry_suite then
     restore_events=trace.install(function(event,row)
+      if broken and (event == "schedule" or event == "emplace" or event == "remove_card") then
+        movement = movement + 1
+        row.state, row.queued, row.drawing = G.STATE, SMODS.draw_queued, SMODS.cards_to_draw
+      end
       if active and active.entries and event=="emplace" and row.area=="play" and row.after then
         active.entries[row.after.object]=row
       end
@@ -443,13 +450,22 @@ local function set_case_state(spec)
 
   for _, joker_spec in ipairs(spec.jokers or {}) do add_joker(joker_spec) end
 
-  G.hand.config.card_limit = math.max(#spec.cards, 8)
+  if broken then
+    -- A deferred Steamodded draw rechecks free slots even after SELECTING_HAND.
+    -- Leave room only for the fixture. Normal post-play draws remain enabled.
+    if original_hand ~= G.hand then original_hand, original_limit = G.hand, G.hand.config.card_limit end
+    G.hand.config.card_limit = #spec.cards
+  else
+    G.hand.config.card_limit = math.max(#spec.cards, 8)
+  end
   G.hand.config.highlighted_limit = spec.play_limit or 5
   G.GAME.starting_params = G.GAME.starting_params or {}
   G.GAME.starting_params.play_limit = spec.play_limit or 5
 
   local created = {}
   for _, card_spec in ipairs(spec.cards) do created[#created + 1] = create_card(card_spec) end
+  -- Steamodded writes the modifier first and refreshes total_slots on update.
+  if broken then G.hand:handle_card_limit() end
   for _, card in ipairs(created) do G.GAME.blind:debuff_card(card) end
   for i, card_spec in ipairs(spec.cards) do created[i].debuff = card_spec.debuff == true end
 
@@ -735,6 +751,7 @@ local function finalize(reason)
   love.filesystem.write(DIR .. "/complete", (passed and "PASS\n" or "FAIL\n") .. summary .. "\n")
   if original_rng then pseudorandom=original_rng end
   if fixture_game then fixture_game.brs_everything_glass=original_glass end
+  if original_hand then original_hand.config.card_limit = original_limit end
   restore_poly_trace()
   if restore_events then restore_events() end
   restore_reshuffled_test_hooks()
@@ -802,6 +819,49 @@ local function start_run()
   timer, stuck = 0, 0
 end
 
+-- An immediate event gives draws already on the game queue a turn. A nested
+-- refill can outlive that event, so require a quiet interval as well.
+local function broken_ready(dt)
+  local waiting
+  if G.STATE ~= G.STATES.SELECTING_HAND then waiting = "state"
+  elseif SMODS.draw_queued or (SMODS.cards_to_draw or 0) ~= 0 then waiting = "draw"
+  elseif not G.hand or #G.hand.cards == 0 or #G.play.cards > 0 then waiting = "areas"
+  elseif G.CONTROLLER and G.CONTROLLER.locked then waiting = "controller"
+  elseif MQOL.verify.pending() then waiting = "verification"
+  end
+  if waiting then
+    barrier = nil
+  else
+    if not barrier or barrier.phase ~= PHASE or barrier.movement ~= movement then
+      local ticket = {phase=PHASE, movement=movement, quiet=0}
+      barrier = ticket
+      G.E_MANAGER:add_event(Event({trigger="immediate", func=function()
+        ticket.reached = true
+        return true
+      end}))
+    end
+    if barrier.reached then barrier.quiet = barrier.quiet + dt end
+    waiting = not barrier.reached and "queue" or barrier.quiet < SETUP_DELAY and "settling" or "ready"
+  end
+  local status = string.format("phase=%s case=%s state=%s wait=%s hand=%d play=%d queued=%s drawing=%s",
+    PHASE, active and active.name or "-", tostring(G.STATE), waiting,
+    G.hand and #G.hand.cards or 0, G.play and #G.play.cards or 0,
+    tostring(SMODS.draw_queued), tostring(SMODS.cards_to_draw))
+  if status ~= last_wait then log("MOVEMENT " .. status); last_wait = status end
+  return waiting == "ready"
+end
+
+local function same_cards(actual, expected)
+  if #actual ~= #expected then return false end
+  local remaining = {}
+  for _, card in ipairs(expected) do remaining[card] = true end
+  for _, card in ipairs(actual) do
+    if not remaining[card] then return false end
+    remaining[card] = nil
+  end
+  return next(remaining) == nil
+end
+
 local function step(dt)
   if completed then return end
   timer, stuck = timer + dt, stuck + dt
@@ -819,6 +879,7 @@ local function step(dt)
 
   if G.STATE ~= last_state then
     last_state = G.STATE
+    if broken and active then log("STATE " .. active.name .. " phase=" .. PHASE .. " state=" .. tostring(G.STATE)) end
     timer = 0
   end
 
@@ -839,7 +900,6 @@ local function step(dt)
       if not ok then log("FATAL " .. tostring(err)); finalize("reshuffled_api_unavailable"); return end
       install_poly_trace()
       saved_mode, saved_assist = MQOL.settings.mode(), MQOL.settings.assist()
-      saved_gamespeed = G.SETTINGS and G.SETTINGS.GAMESPEED or nil
       MQOL.settings.set_assist(true)
       MQOL.settings.set_mode("classic")
       BASE_HANDS = copy_table(G.GAME and G.GAME.hands or {})
@@ -871,8 +931,14 @@ local function step(dt)
     end
     return
   end
+  if broken and (PHASE == "waiting_hand" or PHASE == "setup" or PHASE == "setup_done"
+      or (PHASE == "playing" and G.STATE == G.STATES.SELECTING_HAND and saw_play_state)) then
+    if not broken_ready(dt) then return end
+  end
   if G.STATE ~= G.STATES.SELECTING_HAND then
-    if PHASE == "playing" then saw_play_state = true end
+    if PHASE == "playing" and (not broken or G.STATE == G.STATES.HAND_PLAYED or active.live_score ~= nil) then
+      saw_play_state = true
+    end
     return
   end
 
@@ -926,6 +992,16 @@ local function step(dt)
   end
   if PHASE == "setup_done" then
     if timer < SETUP_DELAY then return end
+    if broken then
+      local selected = {}
+      for i, index in ipairs(active.play) do selected[i] = active.watch_cards[index] end
+      if not same_cards(G.hand.cards, active.watch_cards) or not same_cards(G.hand.highlighted, selected) then
+        record(false, "fixture hand or selection changed before submission")
+        cases_failed = cases_failed + 1
+        return finalize("fixture_changed")
+      end
+      log("SUBMIT " .. active.name)
+    end
     select_and_play()
   end
 end
@@ -938,5 +1014,8 @@ function love.update(dt)
     log("FATAL " .. tostring(err))
     finalize("script_error")
   end
-  if G and G.SETTINGS then G.SETTINGS.GAMESPEED = 16 end
+  if not completed and G and G.SETTINGS then
+    if saved_gamespeed == nil then saved_gamespeed = G.SETTINGS.GAMESPEED end
+    G.SETTINGS.GAMESPEED = 16
+  end
 end

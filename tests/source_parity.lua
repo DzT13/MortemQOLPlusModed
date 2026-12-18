@@ -142,3 +142,35 @@ for i,id in ipairs({1,2,4,5,6}) do assert(ordered[i].id==id) end
 print(count.." flush-family comparisons and Death 772 tie matched")
 native.cleanup(tmp)
 print("17 straight sequences matched")
+
+-- Reproduce the nested hand refill with Steamodded's own limit handler.
+-- The first event clears draw_queued before the second event checks space.
+CardArea = {}
+for _,name in ipairs({"SMODS.should_handle_limit","CardArea:handle_card_limit"}) do
+  assert(loadstring(assert(utils:match("(function "..name.."%([^)]*%).-\nend)"))))()
+end
+function check_for_unlock() end
+function Event(e) return e end
+SMODS.blind_modifies_draw=function() return false end
+local function delayed_refill(limit)
+  local queue,scheduled={},0
+  local hand=setmetatable({cards={},config={type="hand",card_limits={base=8,old_slots=8}},
+    count_property=function() return 0 end},{__index=CardArea})
+  G={hand=hand,deck={cards={1,2,3,4,5,6,7,8}},GAME={blind={config={blind={key="bl_small"}}}},
+    STATES={DRAW_TO_HAND=1,SELECTING_HAND=2},STATE=1,
+    E_MANAGER={add_event=function(_,e) queue[#queue+1]=e end},
+    FUNCS={draw_from_deck_to_hand=function()
+      scheduled=scheduled+hand.config.card_limits.total_slots-#hand.cards
+    end}}
+  hand:handle_card_limit()
+  assert(SMODS.draw_queued and table.remove(queue,1).func())
+  assert(not SMODS.draw_queued and #queue==1)
+  G.STATE=G.STATES.SELECTING_HAND
+  hand.cards={{}}
+  hand.config.card_limits.mod=limit-8
+  hand:handle_card_limit()
+  assert(table.remove(queue,1).func())
+  return scheduled
+end
+assert(delayed_refill(8)==7 and delayed_refill(1)==0)
+print("Steamodded nested refill: seven open fixture slots versus zero passed")
