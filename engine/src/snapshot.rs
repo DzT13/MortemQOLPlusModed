@@ -66,11 +66,21 @@ pub struct Card {
     #[serde(default)]
     pub enh: Option<String>,
     #[serde(default)]
+    pub entry_blocked: bool,
+    #[serde(default)]
     pub extra_enhancement: bool,
+    #[serde(default)]
+    pub enhancements: Vec<String>,
+    #[serde(default)]
+    pub enhancement_cache_missing: bool,
+    #[serde(default)]
+    pub enhancement_data: Value,
     #[serde(default)]
     pub border: Option<String>,
     #[serde(default)]
     pub ed: Option<String>,
+    #[serde(default)]
+    pub edition_x_mult: Option<f64>,
     #[serde(default)]
     pub seal: Option<String>,
     /// Reshuffled's protected border/seal prevents a card from being destroyed.
@@ -88,7 +98,17 @@ pub struct Card {
 
 impl Card {
     pub fn has_enh(&self, key: &str) -> bool {
-        self.enh.as_deref() == Some(key)
+        self.enh.as_deref() == Some(key) || self.extras().any(|e| e == key)
+    }
+    pub fn extras(&self) -> impl Iterator<Item = &str> {
+        self.enhancements
+            .iter()
+            .map(String::as_str)
+            .filter(|&key| !self.enhancement_cache_missing && Some(key) != self.enh.as_deref())
+    }
+    pub fn replace_primary(&mut self, key: Option<String>) {
+        self.enhancements.retain(|k| Some(k) != self.enh.as_ref());
+        self.enh = key;
     }
     pub fn is_stone(&self) -> bool {
         self.has_enh("m_stone")
@@ -105,6 +125,8 @@ pub struct Joker {
     pub key: Option<String>,
     #[serde(default)]
     pub ed: Option<String>,
+    #[serde(default)]
+    pub edition_x_mult: Option<f64>,
     #[serde(default)]
     pub debuff: bool,
     #[serde(default)]
@@ -232,6 +254,8 @@ pub struct Deck {
 /// How many remaining deck cards share these traits. Grouping and sorting mean this holds no order.
 #[derive(Debug, Clone, Deserialize)]
 pub struct DeckGroup {
+    #[serde(default)]
+    pub secured: bool,
     #[serde(default, deserialize_with = "lenient_int")]
     pub rank: i32,
     #[serde(default)]
@@ -272,7 +296,18 @@ pub struct Consumable {
 
 /// Optional Balatro: Reshuffled run data. Absent in Vanilla snapshots.
 #[derive(Debug, Clone, Deserialize, Default)]
+#[serde(deny_unknown_fields)]
 pub struct Reshuffled {
+    #[serde(default)]
+    pub rules_version: u32,
+    #[serde(default)]
+    pub invalid_rules: bool,
+    #[serde(default)]
+    pub runtime: Value,
+    #[serde(default = "five")]
+    pub max_discard: usize,
+    #[serde(default)]
+    pub highlight_limit: Option<usize>,
     #[serde(default)]
     pub enabled: bool,
     #[serde(default)]
@@ -296,6 +331,7 @@ fn five() -> usize {
 }
 
 #[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct ReshuffledEffects {
     #[serde(default = "two")]
     pub stone_card: f64,
@@ -419,6 +455,22 @@ pub fn parse(json: &[u8]) -> Result<Snapshot, String> {
     let s: Snapshot = serde_json::from_slice(json).map_err(|e| e.to_string())?;
     if s.schema != SCHEMA {
         return Err(format!("unsupported snapshot schema {}", s.schema));
+    }
+    // Every order, selection and scoring observation addresses one object per id.
+    for (i, card) in s.hand.iter().enumerate() {
+        if s.hand[..i].iter().any(|prior| prior.id == card.id) {
+            return Err(format!("duplicate hand identity {}", card.id));
+        }
+    }
+    let r = &s.reshuffled;
+    if r.enabled
+        && (r.rules_version > 1
+            || r.invalid_rules
+            || r.max_played_cards == 0
+            || r.highlight_limit.is_some_and(|n| n < r.max_played_cards || n < r.max_discard)
+            || !(1..=4).contains(&r.effects.wild_pick))
+    {
+        return Err("unsupported Reshuffled rules or limits".into());
     }
     if s.options.discards || s.options.seeded {
         return Err("suggested discards and seeded mode aren't implemented".to_string());

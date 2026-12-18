@@ -13,7 +13,7 @@ A live calculator for Balatro. While you pick cards, a panel shows the best-scor
 ### What it shows
 
 - **Best play:** the poker hand, its score and the share of the blind it covers.
-- **Range:** lowest and highest score when chance is involved (Lucky cards, Misprint...). Plays are ranked by expected score.
+- **Range** shows modeled score estimates for chance effects such as Lucky cards and Misprint. Plays are ranked by expected score.
 - **Your selection:** the score of the cards you have picked, to compare.
 - **Joker order:** when a different order scores more, the panel shows the gain and blue numbers appear over your jokers.
 - **Card order:** when position matters (Photograph, for example), purple numbers show the order.
@@ -73,6 +73,14 @@ Hover over the label for the reason. It appears when the result cannot be exact:
 - any multiplayer lobby
 
 ### Balatro: Reshuffled compatibility
+
+On Broken Deck the calculator projects Glass conversion before scoring, rechecks face and suit debuffs and updates Steel, Stone and enhanced-card counts. All three disputed scores now match [offline replay](docs/STABILIZATION.md). The [Windows audit](docs/STABILIZATION.md) verified 1,496 soak hands with zero deterministic mismatches. The [dedicated Broken replay](docs/STABILIZATION.md#broken-windows-validation-at-f4a721c) passed all 25 cases on Windows.
+
+The current draft uses stable per-object card handles, checks the actual submitted play and models Polychrome effects at collection and application. The [193feac replay](docs/PARITY_VALIDATION.md) resolves the seven captured score differences offline. The cause of repeated objects or IDs in hand 829 still needs a movement trace. The [96-row matrix](docs/progression.jsonl) covers all decks, stakes and permanent rewards. Shop optimization, future removals and arbitrary mod callbacks remain outside certified scoring.
+
+**Development branch.** The 0.3.2 soak fixes preserve the natural suit of a debuffed Wild, correct held-card checks for Blackboard and separate delayed Wild cash from Bull and Bootstraps. The offline replay matches hand names and scoring order on all 43 visible plays. One hidden play stays unsupported. The [Windows test guide](docs/PARITY_VALIDATION.md#windows-staging-and-execution) covers ten focused controls and a 1,000-hand soak on disposable profile 3.
+
+The calculator uses separate play and discard limits, tests legal Wild bonus combinations, replays selected Gold sticker contexts and evaluates held Planets with the native engine. The discard advisor can estimate one- and two-card draws to extended hands. Search may stop at a budget. Money mode ranks immediate cash only. See [validation, limitations and local replay](docs/PARITY_VALIDATION.md).
 
 The calculator automatically detects Balatro: Reshuffled through its BRS runtime API. No profile toggle is required: without Reshuffled, the engine uses the original Vanilla rules. In Reshuffled runs it reads the live poker-hand levels and current run modifiers, evaluates the nine added poker hands (including six- and seven-card hands), and applies supported changes to Stone, Glass, Steel, Bonus and Mult cards, Stone Joker, card/Joker editions, enhancement retriggers, and stake stickers.
 
@@ -175,6 +183,12 @@ Pasa el cursor por la etiqueta para ver el motivo. Aparece cuando el resultado n
 - cualquier lobby multijugador
 
 ### Compatibilidad con Balatro: Reshuffled
+
+La calculadora anticipa la conversión a Cristal, vuelve a comprobar las penalizaciones de figuras y palos y actualiza los recuentos de Acero, Piedra y cartas mejoradas. Las tres puntuaciones ya coinciden en la [reproducción sin conexión](docs/STABILIZATION.md). La [auditoría de Windows](docs/STABILIZATION.md) verificó 1496 manos sin discrepancias deterministas. Los 25 casos de la [prueba específica de Broken](docs/STABILIZATION.md#broken-windows-validation-at-f4a721c) pasaron en Windows.
+
+El borrador distingue copias por objeto, verifica la jugada enviada y calcula Policromo en dos fases. Las siete diferencias de puntuación se reproducen correctamente en las pruebas locales. La [matriz](docs/progression.jsonl) incluye las 96 combinaciones de baraja y apuesta. Falta confirmar la causa de los identificadores repetidos en la mano 829.
+
+**Rama de desarrollo.** Se conserva el palo natural del comodín debilitado, se corrige Pizarra y se separa el pago diferido del comodín del saldo que usan Toro y Botas. La repetición local coincide en el tipo de mano y el orden de las cartas puntuadas en las 43 jugadas visibles. La jugada con cartas ocultas queda sin evaluar. Se usan límites separados para jugar y descartar. Se evalúan combinaciones válidas de comodines, algunas repeticiones doradas, Planetas y descartes de una carta para manos ampliadas. El modo Dinero solo considera ingresos inmediatos. La búsqueda tiene un límite de cálculo. [Pruebas y limitaciones](docs/PARITY_VALIDATION.md).
 
 La calculadora detecta automáticamente Balatro: Reshuffled mediante su API BRS. Sin Reshuffled, conserva las reglas originales de Vanilla. En las partidas con Reshuffled, lee los niveles de póker y modificadores activos, reconoce las nueve manos añadidas (incluidas las de seis y siete cartas) y aplica los cambios compatibles a las cartas Piedra, Cristal, Acero, Bonus y Mult, al Joker Piedra, a las ediciones de cartas y jokers, a las repeticiones de mejoras y a las pegatinas de apuesta.
 

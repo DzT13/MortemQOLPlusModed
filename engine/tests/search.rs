@@ -547,3 +547,50 @@ fn ffi_search_round_trip() {
         assert!(start.elapsed() < Duration::from_secs(5));
     }
 }
+
+#[test]
+fn eight_forced_cards_use_the_live_limit() {
+    let mut v = snap_json("AS KS QH JD 9C 8D 6S 3H");
+    v["reshuffled"] = json!({"enabled":true,"max_played_cards":8});
+    for c in v["hand"].as_array_mut().unwrap() {
+        c["forced"] = json!(true);
+    }
+    let r = last(&to_snapshot(&v));
+    assert_eq!(r.best.unwrap().play.len(), 8);
+    v["reshuffled"]["max_played_cards"] = json!(7);
+    assert!(last(&to_snapshot(&v)).best.is_none());
+}
+
+#[test]
+fn discard_counts_three_pair_outs_once() {
+    let mut v = snap_json("AS AH KS KH QH 2S");
+    v["reshuffled"] = json!({"enabled":true,"max_played_cards":6});
+    v["levels"]["Three Pair"] = v["levels"]["Pair"].clone();
+    v["deck"] = json!({"remaining":4,"contents":[{"rank":12,"suit":"Diamonds","count":3},{"rank":9,"suit":"Clubs","count":1}]});
+    let draws = mortemqol_engine::discard::extended(&to_snapshot(&v));
+    assert!(draws.iter().any(|d| d["cards"] == json!([6])
+        && d["target_hand"] == "Three Pair"
+        && d["probability"] == 0.75));
+}
+
+#[test]
+fn extended_draws_use_unordered_pairs_without_replacement() {
+    let mut v = snap_json("AS AH KS KH 3C 2S");
+    v["reshuffled"] = json!({"enabled":true,"max_played_cards":6,"max_discard":2});
+    v["levels"]["Three Pair"] = v["levels"]["Pair"].clone();
+    v["deck"] = json!({"remaining":4,"contents":[{"rank":12,"suit":"Diamonds","count":2},
+        {"rank":12,"suit":"Hearts","count":1},{"rank":9,"suit":"Clubs","count":1}]});
+    let draws = |v: &serde_json::Value| mortemqol_engine::discard::extended(&to_snapshot(v));
+    let row =
+        |d: &serde_json::Value| d["cards"] == json!([5, 6]) && d["target_hand"] == "Three Pair";
+    let d = draws(&v).into_iter().find(row).unwrap();
+    assert_eq!(d["probability"], 0.5);
+    assert_eq!(d["winning_combinations"], 3.);
+    v["blind"] = json!({"key":"bl_psychic"});
+    assert!(draws(&v).is_empty());
+    v["blind"] = json!({"key":"bl_serpent"});
+    assert!(draws(&v).is_empty());
+    v["blind"] = json!({});
+    v["hand"][4]["forced"] = json!(true);
+    assert!(!draws(&v).iter().any(row));
+}

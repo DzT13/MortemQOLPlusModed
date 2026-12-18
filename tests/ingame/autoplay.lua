@@ -55,26 +55,32 @@ local active = nil
 local TARGET = 1e300
 local WAIT_AFTER_SETUP = 0.6
 
-local rng = love.math.newRandomGenerator(tonumber(os.getenv("MQOL_SEED") or "") or os.time())
+local session = assert(SMODS.load_file("tests/ingame/soak_session.lua"))().open()
+local rng, stats, log = session.rng, session.data, session.log
+local profile=stats.target.profile
+local baseline=profile=="baseline" and not stats.target.deck
 local function pick(list) return list[rng:random(#list)] end
-
-local started, phase, timer, stuck = false, "boot", 0, 0
-local hands, seen = 0, {}
-local run_count, game_over_restarts, stuck_recoveries, forced_restarts = 0, 0, 0, 0
-
-local function log(text)
-  love.filesystem.createDirectory("MortemQOLPlus")
-  love.filesystem.append("MortemQOLPlus/autoplay.log", text .. "\n")
+local phase, timer, stuck = "boot", 0, 0
+local function finish(reason, err)
+  phase="done"
+  session.finish(reason,err)
 end
 
 local function start_run(reason)
-  run_count = run_count + 1
-  log("run_started=" .. run_count .. " reason=" .. tostring(reason or "unspecified"))
-  G.FUNCS.start_run(nil, { stake = 1, seed = "MQOL" .. rng:random(1000, 9999) })
+  local stop=session.stop(true)
+  if stop then return finish(stop) end
+  stats.last_run_hand=nil
+  local args=session.run()
+  log("run_started="..stats.runs.." reason="..reason)
+  G.FUNCS.start_run(nil,args)
   phase, timer, stuck = "wait", 0, 0
 end
 
 local function randomize_card(card)
+  if baseline then return end
+  if profile=="borders" or profile=="mixed_effects" or rng:random()<0.18 then
+    BRS.set_border(card,pick({BRS.BORDER.mirrored,BRS.BORDER.secured,BRS.BORDER.infected,BRS.BORDER.repeating}),true)
+  end
   if rng:random() < 0.35 then card:set_ability(G.P_CENTERS[pick(ENH)], nil, true) end
   if rng:random() < 0.2 then card:set_edition(pick(EDS), true, true) end
   if rng:random() < 0.2 then card:set_seal(pick(SEALS), true, true) end
@@ -83,22 +89,15 @@ end
 
 local function randomize_joker(card)
   local a = card.ability
+  if profile=="stickers" or profile=="mixed_effects" or rng:random()<0.35 then
+    a.brs_stake=pick({"white","red","green","black","blue","purple","orange","gold"})
+    card.sticker_run=a.brs_stake
+  end
   if a.mult ~= nil and rng:random() < 0.7 then a.mult = rng:random(0, 12) end
   if rng:random() < 0.5 and a.x_mult and a.x_mult >= 1 and not a.type then a.x_mult = 1 + rng:random(0, 8) * 0.25 end
   if type(a.extra) == "table" and a.extra.chips ~= nil then a.extra.chips = rng:random(0, 60) end
   if rng:random() < 0.15 then card:set_edition(pick(EDS), true, true) end
 end
-
-local function rng_state()
-  local keys = {}
-  for k, v in pairs(G.GAME.pseudorandom) do keys[#keys + 1] = tostring(k) .. "=" .. tostring(v) end
-  table.sort(keys)
-  return table.concat(keys, ",")
-end
-
--- Counts hands whose scoring changed Balatro's shared pseudorandom state.
--- Capture immediately before play and compare after HAND_PLAYED has finished.
-local rng_before_play, rng_check_pending, rng_changes, worst_dt = nil, false, 0, 0
 
 local function setup_scenario(sc)
   for i = #G.jokers.cards, 1, -1 do G.jokers.cards[i]:remove() end
@@ -124,7 +123,7 @@ local function setup_scenario(sc)
 end
 
 local function setup_hand()
-  local wanted = love.filesystem.getInfo("MortemQOLPlus/money") and "money" or "win"
+  local wanted = (stats.hands%2==1 or love.filesystem.getInfo("MortemQOLPlus/money")) and "money" or "win"
   if MQOL.settings.mode() ~= wanted then MQOL.settings.set_mode(wanted) end
   if love.filesystem.getInfo("MortemQOLPlus/scenarios") then
     scenario_index = scenario_index % #SCENARIOS + 1
@@ -134,11 +133,10 @@ local function setup_hand()
   active = nil
   for i = #G.jokers.cards, 1, -1 do G.jokers.cards[i]:remove() end
   G.jokers.config.card_limit = 8
-  for _ = 1, rng:random(0, 6) do
+  for _ = 1, baseline and 0 or rng:random(profile=="stickers" and 1 or 0, 6) do
     local key = pick(KEYS)
     local card = SMODS.add_card({ key = key, set = "Joker", edition = "e_base" })
     if card then
-      seen[key] = (seen[key] or 0) + 1
       randomize_joker(card)
     end
   end
@@ -157,11 +155,12 @@ local function setup_hand()
   for _, card in ipairs(G.playing_cards) do G.GAME.blind:debuff_card(card) end
 end
 
-local function choose_play()
+local function choose_play(snapshot)
+  local limit=snapshot.reshuffled.max_played_cards
   G.hand:unhighlight_all()
   local n = #G.hand.cards
   if active then
-    for i = 1, math.min(active.cards, n) do G.hand:add_to_highlighted(G.hand.cards[i]) end
+    for i = 1, math.min(active.cards,n,limit) do G.hand:add_to_highlighted(G.hand.cards[i]) end
     if active.todo then
       local text = G.FUNCS.get_poker_hand_info(G.hand.highlighted)
       for _, j in ipairs(G.jokers.cards) do j.ability.to_do_poker_hand = text end
@@ -170,18 +169,25 @@ local function choose_play()
       local text = G.FUNCS.get_poker_hand_info(G.hand.highlighted)
       G.GAME.current_round.most_played_poker_hand = text
     end
-    return
+    return "scenario"
   end
   local state = MQOL.live.state()
-  if rng:random() < 0.3 and state.result and MQOL.live.select_best() then return end
-  local want = rng:random(1, math.min(5, n))
+  if rng:random()<0.3 and state.status=="ready" and state.result and MQOL.live.select_best() then return "advice" end
+  local maximum=math.min(limit,n)
+  local want = rng:random(1,maximum)
+  if maximum>=6 and (profile=="extended" or rng:random()<0.5) then want=rng:random(6,maximum) end
   local order = {}
-  for i = 1, n do order[i] = i end
+  for i,c in ipairs(snapshot.hand) do
+    if c.forced then G.hand:add_to_highlighted(G.hand.cards[i])
+    else order[#order+1]=i end
+  end
+  n=#order
   for i = n, 2, -1 do
     local j = rng:random(i)
     order[i], order[j] = order[j], order[i]
   end
-  for i = 1, want do G.hand:add_to_highlighted(G.hand.cards[order[i]]) end
+  for i = 1, want-#G.hand.highlighted do G.hand:add_to_highlighted(G.hand.cards[order[i]]) end
+  return "random"
 end
 
 -- Other mods keep the event queue busy, so "settled" means a second in the same state.
@@ -190,34 +196,45 @@ local function idle()
   return timer > 1
 end
 
--- File switches for checking the gear without a mouse: MortemQOLPlus/menu opens the menu, and
--- MortemQOLPlus/assist_off turns assistance off.
+-- Preserve the menu and one-shot restart switches between plays.
 local menu_opened = false
 local restarted = false
 local function dev_switches()
   if love.filesystem.getInfo("MortemQOLPlus/restart") and not restarted and G.STAGE == G.STAGES.RUN then
     restarted = true
-    forced_restarts = forced_restarts + 1
-    log("forced_restart=" .. forced_restarts)
+    stats.forced_restarts = stats.forced_restarts + 1
+    log("forced_restart=" .. stats.forced_restarts)
     start_run("forced")
+    return true
   end
   if love.filesystem.getInfo("MortemQOLPlus/menu") and not menu_opened and G.STAGE == G.STAGES.RUN then
     menu_opened = true
     G.FUNCS.mqol_gear()
   end
-  local assist = not love.filesystem.getInfo("MortemQOLPlus/assist_off")
-  if MQOL.settings.assist() ~= assist then MQOL.settings.set_assist(assist) end
+  assert(MQOL.settings.assist(),"assist disabled during soak")
 end
 
 local function step(dt)
-  dev_switches()
-  if rng_check_pending and G.STATE ~= G.STATES.HAND_PLAYED then
-    if rng_state() ~= rng_before_play then rng_changes = rng_changes + 1 end
-    rng_before_play, rng_check_pending = nil, false
+  timer, stuck = timer+dt,stuck+dt
+  session.frame(dt)
+  if phase=="played" then
+    if MQOL.verify.pending() or G.STATE==G.STATES.HAND_PLAYED then
+      assert(stuck<90,"unsettled play exceeded 90 seconds")
+      return
+    end
+    local last=MQOL.verify.last_settled()
+    assert(last and last.play_id==stats.session.."-"..(stats.hands+1), "missing settled comparison")
+    session.settle(last)
+    stats.last_run_hand=stats.hands
+    phase,stuck="wait",0
   end
-  timer = timer + dt
-  stuck = stuck + dt
-  if G.STATE == G.STATES.SELECTING_HAND and dt > worst_dt then worst_dt = dt end
+  if session.hold() then stuck=0; return end
+  if phase~="boot" then
+    assert(G.SETTINGS.profile==3,"left disposable profile")
+    local stop=session.stop(false)
+    if stop then return finish(stop) end
+    if dev_switches() then return end
+  end
   if G.STATE ~= last_state then
     last_state = G.STATE
     timer = 0
@@ -226,17 +243,18 @@ local function step(dt)
     G.FUNCS.exit_overlay_menu()
     return
   end
-  if stuck > 60 then
-    stuck_recoveries = stuck_recoveries + 1
-    log("stuck_recovery=" .. stuck_recoveries .. " state=" .. tostring(G.STATE))
+  if phase~="boot" and stuck > 60 then
+    stats.stuck_recoveries = stats.stuck_recoveries + 1
+    log("stuck_recovery=" .. stats.stuck_recoveries .. " state=" .. tostring(G.STATE))
     return start_run("stuck_recovery")
   end
   if phase == "boot" then
     if G.STATE == G.STATES.MENU and timer > 4 then
       G.SETTINGS.profile = 3
       G:load_profile(3)
-      love.filesystem.createDirectory("MortemQOLPlus")
-      love.filesystem.write("MortemQOLPlus/autoplay.log", "")
+      session.install()
+      MQOL.settings.set_assist(true)
+      G.SETTINGS.GAMESPEED=16
       log("start")
       start_run("boot")
     end
@@ -244,8 +262,7 @@ local function step(dt)
   end
   if G.STATE == G.STATES.GAME_OVER then
     if timer > 1 then
-      game_over_restarts = game_over_restarts + 1
-      log("game_over_restart=" .. game_over_restarts)
+      if not session.stop(true) then stats.game_over_restarts=stats.game_over_restarts+1 end
       start_run("game_over")
     end
     return
@@ -266,37 +283,28 @@ local function step(dt)
   if G.STATE ~= G.STATES.SELECTING_HAND or not idle() or #G.hand.cards == 0 then
     return
   end
+  if stats.target.matrix and phase=="wait" and stats.hands>0 and stats.hands==stats.last_run_hand then
+    stats.last_run_hand=nil
+    return start_run("matrix")
+  end
+  assert(MQOL.snapshot.validate())
   if phase ~= "setup_done" then
     if G.GAME.blind and G.GAME.blind.chips then setup_hand() end
     phase, timer = "setup_done", 0
     return
   end
-  -- Creating this file freezes the script at hand selection, for screenshots.
-  if love.filesystem.getInfo("MortemQOLPlus/hold") then stuck = 0; return end
-  if timer < WAIT_AFTER_SETUP or MQOL.live.state().status == "calculating" and timer < 5 then return end
-  choose_play()
-  rng_before_play = rng_state()
+  if timer<WAIT_AFTER_SETUP or MQOL.live.state().status=="calculating" and timer<5 then return end
+  local snapshot=MQOL.snapshot.build()
+  local selection=choose_play(snapshot)
+  session.begin(snapshot,MQOL.snapshot.selected_ids(),selection)
+  phase,timer,stuck="played",0,0
   G.FUNCS.play_cards_from_highlighted()
-  rng_check_pending = true
-  hands = hands + 1
-  phase, timer, stuck = "played", 0, 0
-  if active then
-    local c = MQOL.verify.counts()
-    log(string.format("after %s match=%d mismatch=%d", active.name, c.match, c.mismatch))
-  end
-  if hands % 10 == 0 then
-    local c = MQOL.verify.counts()
-    local distinct = 0
-    for _ in pairs(seen) do distinct = distinct + 1 end
-    log(string.format("hands=%d runs=%d game_over_restarts=%d stuck_recoveries=%d forced_restarts=%d match=%d mismatch=%d approximate=%d jokers_seen=%d rng_plays_changed=%d worst_frame_ms=%.1f", hands, run_count, game_over_restarts, stuck_recoveries, forced_restarts, c.match, c.mismatch, c.approximate, distinct, rng_changes, worst_dt * 1000))
-    worst_dt = 0
-  end
 end
 
 local previous_update = love.update
 function love.update(dt)
   previous_update(dt)
+  if phase=="done" then return end
   local ok, err = pcall(step, dt)
-  if not ok then log("autoplay error: " .. tostring(err)) end
-  if G.SETTINGS then G.SETTINGS.GAMESPEED = 16 end
+  if not ok then finish("error",err) end
 end

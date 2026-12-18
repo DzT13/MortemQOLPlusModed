@@ -1,5 +1,28 @@
 # Changelog / Cambios
 
+## Unreleased / Sin publicar
+
+- Fixed stale deck counts and face debuffs during Broken Deck conversion. Added three replay controls, scoped confidence by dimension and reduced repeated work in extended searches. See the [offline report](docs/STABILIZATION.md).
+- Se corrigieron los recuentos de la baraja y las penalizaciones de figuras al convertir cartas a Cristal. Se añadieron tres pruebas y se redujo el trabajo repetido en búsquedas de manos grandes.
+
+- Projected Broken Deck Glass conversion before scoring, including blind rechecks, held effects and suit Joker overlays. Corrected tied flush membership on Death Deck.
+- Added 298 archived diagnostics, 25 Broken controls, targeted deck and stake runs, slow request capture and full-precision score traces. Windows gameplay verification remains pending.
+- Se corrigieron la conversión a Cristal al jugar y los empates de color. Se añadieron 298 registros y 25 pruebas para la baraja rota. Falta validar la nueva versión en Windows.
+
+- Fixed identity collisions, blocked repeated-object advice and bound score and cash comparisons to the submitted order. Replayed the Ox change and seven Polychrome discrepancies from the 193feac Windows archive.
+- Added a 96-row deck and reward inventory, profile comparisons, two-draw estimates, Bloody cash warnings and conditional Spectral effects. Reused Joker dispatch across chance branches.
+- Extended development-only stress testing to twelve decks with matrix mode, activation counters and movement traces. New gameplay verification remains pending.
+- Se corrigieron las colisiones de identidad, el orden de la jugada verificada y el cálculo de Policromo. Se añadieron pruebas de las 96 combinaciones y avisos de saldo para la Baraja Sangrienta. Falta validar el juego en Windows.
+
+- Fixed debuffed Wild suits, held Blackboard checks and Wild payout timing with Bull and Bootstraps. Added 49 archived diagnostics grouped into 44 replay fixtures.
+- Added weighted Wild and Space Joker outcomes, Gold before-effect estimates, cached enhancement ordering and faster Joker order searches. Kept the unknown-version guard.
+- Split verification by hand, scoring order, score and settled cash. Added ten focused controls and a bounded development soak with per-session diagnostics. Windows verification remains pending.
+- Se corrigieron los palos de los comodines debilitados, Pizarra y el momento del pago de los comodines. Se añadieron pruebas de regresión y sesiones de prueba con límite de manos.
+
+- Added a versioned Reshuffled snapshot, joint Wild outcomes, partial Gold retriggers, conditional border events and separate score and money verification.
+- Added extended-hand draw estimates, Planet simulation, bounded search, Linux native tests and additional replay cases. Live verification remains pending.
+- Se incorporan reglas de Reshuffled, simulación de Planetas, estimaciones de descartes, repeticiones parciales y pruebas adicionales. Falta validar la versión en el juego.
+
 ## 1.2.1
 
 ### Added / Añadido

@@ -224,7 +224,7 @@ end
 
 local function by_id(cards, id)
 	for _, card in ipairs(cards or {}) do
-		if card.sort_id == id then return card end
+		if MQOL.snapshot.id(card) == id then return card end
 	end
 	return nil
 end

@@ -172,6 +172,17 @@ pub fn rules(s: &Snapshot) -> Rules {
         pareidolia: has("j_pareidolia"),
         splash: has("j_splash"),
         reshuffled: s.reshuffled.enabled,
+        suit_order: s.reshuffled.runtime["suit_order"].as_array().and_then(|suits| {
+            let mut order = Vec::new();
+            for name in suits {
+                if let Some(i) = crate::hand::SUITS.iter().position(|&suit| name == suit) {
+                    if !order.contains(&i) {
+                        order.push(i)
+                    }
+                }
+            }
+            order.try_into().ok()
+        }),
         wrap_around: s.reshuffled.enabled && s.reshuffled.wrap_around,
     }
 }
@@ -216,28 +227,60 @@ fn resolve(s: &Snapshot, order: &[usize], pos: usize) -> Option<(usize, bool)> {
     None
 }
 
-fn resolved_jokers(s: &Snapshot, order: &[usize]) -> Vec<(usize, bool)> {
-    (0..order.len()).filter_map(|pos| resolve(s, order, pos)).collect()
+/// Resolve copy chains and physical sticker ownership once per order.
+pub struct Dispatch {
+    target: usize,
+    copied: bool,
+    repeats: usize,
+}
+
+fn evaluations(s: &Snapshot, owner: usize) -> usize {
+    1 + usize::from(s.reshuffled.enabled && s.jokers[owner].stake.as_deref() == Some("gold"))
+}
+
+pub fn dispatch(s: &Snapshot, order: &[usize]) -> Vec<Dispatch> {
+    let mut list = Vec::with_capacity(order.len());
+    for (pos, &owner) in order.iter().enumerate() {
+        if let Some((target, copied)) = resolve(s, order, pos) {
+            list.push(Dispatch { target, copied, repeats: evaluations(s, owner) });
+        }
+    }
+    list
+}
+
+fn resolved_jokers(list: &[Dispatch]) -> impl Iterator<Item = (usize, bool)> + '_ {
+    list.iter().flat_map(|d| std::iter::repeat_n((d.target, d.copied), d.repeats))
 }
 
 /// Money from context.debuffed_hand: only Matador pays on a blocked hand.
 pub fn debuffed_hand_money(s: &Snapshot, order: &[usize]) -> f64 {
-    resolved_jokers(s, order)
-        .iter()
+    resolved_jokers(&dispatch(s, order))
         .filter(|(t, _)| s.jokers[*t].is("j_matador"))
-        .map(|(t, _)| s.jokers[*t].extra(8.0))
+        .map(|(t, _)| s.jokers[t].extra(8.0))
         .sum()
 }
 
-pub fn space_triggers(s: &Snapshot, order: &[usize]) -> u32 {
-    resolved_jokers(s, order).iter().filter(|(t, _)| s.jokers[*t].is("j_space")).count() as u32
+pub fn space_triggers(s: &Snapshot, order: &[usize]) -> (u32, u32) {
+    let mut counts = (0, 0);
+    for (pos, &owner) in order.iter().enumerate() {
+        if resolve(s, order, pos).is_some_and(|(t, _)| s.jokers[t].is("j_space")) {
+            if evaluations(s, owner) == 2 {
+                counts.1 += 1;
+            } else {
+                counts.0 += 1;
+            }
+        }
+    }
+    counts
 }
 
 /// context.before, in joker order. Scaling here counts toward this hand.
 pub fn before(ctx: &mut ScoreCtx) {
     let s = ctx.s;
     let det = ctx.det;
-    for (t, copied) in resolved_jokers(s, ctx.order) {
+    // Each guarded before ability rechecks its own condition. Space
+    // rolls are handled separately, conditional on the first level-up.
+    for (t, copied) in resolved_jokers(ctx.dispatch) {
         let j = &s.jokers[t];
         match j.key.as_deref().unwrap_or("") {
             "j_trousers" if !copied && (det.has("Two Pair") || det.has("Full House")) => {
@@ -251,9 +294,12 @@ pub fn before(ctx: &mut ScoreCtx) {
             }
             "j_midas_mask" if !copied => {
                 for &i in &det.scoring {
-                    if hand::is_face(&ctx.played[i], &ctx.rules) {
+                    if hand::is_face(&ctx.played[i], &ctx.rules)
+                        && !ctx.played[i].secured
+                        && !(s.reshuffled.runtime["lock"] == true && ctx.played[i].enh.is_some())
+                    {
                         let card = ctx.played[i].to_mut();
-                        card.enh = Some("m_gold".to_string());
+                        card.replace_primary(Some("m_gold".to_string()));
                         if blinds::debuffs_after_ability_change(ctx.s, card, &ctx.rules) {
                             card.debuff = true;
                         }
@@ -264,12 +310,17 @@ pub fn before(ctx: &mut ScoreCtx) {
                 let mut count = 0.0;
                 for &i in &det.scoring {
                     if ctx.played[i].enh.is_some() && !ctx.played[i].debuff {
+                        // A secured set_ability is a no-op, but Vampire still
+                        // counts the eligible card before attempting removal.
+                        count += 1.0;
+                        if ctx.played[i].secured {
+                            continue;
+                        }
                         let card = ctx.played[i].to_mut();
-                        card.enh = None;
+                        card.replace_primary(None);
                         if blinds::debuffs_after_ability_change(ctx.s, card, &ctx.rules) {
                             card.debuff = true;
                         }
-                        count += 1.0;
                     }
                 }
                 ctx.jstate[t].x_mult += j.extra(0.1) * count;
@@ -318,7 +369,7 @@ pub fn card_repetitions(ctx: &ScoreCtx, i: usize) -> u32 {
     let s = ctx.s;
     let card = &ctx.played[i];
     let mut reps = 0.0;
-    for (t, _) in resolved_jokers(s, ctx.order) {
+    for (t, _) in resolved_jokers(ctx.dispatch) {
         let j = &s.jokers[t];
         match j.key.as_deref().unwrap_or("") {
             "j_sock_and_buskin" if hand::is_face(card, &ctx.rules) => reps += j.extra(1.0),
@@ -332,14 +383,27 @@ pub fn card_repetitions(ctx: &ScoreCtx, i: usize) -> u32 {
     reps as u32
 }
 
-/// context.repetition for a held card.
-pub fn held_repetitions(ctx: &ScoreCtx) -> u32 {
-    let s = ctx.s;
-    resolved_jokers(s, ctx.order)
-        .iter()
-        .filter(|(t, _)| s.jokers[*t].is("j_mime"))
-        .map(|(t, _)| s.jokers[*t].extra(1.0) as u32)
-        .sum()
+/// Only Mime contributes held repetitions. Resolve copies and Gold once
+/// per order, preserving the original per-physical-owner multiplicity.
+#[derive(Default)]
+pub(crate) struct HeldEffects {
+    pub repetitions: u32,
+    pub individual: bool,
+}
+
+pub(crate) fn held_effects(s: &Snapshot, dispatch: &[Dispatch]) -> HeldEffects {
+    let mut effects = HeldEffects::default();
+    for (t, _) in resolved_jokers(dispatch) {
+        let j = &s.jokers[t];
+        match j.key.as_deref() {
+            Some("j_mime") => effects.repetitions += j.extra(1.) as u32,
+            Some("j_shoot_the_moon" | "j_baron" | "j_reserved_parking" | "j_raised_fist") => {
+                effects.individual = true
+            }
+            _ => {}
+        }
+    }
+    effects
 }
 
 fn is_rank(card: &Card, ranks: &[i32]) -> bool {
@@ -351,37 +415,36 @@ fn first_face(ctx: &ScoreCtx) -> Option<usize> {
 }
 
 /// context.individual for a scoring card.
-pub fn per_card(ctx: &mut ScoreCtx, i: usize, lucky_p: f64) {
+pub fn per_card(ctx: &mut ScoreCtx, i: usize, card: &Card, lucky_p: f64) {
     let s = ctx.s;
-    for (t, copied) in resolved_jokers(s, ctx.order) {
+    let face = hand::is_face(card, &ctx.rules);
+    for (t, copied) in resolved_jokers(ctx.dispatch) {
         let j = &s.jokers[t];
         let rules = ctx.rules;
-        let card = ctx.played[i].clone();
-        let face = hand::is_face(&card, &rules);
         match j.key.as_deref().unwrap_or("") {
             "j_hiker" => ctx.perma_add[i] += j.extra(5.0),
             "j_lucky_cat" if !copied && lucky_p > 0.0 => {
                 let w = ctx.weight(lucky_p);
                 ctx.jstate[t].x_mult += j.extra(0.25) * w;
             }
-            "j_wee" if !copied && is_rank(&card, &[2]) => {
+            "j_wee" if !copied && is_rank(card, &[2]) => {
                 ctx.jstate[t].chips += j.extra_num("chip_mod", 8.0)
             }
             "j_photograph" if first_face(ctx) == Some(i) => ctx.x_mult(j.extra(2.0)),
             "j_idol"
-                if hand::rank_of(&card) == Some(s.round.idol.rank)
-                    && hand::is_suit(&card, &s.round.idol.suit, &rules) =>
+                if hand::rank_of(card) == Some(s.round.idol.rank)
+                    && hand::is_suit(card, &s.round.idol.suit, &rules) =>
             {
                 ctx.x_mult(j.extra(2.0))
             }
             "j_scary_face" if face => ctx.chips += j.extra(30.0),
             "j_smiley" if face => ctx.mult += j.extra(5.0),
             "j_ticket" if card.has_enh("m_gold") => ctx.dollars += j.extra(4.0),
-            "j_scholar" if is_rank(&card, &[14]) => {
+            "j_scholar" if is_rank(card, &[14]) => {
                 ctx.chips += j.extra_num("chips", 20.0);
                 ctx.mult += j.extra_num("mult", 4.0);
             }
-            "j_walkie_talkie" if is_rank(&card, &[10, 4]) => {
+            "j_walkie_talkie" if is_rank(card, &[10, 4]) => {
                 ctx.chips += j.extra_num("chips", 10.0);
                 ctx.mult += j.extra_num("mult", 4.0);
             }
@@ -389,27 +452,30 @@ pub fn per_card(ctx: &mut ScoreCtx, i: usize, lucky_p: f64) {
                 let p = ctx.prob(j.extra(2.0));
                 ctx.chance_dollars(p, 2.0);
             }
-            "j_fibonacci" if is_rank(&card, &[2, 3, 5, 8, 14]) => ctx.mult += j.extra(8.0),
-            "j_even_steven" if is_rank(&card, &[2, 4, 6, 8, 10]) => ctx.mult += j.extra(4.0),
-            "j_odd_todd" if is_rank(&card, &[3, 5, 7, 9, 14]) => ctx.chips += j.extra(31.0),
+            "j_fibonacci" if is_rank(card, &[2, 3, 5, 8, 14]) => ctx.mult += j.extra(8.0),
+            "j_even_steven" if is_rank(card, &[2, 4, 6, 8, 10]) => ctx.mult += j.extra(4.0),
+            "j_odd_todd" if is_rank(card, &[3, 5, 7, 9, 14]) => ctx.chips += j.extra(31.0),
             "j_greedy_joker" | "j_lusty_joker" | "j_wrathful_joker" | "j_gluttenous_joker"
-                if hand::is_suit(&card, j.extra_str("suit").unwrap_or(""), &rules) =>
+                // The Broken overlay replaces "Suit Mult" on these four
+                // Jokers (glass_joker_visual.lua:16). See plays 471 and 878.
+                if !(ctx.s.reshuffled.enabled && j.ab["brs_glass"]==true && j.ab["effect"]=="Glass Card")
+                    && hand::is_suit(card, j.extra_str("suit").unwrap_or(""), &rules) =>
             {
                 ctx.mult += j.extra_num("s_mult", 3.0)
             }
-            "j_rough_gem" if hand::is_suit(&card, "Diamonds", &rules) => {
+            "j_rough_gem" if hand::is_suit(card, "Diamonds", &rules) => {
                 ctx.dollars += j.extra(1.0)
             }
-            "j_onyx_agate" if hand::is_suit(&card, "Clubs", &rules) => ctx.mult += j.extra(7.0),
-            "j_arrowhead" if hand::is_suit(&card, "Spades", &rules) => ctx.chips += j.extra(50.0),
-            "j_bloodstone" if hand::is_suit(&card, "Hearts", &rules) => {
+            "j_onyx_agate" if hand::is_suit(card, "Clubs", &rules) => ctx.mult += j.extra(7.0),
+            "j_arrowhead" if hand::is_suit(card, "Spades", &rules) => ctx.chips += j.extra(50.0),
+            "j_bloodstone" if hand::is_suit(card, "Hearts", &rules) => {
                 let p = ctx.prob(j.extra_num("odds", 2.0));
                 ctx.chance_x_mult(p, j.extra_num("Xmult", 1.5));
             }
-            "j_ancient" if hand::is_suit(&card, &s.round.ancient_suit, &rules) => {
+            "j_ancient" if hand::is_suit(card, &s.round.ancient_suit, &rules) => {
                 ctx.x_mult(j.extra(1.5))
             }
-            "j_triboulet" if is_rank(&card, &[12, 13]) => ctx.x_mult(j.extra(2.0)),
+            "j_triboulet" if is_rank(card, &[12, 13]) => ctx.x_mult(j.extra(2.0)),
             _ => {}
         }
     }
@@ -431,13 +497,13 @@ fn raised_fist_card(ctx: &ScoreCtx) -> Option<usize> {
 /// context.individual for a card held in hand. Debuffed cards never get here.
 pub fn held_card(ctx: &mut ScoreCtx, i: usize) {
     let s = ctx.s;
-    for (t, _copied) in resolved_jokers(s, ctx.order) {
+    for (t, _copied) in resolved_jokers(ctx.dispatch) {
         let j = &s.jokers[t];
-        let card = ctx.held[i].clone();
+        let card = &ctx.held[i];
         match j.key.as_deref().unwrap_or("") {
-            "j_shoot_the_moon" if is_rank(&card, &[12]) => ctx.mult += 13.0,
-            "j_baron" if is_rank(&card, &[13]) => ctx.x_mult(j.extra(1.5)),
-            "j_reserved_parking" if hand::is_face(&card, &ctx.rules) => {
+            "j_shoot_the_moon" if is_rank(card, &[12]) => ctx.mult += 13.0,
+            "j_baron" if is_rank(card, &[13]) => ctx.x_mult(j.extra(1.5)),
+            "j_reserved_parking" if hand::is_face(card, &ctx.rules) => {
                 let p = ctx.prob(j.extra_num("odds", 2.0));
                 ctx.chance_dollars(p, j.extra_num("dollars", 1.0));
             }
@@ -564,15 +630,20 @@ fn joker_main(ctx: &mut ScoreCtx, t: usize) {
             ctx.mult += j.extra(4.0) * (s.deck.starting - s.deck.total - ctx.cards_added)
         }
         "j_stone" if s.reshuffled.enabled => {
-            let x = 1.0 + j.extra(0.1) * j.num("stone_tally", 0.0);
+            let x = 1.0 + j.extra(0.1) * (j.num("stone_tally", 0.0) + ctx.tally.stone).max(0.);
             ctx.x_chips(x);
         }
         "j_stone" => ctx.chips += j.extra(25.0) * j.num("stone_tally", 0.0),
-        "j_steel_joker" if j.num("steel_tally", 0.0) > 0.0 => {
-            ctx.x_mult(1.0 + j.extra(0.2) * j.num("steel_tally", 0.0))
+        "j_steel_joker" => {
+            let count = j.num("steel_tally", 0.) + ctx.tally.steel;
+            if count > 0. {
+                ctx.x_mult(1.0 + j.extra(0.2) * count)
+            }
         }
         "j_bull" if ctx.dollars > 0.0 => ctx.chips += j.extra(2.0) * ctx.dollars,
-        "j_drivers_license" if j.num("driver_tally", 0.0) >= 16.0 => ctx.x_mult(j.extra(3.0)),
+        "j_drivers_license" if j.num("driver_tally", 0.0) + ctx.tally.enhanced >= 16.0 => {
+            ctx.x_mult(j.extra(3.0))
+        }
         "j_blackboard"
             if ctx.held.iter().all(|c| {
                 hand::flush_matches(c, "Clubs", &ctx.rules)
@@ -604,7 +675,14 @@ fn joker_main(ctx: &mut ScoreCtx, t: usize) {
     }
 }
 
-fn apply_joker_edition(ctx: &mut ScoreCtx, ed: Option<&str>, pre: bool) {
+fn apply_joker_edition(
+    ctx: &mut ScoreCtx,
+    joker: &crate::snapshot::Joker,
+    pre: bool,
+    collected: f64,
+) {
+    let ed = joker.ed.as_deref();
+    let ordinary = joker.edition_x_mult.unwrap_or(1.5);
     let enabled = ctx.s.reshuffled.enabled;
     let foil_xchips = ctx.s.reshuffled.effects.edition_foil_xchips;
     let holo_xmult = ctx.s.reshuffled.effects.edition_holo_xmult;
@@ -628,12 +706,12 @@ fn apply_joker_edition(ctx: &mut ScoreCtx, ed: Option<&str>, pre: bool) {
         (Some("e_holo"), true) => ctx.mult += 10.0,
         (Some("e_polychrome"), false) if enabled => {
             if let Some(power) = poly_emult {
-                ctx.reshuffled_polychrome(power);
+                ctx.reshuffled_polychrome(collected, power, ordinary);
             } else {
-                ctx.mult *= 1.5;
+                ctx.mult *= ordinary;
             }
         }
-        (Some("e_polychrome"), false) => ctx.mult *= 1.5,
+        (Some("e_polychrome"), false) => ctx.mult *= ordinary,
         _ => {}
     }
 }
@@ -648,8 +726,7 @@ fn apply_reshuffled_sticker(ctx: &mut ScoreCtx, stake: Option<&str>) {
         Some("red") => ctx.mult += 1.0,
         Some("blue") => ctx.x_chips(1.1),
         Some("orange") => ctx.x_mult(1.1),
-        // Gold stickers retrigger the entire Joker calculation. Kept approximate until
-        // copied-Joker and edition ordering can be reproduced exactly.
+        // Gold changes context dispatch in evaluations().
         _ => {}
     }
 }
@@ -661,24 +738,29 @@ pub fn main_phase(ctx: &mut ScoreCtx) {
     for pos in 0..order.len() {
         let index = order[pos];
         let joker = &s.jokers[index];
+        let collected = ctx.mult;
         if !joker.debuff {
-            apply_joker_edition(ctx, joker.ed.as_deref(), true);
+            apply_joker_edition(ctx, joker, true, collected);
         }
         if let Some((t, _)) = resolve(s, order, pos) {
-            joker_main(ctx, t);
+            for _ in 0..evaluations(s, index) {
+                joker_main(ctx, t);
+            }
+        }
+        // Stickers finish the joker_main effect table. Other-Joker and
+        // post-Joker edition effects occupy subsequent tables.
+        if !joker.hidden && !joker.debuff {
+            apply_reshuffled_sticker(ctx, joker.stake.as_deref());
         }
         if joker.rarity == 2 {
-            for (other, _) in resolved_jokers(s, order) {
+            for (other, _) in resolved_jokers(ctx.dispatch) {
                 if s.jokers[other].is("j_baseball") && other != index {
                     ctx.x_mult(s.jokers[other].extra(1.5));
                 }
             }
         }
         if !joker.debuff {
-            apply_joker_edition(ctx, joker.ed.as_deref(), false);
-            if !joker.hidden {
-                apply_reshuffled_sticker(ctx, joker.stake.as_deref());
-            }
+            apply_joker_edition(ctx, joker, false, collected);
         }
     }
 }

@@ -3,7 +3,7 @@
 
 local M = {}
 
-local MAX_DISCARD = 5
+
 
 local function T(key, ...)
 	return MQOL.i18n.t(key, ...)
@@ -177,6 +177,7 @@ local function inspect_jokers(jokers, round)
 		hack = has_joker(jokers, "j_hack") ~= nil,
 
 		-- Suit synergies
+		idol = has_joker(jokers, "j_idol") ~= nil,
 		bloodstone = has_joker(jokers, "j_bloodstone") ~= nil,
 		lusty = has_joker(jokers, "j_lusty_joker") ~= nil,
 		arrowhead = has_joker(jokers, "j_arrowhead") ~= nil,
@@ -284,7 +285,7 @@ local function is_hand_allowed(boss, name)
 end
 
 local function suit_bucket(card, smeared)
-	if card.enh == "m_wild" then return "WILD" end
+	if card.enh == "m_wild" and not card.debuff then return "WILD" end
 	local s = card.suit or ""
 	if smeared then
 		if s == "Hearts" or s == "Diamonds" then return "Red" end
@@ -319,7 +320,8 @@ local function is_card_debuffed(card, boss, jflags)
 end
 
 local function matches_suit(card, target_suit, smeared)
-	if card.enh == "m_wild" then return true end
+	if card.hidden or card.enh == "m_stone" then return false end
+	if not card.debuff and card.enh == "m_wild" then return true end
 	if smeared then
 		local b_card = suit_bucket(card, true)
 		local b_target = (target_suit == "Hearts" or target_suit == "Diamonds") and "Red" or "Black"
@@ -419,7 +421,7 @@ local function card_play_bonus(card, jflags, round, boss)
 	end
 
 	local idol = round and round.idol
-	if idol and idol.rank == rank and idol.suit == card.suit then
+	if jflags.idol and idol and idol.rank == rank and matches_suit(card, idol.suit, jflags.smeared) then
 		bonus = bonus + 2.2 * triggers
 	end
 
@@ -428,6 +430,7 @@ end
 
 -- Score how reluctant we are to discard a card (higher = keep in hand).
 local function hold_retention_score(card, jflags, round, boss)
+  card=card.visible or card
 	if card.hidden then return 0.5 end
 	if card.forced then return -10.0 end
 	if is_card_debuffed(card, boss, jflags) then return -3.5 end
@@ -475,7 +478,7 @@ local function hold_retention_score(card, jflags, round, boss)
 	if jflags.faceless and is_face_card(card, jflags) then
 		score = score - 1.0
 	end
-	if jflags.castle_suit and matches_suit(card, jflags.castle_suit, jflags.smeared) then
+	if not card.debuff and jflags.castle_suit and matches_suit(card, jflags.castle_suit, jflags.smeared) then
 		score = score - 1.2
 	end
 
@@ -1214,7 +1217,10 @@ function M.evaluate(snapshot, result, plan)
 		return nil
 	end
 
-	local max_disc = math.min(MAX_DISCARD, deck_total, #hand)
+	local rules = snapshot.reshuffled or {}
+  local flags = (rules.runtime or {}).flags or {}
+  local payout = flags.discard_dollars or 0
+  local max_disc = math.min(rules.max_discard or 5, deck_total, #hand)
 	if max_disc <= 0 then return nil end
 
 	local jflags = inspect_jokers(snapshot.jokers, snapshot.round)
@@ -1223,14 +1229,20 @@ function M.evaluate(snapshot, result, plan)
 
 	-- Priority: guaranteed economy/synergy discards (e.g. Faceless Joker +$5) when safely ahead.
 	local eco = eval_economy_discard(hand, jflags, round, plan, max_disc, boss)
-	if eco then
-		return eco
+	if eco and #eco.cards <= max_disc then
+    eco.discard_reward = #eco.cards * payout
+    eco.money_gain = (eco.money_gain or 0) + eco.discard_reward
+    return eco
 	end
 
 	if not plan.should_discard then
 		return nil
 	end
 
+  if MQOL.snapshot and MQOL.snapshot.entry_views then
+    local played,draws=MQOL.snapshot.entry_views(snapshot)
+    if played then hand,deck_contents=played,draws end
+  end
 	local levels = snapshot.levels or {}
 	local consumables = snapshot.consumables or {}
 	local vouchers = snapshot.vouchers or {}
@@ -1247,7 +1259,20 @@ function M.evaluate(snapshot, result, plan)
 	add_all(eval_straight_candidates(hand, deck_contents, deck_total, levels, boss, jflags, round, max_disc, cur_power, consumables, vouchers))
 	add_all(eval_rank_candidates(hand, deck_contents, deck_total, levels, boss, jflags, round, max_disc, cur_power, consumables, vouchers))
 
-	if #all_candidates == 0 then
+	if rules.enabled and rules.max_played_cards and rules.max_played_cards >= 6
+      and MQOL.bridge and MQOL.bridge.available() then
+    local status, data = MQOL.bridge.score(MQOL.json.encode({snapshot=snapshot,play={hand[1].id},extended_draws=true}))
+    if status == 1 and data then
+      for _, c in ipairs(MQOL.json.decode(data)) do
+        c.ev = c.probability * hand_power(levels, c.target_hand, jflags, consumables, vouchers)
+        all_candidates[#all_candidates+1] = c
+      end
+    end
+  end
+  for i = #all_candidates, 1, -1 do
+    if #all_candidates[i].cards > max_disc then table.remove(all_candidates, i) end
+  end
+  if #all_candidates == 0 then
 		return nil
 	end
 
@@ -1275,12 +1300,16 @@ function M.evaluate(snapshot, result, plan)
 	local pct = math.floor(best.probability * 100 + 0.5)
 	return {
 		cards = best.cards,
+    discard_reward = payout * #best.cards,
 		target_hand = best.target_hand,
 		target_label = best.target_label,
 		probability = best.probability,
 		outs = best.outs,
 		draw_count = best.draw_count,
-		reason = T("discard.seek", best.target_label, pct, best.outs),
+		confidence = best.confidence,
+        winning_combinations = best.winning_combinations,
+        reason = best.draw_count==2 and best.winning_combinations and T("discard.pairs", best.target_label, pct, best.winning_combinations)
+          or T("discard.seek", best.target_label, pct, best.outs),
 	}
 end
 

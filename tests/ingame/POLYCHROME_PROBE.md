@@ -1,3 +1,5 @@
+> For dev/reshuffled-parity use the [current staging and validation instructions](../../docs/PARITY_VALIDATION.md). Rebuild the DLL. The procedures and results below document the earlier branch.
+
 # Polychrome runtime probe (4 cases)
 
 The full replay at commit 165aee8730509fe97ceed93e70f082ba1f30aa60 completed 53 cases, 51 passed and two failed: `polychrome_joker_exponent` and `reshuffled_polychrome_emult`. Both live scores were 120 versus 400 predicted. Normal Polychrome baseline Joker and playing-card cases scored 120 and passed. Exponent snapshots showed `edition_poly_emult=2`.

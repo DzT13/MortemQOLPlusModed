@@ -69,7 +69,7 @@ pub fn debuffs_after_ability_change(s: &Snapshot, card: &Card, rules: &Rules) ->
         }
     }
     if debuff.get("is_face").and_then(serde_json::Value::as_str) == Some("face")
-        && hand::is_face(card, rules)
+        && hand::is_face_bypass(card, rules)
     {
         return true;
     }

@@ -85,8 +85,8 @@ return {
     flags = { wild_pick = 1 },
     cards = { { front = "S_A", enh = "m_wild" } }, play = { 1 },
     expect = {
-      hand = "High Card", legal = true, score = 16, approximate_tag = "reshuffled_wild_card",
-      has_chance = true, floor_min = 16, ceiling_min = 1815, money_ceiling_min = 3,
+      hand = "High Card", legal = true, score = 74.5, approximate_tag = "reshuffled_wild_card",
+      has_chance = true, floor_exact = 16, ceiling_exact = 176, money_ceiling_min = 3,
     },
   },
   {
@@ -95,8 +95,8 @@ return {
     cards = { { front = "S_A", enh = "m_wild" } }, play = { 1 },
     jokers = { { key = "j_bull", ab = { extra = 2, mult = 0 } } },
     expect = {
-      hand = "High Card", legal = true, score = 36, approximate_tag = "reshuffled_wild_card",
-      floor_min = 36, ceiling_min = 2200, money_ceiling_min = 3,
+      hand = "High Card", legal = true, score = 152, approximate_tag = "reshuffled_wild_card",
+      floor_exact = 36, ceiling_exact = 396, money_ceiling_min = 3,
     },
   },
   {
@@ -366,9 +366,9 @@ return {
     expect = { best_hand = "Pair", best_count = 2, best_score = 64, hand = "Pair", score = 64, legal = true, selected_ids_unique = true },
   },
   {
-    name = "search_scopes_wild_approximation_to_scored_cards", blind = "bl_small", play_limit = 5, search = true,
+    name = "search_wild_king_beats_level_one_pair", blind = "bl_small", play_limit = 5, search = true,
     flags = { wild_pick = 1 },
     cards = { { front = "S_A" }, { front = "H_A" }, { front = "C_K", enh = "m_wild" } },
-    expect = { best_hand = "Pair", best_count = 2, best_score = 64, no_approximate_tag = "reshuffled_wild_card", hand = "Pair", score = 64, legal = true },
+    expect = { best_hand = "High Card", best_count = 1, best_score = 70.625, approximate_tag = "reshuffled_wild_card", hand = "High Card", score = 70.625, legal = true },
   },
 }

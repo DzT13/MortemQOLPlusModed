@@ -6,6 +6,8 @@
 local M = {}
 
 local EN = {
+    ["panel.limited"] = "Search budget reached",
+    ["reason.wild_budget"] = "Wild outcomes sampled. Unseen scores may lie outside the displayed values.",
 	-- Panel
 	["panel.percent"] = "%s of blind",
 	["panel.range"] = "Range %s",
@@ -138,6 +140,7 @@ local EN = {
 	["plan.on_pace_one"] = "On pace: wins in ~%d hand",
 	["plan.on_pace_many"] = "On pace: wins in ~%d hands",
 	["plan.best_hand"] = "Play best hand (%d left)",
+	["plan.warn_tax"] = "Bloody Deck, reserve $%d for tax and survival",
 	["plan.warn_ox"] = "Careful, The Ox: hand leaves $0",
 	["plan.warn_tooth"] = "The Tooth: -$1 per card played",
 	["plan.warn_deck_low"] = "Low deck (%d cards): watch your draws",
@@ -155,6 +158,7 @@ local EN = {
 	["discard.burnt_reason"] = "Discard %s: +1 level (Burnt)",
 	["discard.improve"] = "Improve %s (%s)",
 	["discard.hand_suit"] = "%s (%s)",
+	["discard.pairs"] = "Draw two for %s (%d%%, %d combinations)",
 	["discard.seek"] = "Draw to %s (%d%%, %d outs)",
 
 	-- Tarots
@@ -176,6 +180,8 @@ local EN = {
 }
 
 local ES = {
+    ["panel.limited"] = "Búsqueda limitada",
+    ["reason.wild_budget"] = "Muestra parcial de comodines. Puede haber resultados fuera del intervalo.",
 	-- Panel
 	["panel.percent"] = "%s de la ciega",
 	["panel.range"] = "Rango %s",
@@ -308,6 +314,7 @@ local ES = {
 	["plan.on_pace_one"] = "En ritmo: gana en ~%d mano",
 	["plan.on_pace_many"] = "En ritmo: gana en ~%d manos",
 	["plan.best_hand"] = "Juega la mejor mano (%d rest.)",
+	["plan.warn_tax"] = "Baraja Sangrienta, reserva $%d para sobrevivir al impuesto",
 	["plan.warn_ox"] = "Cuidado El Buey: la mano deja $0",
 	["plan.warn_tooth"] = "El Diente: -$1 por carta jugada",
 	["plan.warn_deck_low"] = "Mazo bajo (%d cartas): cuida los robos",
@@ -325,6 +332,7 @@ local ES = {
 	["discard.burnt_reason"] = "Descarta %s: +1 nivel (Quemado)",
 	["discard.improve"] = "Mejora %s (%s)",
 	["discard.hand_suit"] = "%s (%s)",
+	["discard.pairs"] = "Roba dos para %s (%d%%, %d combinaciones)",
 	["discard.seek"] = "Busca %s (%d%%, %d outs)",
 
 	-- Tarots

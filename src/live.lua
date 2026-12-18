@@ -134,6 +134,7 @@ local function refresh_tactics()
 		end
 	end
 
+	if plan then plan.spectrals = MQOL.consumables.spectral_effects(state.snapshot) end
 	state.plan = plan
 	state.discard = MQOL.discard.evaluate(state.snapshot, state.result, plan)
 	state.consumable = MQOL.consumables.evaluate(state.snapshot, state.result, plan)
@@ -179,6 +180,7 @@ local function step(dt)
 		state.timer = REBUILD_INTERVAL
 		return
 	end
+	assert(MQOL.snapshot.validate())
 	state.timer = state.timer + dt
 	if state.timer >= REBUILD_INTERVAL then
 		state.timer = 0
@@ -202,10 +204,9 @@ function M.update(dt)
 	local ok, err = pcall(step, dt)
 	if not ok then
 		log_once(err)
+		clear()
+		state.timer = REBUILD_INTERVAL
 		state.status = "unavailable"
-		state.result = nil
-		state.search_id = nil
-		state.snapshot_json = nil
 	end
 end
 
@@ -213,20 +214,29 @@ function M.state()
 	return state
 end
 
-local function highlight_card_ids(target_ids)
+local function highlight_card_ids(target_ids, limit_key)
 	if not target_ids or #target_ids == 0 or not selecting_hand() then return false end
-	local cards = {}
+	local params = G.GAME.starting_params or {}
+  if #target_ids > math.min(params[limit_key] or math.huge, (G.hand.config or {}).highlighted_limit or math.huge) then return false end
+	if not MQOL.snapshot.validate() then return false end
+	local cards, objects, chosen = {}, {}, {}
+	for _, card in ipairs(G.hand.cards) do objects[MQOL.snapshot.id(card)] = card end
 	for i, id in ipairs(target_ids) do
-		for _, card in ipairs(G.hand.cards) do
-			if (card.ID or card.sort_id) == id then cards[i] = card end
-		end
-		if not cards[i] then return false end
+		if chosen[id] or not objects[id] then return false end
+		cards[i], chosen[id] = objects[id], true
+	end
+	for id, card in pairs(objects) do
+		if card.ability and card.ability.forced_selection and not chosen[id] then return false end
 	end
 	G.hand:unhighlight_all()
 	local already = {}
 	for _, card in ipairs(G.hand.highlighted) do already[card] = true end
 	for _, card in ipairs(cards) do
 		if not already[card] then G.hand:add_to_highlighted(card) end
+	end
+	if not MQOL.snapshot.validate() or #G.hand.highlighted~=#cards then return false end
+	for _, card in ipairs(G.hand.highlighted) do
+		if not chosen[MQOL.snapshot.id(card)] then return false end
 	end
 	return true
 end
@@ -235,14 +245,14 @@ end
 function M.select_best()
 	local best = state.result and state.result.best
 	if not best then return false end
-	return highlight_card_ids(best.play)
+	return highlight_card_ids(best.play, "play_limit")
 end
 
 -- Highlights the recommended discard cards. Never discards automatically.
 function M.select_discard()
 	local disc = state.discard
 	if not disc then return false end
-	return highlight_card_ids(disc.cards)
+	return highlight_card_ids(disc.cards, "discard_limit")
 end
 
 return M

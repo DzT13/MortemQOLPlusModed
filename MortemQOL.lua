@@ -55,6 +55,14 @@ G.FUNCS.play_cards_from_highlighted = function(...)
 	return original_play(...)
 end
 
+local original_context = SMODS.calculate_context
+if original_context then
+  SMODS.calculate_context = function(context, ...)
+    if context and (context.initial_scoring_step or context.debuffed_hand) then pcall(MQOL.verify.observe, context) end
+    return original_context(context, ...)
+  end
+end
+
 local original_evaluate = G.FUNCS.evaluate_play
 G.FUNCS.evaluate_play = function(...)
 	local results = { original_evaluate(...) }

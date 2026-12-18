@@ -45,6 +45,7 @@ fn reshuffled_hand_exact(
 
     assert_eq!(r.hand, hand_name);
     assert_eq!(r.scored.len(), snapshot.hand.len());
+    assert_eq!(r.scored, snapshot.hand.iter().map(|c| c.id).collect::<Vec<_>>());
     close(r.floor, expected_score);
     close(r.expected, expected_score);
     close(r.ceiling, expected_score);
@@ -458,10 +459,11 @@ fn reshuffled_wild_card_has_conservative_score_and_money_bounds() {
     v["hand"][0]["enh"] = json!("m_wild");
     let r = score(&to_snapshot(&v), &[0]);
 
-    // The minimum has no scoring bonus. The upper bound includes every positive
-    // Wild Card outcome, which is conservative even when the deck unlocks two picks.
+    // Four mutually exclusive results for one pick.
     close(r.floor, 16.0);
-    close(r.ceiling, 1815.0);
+    close(r.ceiling, 176.0);
+    close(r.expected, (176.0 + 40.0 + 66.0 + 16.0) / 4.0);
+    close(r.money_expected, 0.75);
     close(r.money_floor, 0.0);
     close(r.money_ceiling, 3.0);
     assert!(r.has_chance);
@@ -574,7 +576,7 @@ fn vampire_stripping_reshuffled_wild_avoids_false_approximation() {
 }
 
 #[test]
-fn reshuffled_wild_card_dollar_upper_bound_reaches_bull() {
+fn reshuffled_wild_cash_settles_after_bull() {
     let mut v = snap_json("AS");
     v["reshuffled"] = json!({"enabled": true, "effects": {"wild_pick": 1}});
     v["hand"][0]["enh"] = json!("m_wild");
@@ -585,10 +587,11 @@ fn reshuffled_wild_card_dollar_upper_bound_reaches_bull() {
     let r = score(&to_snapshot(&v), &[0]);
 
     // Baseline Bull uses $4: 5 base + 11 rank + 8 Bull chips = 24.
-    // The Wild Card's +$3 outcome raises Bull to +14 chips. Its max score
-    // also includes +50 chips and (+10 mult then X2.5 mult).
+    // The cash branch settles after Bull has read its balance.
     close(r.floor, 24.0);
-    close(r.ceiling, 2200.0);
+    close(r.ceiling, 264.0);
+    close(r.expected, (264.0 + 60.0 + 74.0 + 24.0) / 4.0);
+    assert!(r.wild_outcomes.iter().any(|v| v.money == 3.0 && v.score == 24.0));
     close(r.money_floor, 0.0);
     close(r.money_ceiling, 3.0);
     assert!(r.has_chance);
@@ -849,4 +852,294 @@ fn reshuffled_steel_no_debuff_blocks_blind_reapplication() {
     let card = snapshot.hand[0].clone();
     let rules = mortemqol_engine::jokers::rules(&snapshot);
     assert!(mortemqol_engine::blinds::debuffs_after_ability_change(&snapshot, &card, &rules));
+}
+
+#[test]
+fn gold_replays_owner_not_edition_or_target_sticker() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({"enabled":true});
+    v["jokers"] = json!([
+        {"id":100,"key":"j_blueprint","ab":{}},
+        {"id":101,"key":"j_joker","stake":"gold","ed":"e_polychrome","ab":{"mult":4}}
+    ]);
+    let r = score(&to_snapshot(&v), &[0]);
+    close(r.expected, 16.0 * 13.0 * 1.5);
+    assert!(r.approximate.iter().any(|a| a == "reshuffled_gold_sticker"));
+    v["jokers"][0]["stake"] = json!("gold");
+    close(score(&to_snapshot(&v), &[0]).expected, 16.0 * 17.0 * 1.5);
+}
+
+#[test]
+fn gold_replays_repetition_provider_and_individual_money() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({"enabled":true});
+    v["hand"][0]["enh"] = json!("m_gold");
+    v["jokers"] = json!([
+        {"id":100,"key":"j_hanging_chad","stake":"gold","ab":{"extra":2}},
+        {"id":101,"key":"j_ticket","stake":"gold","ab":{"extra":4}}
+    ]);
+    let r = score(&to_snapshot(&v), &[0]);
+    close(r.expected, 60.0);
+    close(r.money_expected, 40.0);
+}
+
+#[test]
+fn two_wild_picks_and_red_seal_use_distinct_subsets_per_evaluation() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({"enabled":true,"effects":{"wild_pick":2}});
+    v["hand"][0]["enh"] = json!("m_wild");
+    let r = score(&to_snapshot(&v), &[0]);
+    close(r.expected, (440.0 + 726.0 + 176.0 + 165.0 + 40.0 + 66.0) / 6.0);
+    close(r.floor, 40.0);
+    close(r.ceiling, 726.0);
+    close(r.money_expected, 1.5);
+    v["hand"][0]["seal"] = json!("Red");
+    let r = score(&to_snapshot(&v), &[0]);
+    assert_eq!(r.wild_outcomes.len(), 36);
+    close(r.money_expected, 3.0);
+    close(r.money_ceiling, 6.0);
+}
+
+#[test]
+fn infected_forecast_excludes_secured_and_does_not_pay_glass() {
+    let mut v = snap_json("AS AH AD");
+    v["reshuffled"] = json!({"enabled":true,"effects":{"destroy_dollars":7}});
+    v["hand"][0]["border"] = json!("brs_infected");
+    v["hand"][1]["secured"] = json!(true);
+    v["hand"][2]["enh"] = json!("m_glass");
+    let req = json!({"snapshot":v,"play":[1,2,3]});
+    let bytes = mortemqol_engine::score::score_request(req.to_string().as_bytes()).unwrap();
+    let result: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(result["transitions"][0]["event"]["targets"], json!([3]));
+    assert_eq!(result["money_expected"], 0.0);
+    assert_eq!(result["confidence"]["score"], "deterministic");
+    assert_eq!(result["confidence"]["money"], "unsupported");
+}
+
+#[test]
+fn red_sticker_precedes_post_joker_polychrome() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({"enabled":true});
+    v["jokers"] =
+        json!([{"id":100,"key":"j_joker","stake":"red","ed":"e_polychrome","ab":{"mult":4}}]);
+    exact(&v, &[0], 144.0);
+}
+
+#[test]
+fn two_wild_cards_have_joint_score_cash_outcomes() {
+    let mut v = snap_json("AS AH");
+    v["reshuffled"] = json!({"enabled":true});
+    for c in v["hand"].as_array_mut().unwrap() {
+        c["enh"] = json!("m_wild");
+    }
+    let r = score(&to_snapshot(&v), &[0, 1]);
+    assert_eq!(r.wild_outcomes.len(), 16);
+    assert_eq!(r.wild_outcomes.iter().filter(|p| p.money == 6.0).count(), 1);
+    close(r.money_expected, 1.5);
+    close(r.money_ceiling, 6.0);
+}
+
+#[test]
+fn live_bonus_values_scale_without_scaling_permanent_chips() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({"enabled":true,"effects":{"bonus_card":2}});
+    v["hand"][0]["enh"] = json!("m_bonus");
+    v["hand"][0]["enhancement_data"] = json!({"bonus":35});
+    v["hand"][0]["perma"] = json!({"bonus":7});
+    exact(&v, &[0], 93.0);
+}
+
+#[test]
+fn wild_budget_is_explicit_for_three_red_seals() {
+    let mut v = snap_json("AS AH AD");
+    v["reshuffled"] = json!({"enabled":true,"effects":{"wild_pick":2}});
+    for c in v["hand"].as_array_mut().unwrap() {
+        c["enh"] = json!("m_wild");
+        c["seal"] = json!("Red");
+    }
+    let r = score(&to_snapshot(&v), &[0, 1, 2]);
+    assert!(r.approximate.iter().any(|t| t == "wild_budget"));
+    assert_eq!(r.wild_outcomes.len(), 256);
+    assert!(r.wild_probabilities.is_empty());
+    assert_eq!(r.confidence()["score"], "unsupported");
+}
+
+#[test]
+fn gold_held_king_replays_baron() {
+    let mut v = snap_json("AS KH");
+    v["reshuffled"] = json!({"enabled":true});
+    v["jokers"] = json!([{"id":100,"key":"j_baron","stake":"gold","ab":{"extra":1.5}}]);
+    close(score(&to_snapshot(&v), &[0]).expected, 36.0);
+}
+
+#[test]
+fn blackboard_checks_held_natural_colour_when_wild_is_debuffed() {
+    let mut v = snap_json("AS 2H");
+    v["reshuffled"] = json!({"enabled":true});
+    v["jokers"] = json!([common::j("j_blackboard", json!({}))]);
+    v["hand"][1]["enh"] = json!("m_wild");
+    exact(&v, &[0], 48.);
+    v["hand"][1]["debuff"] = json!(true);
+    exact(&v, &[0], 16.);
+    v["hand"][1]["suit"] = json!("Clubs");
+    exact(&v, &[0], 48.);
+    v["hand"][1]["enh"] = json!("m_stone");
+    exact(&v, &[0], 16.);
+}
+
+#[test]
+fn scoring_suit_effects_skip_debuffed_wild() {
+    for key in [
+        "j_ancient",
+        "j_idol",
+        "j_rough_gem",
+        "j_arrowhead",
+        "j_onyx_agate",
+        "j_bloodstone",
+        "j_greedy_joker",
+        "j_lusty_joker",
+        "j_wrathful_joker",
+        "j_gluttenous_joker",
+    ] {
+        let mut v = snap_json("AS");
+        v["reshuffled"] = json!({"enabled":true});
+        v["round"]["idol"] = json!({"suit":"Hearts","rank":14});
+        v["round"]["ancient_suit"] = json!("Hearts");
+        v["hand"][0]["enh"] = json!("m_wild");
+        v["jokers"] = json!([common::j(key, json!({"extra":{"suit":"Hearts"}}))]);
+        let r = score(&to_snapshot(&v), &[0]);
+        assert!(r.expected > 74.5 || r.money_expected > 0.75, "{key}");
+        v["hand"][0]["debuff"] = json!(true);
+        exact(&v, &[0], 5.);
+        close(score(&to_snapshot(&v), &[0]).money_expected, 0.);
+    }
+}
+
+#[test]
+fn scoring_suit_tallies_distinguish_natural_and_wild_debuffs() {
+    let mut v = snap_json("AC AD AH AS");
+    v["reshuffled"] = json!({"enabled":true});
+    v["hand"][0]["debuff"] = json!(true);
+    v["jokers"] = json!([common::j("j_flower_pot", json!({}))]);
+    exact(&v, &[0, 1, 2, 3], 93. * 7. * 3.);
+    v["hand"][0]["enh"] = json!("m_wild");
+    exact(&v, &[0, 1, 2, 3], 93. * 7.);
+    v["jokers"] = json!([common::j("j_seeing_double", json!({}))]);
+    exact(&v, &[0, 1], 42.);
+    v["hand"][0]["debuff"] = json!(false);
+    let r = score(&to_snapshot(&v), &[0, 1]);
+    close(r.floor, 128.);
+}
+
+#[test]
+fn wild_and_space_have_conditional_path_weights_and_search_mean() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({"enabled":true,"effects":{"wild_pick":2}});
+    v["hand"][0]["enh"] = json!("m_wild");
+    v["jokers"] = json!([common::j("j_space", json!({"extra":4}))]);
+    let s = to_snapshot(&v);
+    let r = score(&s, &[0]);
+    assert_eq!(r.wild_probabilities.len(), 12);
+    for (i, &w) in r.wild_probabilities.iter().enumerate() {
+        close(w, if i < 6 { 0.75 / 6. } else { 0.25 / 6. });
+    }
+    let fast = mortemqol_engine::score::score_expected(&s, &[0], &[0]);
+    close(r.expected, fast.score);
+    close(r.money_expected, fast.money);
+    close(
+        r.expected,
+        r.wild_outcomes.iter().zip(r.wild_probabilities).map(|(v, w)| v.score * w).sum(),
+    );
+}
+
+#[test]
+fn gold_before_state_and_copy_ownership() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({"enabled":true});
+    v["jokers"] = json!([{"id":1,"key":"j_blueprint","stake":"gold"},
+        {"id":2,"key":"j_green_joker","stake":"gold","ab":{"mult":0,"extra":{"hand_add":1}}}]);
+    let r = score(&to_snapshot(&v), &[0]);
+    // Two uncopied mutations, four main evaluations reading +2 each.
+    close(r.expected, 16. * 9.);
+    assert!(r.approximate.iter().any(|tag| tag == "reshuffled_gold_sticker"));
+    v["jokers"][1] = json!({"id":2,"key":"j_todo_list","ab":{"to_do_poker_hand":"High Card"}});
+    close(score(&to_snapshot(&v), &[0]).money_expected, 12.);
+    v["jokers"][1] = json!({"id":2,"key":"j_hanging_chad","ab":{"extra":2}});
+    close(score(&to_snapshot(&v), &[0]).expected, 5. + 7. * 11.);
+}
+
+#[test]
+fn gold_space_retries_only_after_levelup() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({"enabled":true});
+    v["jokers"] = json!([{"id":2,"key":"j_space","stake":"gold","ab":{"extra":4}}]);
+    let r = score(&to_snapshot(&v), &[0]);
+    close(r.expected, 0.75 * 16. + 0.1875 * 52. + 0.0625 * 108.);
+    close(r.ceiling, 108.);
+}
+
+#[test]
+fn warm_effective_enhancements_preserve_order_and_single_edition() {
+    let mut v = snap_json("AS");
+    v["reshuffled"] = json!({"enabled":true});
+    v["hand"][0]["ed"] = json!("e_holo");
+    v["hand"][0]["enhancements"] = json!(["m_mult", "m_glass"]);
+    let r = score(&to_snapshot(&v), &[0]);
+    close(r.expected, (5. + 3. * 11.) * (1. + 10. + 4.) * 2.);
+    assert_eq!(r.confidence()["score"], "unsupported");
+    v["hand"][0]["enhancements"] = json!(["m_glass", "m_mult"]);
+    close(score(&to_snapshot(&v), &[0]).expected, 38. * 26.);
+    v["hand"][0]["enhancement_cache_missing"] = json!(true);
+    close(score(&to_snapshot(&v), &[0]).expected, 16. * 11.);
+}
+
+#[test]
+fn effective_wild_stone_has_suit_but_no_rank() {
+    use mortemqol_engine::hand::{flush_matches, rank_of, Rules};
+    let mut v = snap_json("AS AH");
+    v["hand"][0]["enh"] = json!("m_stone");
+    v["hand"][0]["enhancements"] = json!(["m_wild", "m_stone"]);
+    let s = to_snapshot(&v);
+    assert!(flush_matches(&s.hand[0], "Hearts", &Rules::default()));
+    assert_eq!(rank_of(&s.hand[0]), None);
+    let r = score(&s, &[0, 1]);
+    assert_eq!(r.hand, "High Card");
+    assert_eq!(r.scored, vec![1, 2]);
+}
+
+#[test]
+fn known_live_version_does_not_disable_unknown_version_guard() {
+    let mut v = snap_json("AS");
+    for version in ["0.3.1", "0.3.2", "future"] {
+        v["reshuffled"] = json!({"enabled":true,"runtime":{"version":version}});
+        let r = score(&to_snapshot(&v), &[0]);
+        assert_eq!(
+            r.approximate.contains(&format!("unknown_reshuffled_version:{version}")),
+            version != "0.3.2"
+        );
+        assert_eq!(
+            r.confidence()["score"],
+            if version == "0.3.2" { "deterministic" } else { "unsupported" }
+        );
+    }
+}
+
+#[test]
+fn poly_collects_once_per_card_repetition_and_joker_owner() {
+    let mut v = snap_json("AS AH");
+    v["reshuffled"] = json!({"enabled":true,"effects":{"edition_poly_emult":2}});
+    for c in v["hand"].as_array_mut().unwrap() {
+        c["ed"] = json!("e_polychrome");
+        c["enh"] = json!("m_mult");
+    }
+    // Pair starts at 2. Collect at 2 then 8, add +4 and the delta each time.
+    close(score(&to_snapshot(&v), &[0, 1]).expected, 32. * 68.);
+    v["hand"][0]["edition_x_mult"] = json!(1.25);
+    v["jokers"] = json!([{"id":90,"key":"j_selzer","ab":{"extra":10}}]);
+    let g = 5. * 1.25;
+    close(score(&to_snapshot(&v), &[0]).expected, 27. * (g * g + 4.));
+    v["jokers"] = json!([{"id":90,"key":"j_blueprint","stake":"gold"},
+        {"id":91,"key":"j_joker","ab":{"mult":4},"stake":"gold","ed":"e_polychrome"}]);
+    // Two copied +4 effects, then the owner's two +4 effects and one edition.
+    close(score(&to_snapshot(&v), &[0]).expected, 16. * ((g + 8.) * (g + 8.) + 8.));
 }

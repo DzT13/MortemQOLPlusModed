@@ -26,6 +26,7 @@ end
 
 local function library_path(mod_path)
   if mod_path:sub(-1) ~= "/" then mod_path = mod_path .. "/" end
+  if ffi.os == "Linux" then return mod_path .. "native/linux/libmortemqol_engine.so" end
   if ffi.os == "OSX" then return mod_path .. "native/macos/libmortemqol_engine.dylib" end
   if ffi.os == "Windows" then return mod_path .. "native/windows/mortemqol_engine.dll" end
   return nil

@@ -52,6 +52,14 @@ local res = { best = { hand = "Pair", floor = 100, expected = 100, ceiling = 100
 local function plan_for(blindkey)
   return MQOL.planner.evaluate(snap({ levels = levels, blind = { key = blindkey, target = 1000 } }), res, "win")
 end
+do
+  local s=snap({reshuffled={enabled=true,runtime={tax=true,lose_at_zero=true,ante=4}}})
+  local p=MQOL.planner.evaluate(s,res,"win")
+  check(p.economy.survival_risk and p.warning:find("$5",1,true) and p.remaining==1000,"Bloody reserve and live blind")
+  s.round.dollars=5
+  check(not MQOL.planner.economy(s,res.best).survival_risk,"Bloody above tax")
+  check(MQOL.planner.economy(s,{money_floor=-1}).survival_risk,"Bloody play downside")
+end
 local mouth = plan_for("bl_mouth").boss or {}
 check(mouth.locked_hand == "Pair", "Boca: bloquea en Pair")
 check(not (mouth.forbidden_hands and mouth.forbidden_hands["Pair"]), "Boca: Pair no queda prohibida")
@@ -258,5 +266,41 @@ do
   check(es and es.reason == "Busca Color (Picas) (91%, 13 outs)", "descarte de color (es)")
 end
 
+do
+  local s = snap({hand={card(1,14,"Spades"),card(2,13,"Hearts",{enh="m_gold"})},
+    jokers={{stake="purple"}}, consumables={{key="c_brs_ganymede",hand_type="Three Pair"}},
+    levels={["Three Pair"]={chips=35,mult=3,l_chips=15,l_mult=2},Pair={level=1,chips=10,mult=2,l_chips=15,l_mult=1}},
+    reshuffled={enabled=true,max_played_cards=7,max_discard=0,effects={planet_subhands=true},
+      runtime={lock=true,tax=true,ante=3,interest_per=3,interest_amount=2,flags={gold_card=2,retrigger_gold=true}}}})
+  local plan={remaining=300,effective_hands=1,required_per_hand=300,should_discard=true,discards_left=2}
+  local r={best={play={1},expected=10}}
+  local choice=MQOL.consumables.evaluate(s,r,plan)
+  local sim=captured[#captured].snapshot
+  check(choice and choice.key=="c_brs_ganymede" and sim.levels.Pair.chips==25 and sim.levels["Three Pair"].mult==5,"Planet subhands")
+  check(sim.reshuffled.enabled and #sim.consumables==0 and s.levels.Pair.chips==10 and #s.consumables==1,"cloned level and Observatory inventory")
+  check(not MQOL.discard.evaluate(s,r,plan),"zero discards permitted")
+  local e=MQOL.planner.economy(s,r.best)
+  check(e.stickers==3 and e.held_gold==12 and e.round_tax==-3 and e.interest_at_current_balance==2,"separate forecast horizons")
+  s.hand[2].seal="Red"
+  s.jokers[2]={key="j_mime",ab={extra=1}}
+  check(MQOL.planner.economy(s,r.best).held_gold==36,"held Red seal and Mime")
+  check(MQOL.planner.economy(s,{play={2}}).held_gold==0,"played Gold excluded from round forecast")
+  s.consumables={{key="c_justice"}}
+  check(MQOL.consumables.evaluate(s,r,plan)~=nil,"Steel allows filling an empty slot")
+  s.hand[1].enh="m_mult"
+  check(not MQOL.consumables.evaluate(s,r,plan),"Steel lock")
+  local ward=MQOL.consumables.border_snapshot(s,"c_brs_ward",1)
+  local blight=MQOL.consumables.border_snapshot(ward,"c_brs_blight",1)
+  check(ward.hand[1].secured and not blight.hand[1].secured and blight.hand[1].border=="brs_infected" and not s.hand[1].border,"border bypass stays hypothetical")
+  s.reshuffled.runtime.lock=false
+  s.hand[1].secured=true
+  check(not MQOL.consumables.evaluate(s,r,plan),"Secured target")
+end
+do
+  local claim={best={floor=1200,expected=1300,ceiling=1500,play={1},confidence={score="estimate"}}}
+  check(not MQOL.planner.evaluate(snap(),claim,"win").wins_guaranteed,"estimated floor cannot certify a win")
+  claim.best.confidence.score="verified_range"
+  check(MQOL.planner.evaluate(snap(),claim,"win").wins_guaranteed,"certified floor supports a win")
+end
 assert(failures == 0, failures .. " failed")
 print("test_tactics: ok (" .. passes .. ")")

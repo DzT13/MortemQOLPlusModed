@@ -288,6 +288,19 @@ function tests.json_output_is_deterministic()
   assert(a == '{"x":{"a":2,"b":1},"y":2,"z":1}', a)
 end
 
+function tests.json_signed_32_formatter()
+  local fmt = string.format
+  string.format = function(f,n,...)
+    if f=="%d" then n=(n+2^31)%2^32-2^31 end
+    return fmt(f,n,...)
+  end
+  local values={2147483648,319133249961984,4449586118656,2611340115968,8153729536,8858370048}
+  local raw=MQOL.json.encode(values)
+  string.format=fmt
+  local out=MQOL.json.decode(raw)
+  for i,n in ipairs(values) do assert(out[i]==n,raw) end
+end
+
 function tests.json_large_integers_keep_precision()
   assert(MQOL.json.encode({ 123456789012 }) == "[123456789012]")
   assert(MQOL.json.decode(MQOL.json.encode({ 0.1 }))[1] == 0.1)
@@ -320,6 +333,33 @@ function tests.snapshot_captures_reshuffled_destruction_and_debuff_flags()
   assert(s.reshuffled.effects.destroy_dollars == 7)
   assert(s.reshuffled.effects.steel_no_debuff == true)
   BRS = nil
+end
+
+function tests.contract_reads_only_cached_visible_enhancements()
+  G = fake.new()
+  G.hand.config = { highlighted_limit = 9 }
+  G.GAME.starting_params = { play_limit = 8, discard_limit = 0 }
+  local card = G.hand.cards[1]
+  G.hand.cards[2].facing = "back"
+  local calls = 0
+  BRS = { get_unlocked_effect_flags = function() return { wild_pick = 2 } end }
+  SMODS = { optional_features = { quantum_enhancements = true },
+    get_enhancements = function() calls = calls + 1 end,
+    enh_cache = { data = { [card] = { m_wild = true, m_bonus = true } } } }
+  local before = deep_copy(G)
+  local s = MQOL.json.decode(MQOL.json.encode(MQOL.snapshot.build()))
+  assert(s.reshuffled.max_played_cards == 8 and s.reshuffled.max_discard == 0)
+  assert(s.hand[1].extra_enhancement and s.hand[1].enhancements[1] == "m_bonus")
+  assert(s.hand[2].hidden and not s.hand[2].enhancements)
+  assert(deep_equal(G, before) and calls == 0)
+  card.config.center={key="m_glass",set="Enhanced"}
+  local stale=MQOL.snapshot.build().hand[1]
+  assert(stale.enhancement_cache_missing and #stale.enhancements==1)
+  SMODS.enh_cache.data[card]={m_glass=true,m_steel=true}
+  assert(MQOL.snapshot.build().hand[1].extra_enhancement)
+  SMODS.enh_cache.data={}
+  assert(MQOL.snapshot.build().hand[1].enhancement_cache_missing and calls==0)
+  BRS, SMODS = nil, nil
 end
 
 local failed = 0
