@@ -2,6 +2,11 @@ name: CI
 on:
   push:
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
   test:
     strategy:
@@ -9,19 +14,55 @@ jobs:
       matrix:
         os: [macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: engine
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
       - run: rustup component add clippy rustfmt
       - run: cargo fmt --check
-      - run: cargo clippy --all-targets -- -D warnings
-      - run: cargo test
-      - if: runner.os == 'macOS'
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - run: cargo build --locked --release
+
+      - name: Install LuaJIT on macOS
+        if: runner.os == 'macOS'
         run: brew install luajit
-      - if: runner.os == 'macOS'
-        run: cargo build --release && luajit ../tests/lua/test_ffi.lua target/release/libmortemqol_engine.dylib
-      - if: runner.os == 'macOS'
+
+      - name: Check out LuaJIT 2.1 for Windows
+        if: runner.os == 'Windows'
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          repository: LuaJIT/LuaJIT
+          ref: b82d612fe6d4d9901e63cb9fb9d7ddd201b03180
+          path: .ci/luajit
+          persist-credentials: false
+      - name: Build x64 LuaJIT with MSVC
+        if: runner.os == 'Windows'
+        working-directory: .ci/luajit/src
+        shell: cmd
+        run: |
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSROOT=%%i"
+          if not defined VSROOT exit /b 1
+          call "%VSROOT%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          call msvcbuild.bat
+          luajit.exe -e "assert(jit.os == 'Windows' and jit.arch == 'x64' and require('ffi'))" || exit /b 1
+          echo %CD%>>"%GITHUB_PATH%"
+
+      - name: Check the native ABI and run the LuaJIT suite
         working-directory: .
-        run: for t in tests/lua/test_*.lua; do [ "$t" = tests/lua/test_ffi.lua ] || luajit "$t" engine/target/release/ || exit 1; done
+        shell: bash
+        run: |
+          luajit -v
+          dir=engine/target/release
+          lib=libmortemqol_engine.dylib
+          if [[ "$RUNNER_OS" == Windows ]]; then lib=mortemqol_engine.dll; fi
+          luajit tests/lua/test_ffi.lua "$dir/$lib"
+          for test_file in tests/lua/test_*.lua; do
+            if [[ "$test_file" == tests/lua/test_ffi.lua ]]; then continue; fi
+            echo "Running $test_file"
+            luajit "$test_file" "$dir"
+          done
