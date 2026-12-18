@@ -1,6 +1,6 @@
 # Reshuffled candidate validation
 
-**PR #3 remains draft.** The [8c6d63e audit](STABILIZATION.md#windows-validation-at-8c6d63e) verifies the five structured suites, overnight run and 1,496 soak hands. The dedicated Broken suite stopped before submission. The current correction affects the development runner only. Keep the completed runs and use the targeted retest below. The full sequence later in this document is for future runtime changes.
+**PR #3 remains draft.** The [8c6d63e audit](STABILIZATION.md#windows-validation-at-8c6d63e) verifies the five structured suites, overnight run and 1,496 soak hands. The [f4a721c Broken replay](STABILIZATION.md#broken-windows-validation-at-f4a721c) passed all 25 cases with the same Windows DLL and 50 exact comparisons. No further run is required for the runner correction. The commands below remain available for reproduction.
 
 ## Broken-only Windows retest
 
@@ -277,7 +277,7 @@ Run `cargo run --release --example bench`, `cargo run --release --example bench 
 
 ## Windows staging and execution
 
-For the current runner correction use the [Broken-only retest](#broken-only-windows-retest). This full sequence is retained for runtime changes. Wait for the suite marker before quitting each launch. Use an isolated Balatro installation and save with disposable **profile 3**, Lovely, Steamodded 26.1002.0 and Reshuffled 0.3.2 at the pins above. Back up saves and remove duplicate calculator installations. Autoplay changes the save, cards and run state. Never put the staged driver in a normal installation or release. Use Python 3.11+, Git and Rust with the x64 MSVC build tools. Start in PowerShell from a clean checkout. Replace the executable path if Steam uses another library.
+This full sequence is retained for runtime changes. Wait for the suite marker before quitting each launch. Use an isolated Balatro installation and save with disposable **profile 3**, Lovely, Steamodded 26.1002.0 and Reshuffled 0.3.2 at the pins above. Back up saves and remove duplicate calculator installations. Autoplay changes the save, cards and run state. Never put the staged driver in a normal installation or release. Use Python 3.11+, Git and Rust with the x64 MSVC build tools. Start in PowerShell from a clean checkout. Replace the executable path if Steam uses another library.
 
 ```powershell
 $ErrorActionPreference = 'Stop'

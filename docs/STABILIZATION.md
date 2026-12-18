@@ -1,8 +1,29 @@
 # Reshuffled 0.3.2 stabilization
 
+## Broken Windows validation at f4a721c
+
+**25/25 passed in one run.** The dedicated suite is complete. No further Windows replay is needed for this runner correction. PR #3 remains draft. The six soak totals below exclude this separate run.
+
+The [Windows ZIP](https://github.com/DzT13/MortemQOLPlusModed/blob/dbcc8522e35652464b4fbbef9c6171abbd8b93e3/debug/parity-validation-8c6d63e/broken-validation-f4a721c.zip) has SHA-256 `143b646db2a98d53c3b8e8a4e15dede2310e8185a8e40ecb49e2bfcfcb3b2eae`. The build record, staged metadata and all 75 bindings identify checkout `f4a721ca7a1dcd109df2fdb2c906e7bdfd887e3b` and DLL SHA-256 `7ea3ef0c4038526b42b527721336b48329e83ca550b2ca823f543db6a37be56a`. The recorded hash matches the earlier Windows DLL. The ZIP contains no binary to rehash.
+
+The [independent replay](../tools/audit_broken.py) checks 25 selections, 25 submissions and 25 settlements against the Lua fixtures and the native release engine. All 50 numeric comparisons are deterministic and exact. All blind decisions, hand names, submitted IDs and ordered scoring lists agree. The runner recorded zero failed assertions and all five diagnostic files are empty.
+
+* **Movement.** The opening eight draws finished before setup. The Bonus Ace (959) stayed alone through submission, entered play as Glass and settled at 32 and $0. The only snapshot difference was the empty Joker area's limit refreshing from 1 to 8 on the first case. Predictions were unchanged. No fixture scheduled a refill between setup and submission. All 42 hand-to-play schedules match the ordered insertions. Forty cards became Glass, one was already Glass and one Secured Bonus stayed Bonus.
+* **Control outcomes.** Steel lost immunity and scored 5. Wild cleared its debuff and scored 32. Held Steel remained held and the hand scored 48. Gold Foil paid $3 on 132. Ordinary and Glass Suit Mult scored 80 and 32. Psychic rejected the one-card play and settled at zero. The legal seven-card Straightest scored 413416372043776 in the round calculation, raw verifier string and serialized settlement.
+* **Scope.** The Infected control forwarded one RNG call and settled at $0. It provides no new evidence for delayed $10 credits. The successful run validates fixture isolation and leaves the earlier interruption's exact cause unknown. The broader compatibility limits below still apply.
+* **Loader diagnostic.** Steamodded ignored the Thunderstore `manifest.json` because it lacks a Steamodded mod ID. The separate `MortemQOL.json` supplies the mod metadata. Lovely logged the native engine loading and the runner passed preflight.
+
+To reproduce on Linux with LuaJIT, Python 3.11+ and Rust, run from the repository root.
+
+```sh
+git fetch origin debug/overnight-logs
+cargo build --locked --release --manifest-path engine/Cargo.toml
+python3 tools/audit_broken.py
+```
+
 ## Windows validation at 8c6d63e
 
-**Draft PR #3 remains open. Only the dedicated 25-case Broken replay needs a new Windows run for this runner change.** Use the [single-suite commands](PARITY_VALIDATION.md#broken-only-windows-retest). The previous intact results stand. No changes to the shipped Lua, Rust, prediction bounds, confidence rules or search budgets.
+The original archive below preserves the interrupted Broken attempt. The [subsequent run](#broken-windows-validation-at-f4a721c) used the same DLL and the corrected development runner.
 
 | Identity | Value |
 |---|---|
@@ -42,13 +63,13 @@ All six sessions reached their stop conditions with **1,496/1,496 hands, 1,847 m
 
 All 920 deterministic scores and 927 deterministic cash deltas agree. Of 1,145 approximate comparisons, 181 score and 178 cash estimates contain the outcome. The other 786 dimensions are unsupported. Float checks use the existing 1e-9 relative or absolute tolerance. All 1,496 Windows integer probes formatted 4294967296 as 0. The precise round calculation, last score, verifier string and numeric JSON agree for every hand, including 55 above 2147483647. This cannot recover the old truncated values.
 
-### Why Broken needs a retest
+### Diagnosis of the original Broken interruption
 
 The proven defect is in fixture scheduling. The runner started setup on the first SELECTING_HAND update, replaced eight cards with a Bonus Ace and left the hand limit at eight. It used only a timer before submission. [Steamodded handle_card_limit](https://github.com/Steamodded/smods/blob/af0fdb1eb2c9e191262c128bc88bbc4da991e12d/src/utils.lua#L3934-L3975) can enqueue a second event during DRAW_TO_HAND. The first event clears draw_queued. The second checks current free slots and can still run in SELECTING_HAND. The [pinned-source test](../tests/source_parity.lua) reproduces a refill of seven versus zero with capacity set to one.
 
-The new trace shows eight initial arrivals, eight removals, fixture object 839, High Card 32 (5 + 11, doubled by projected Glass), then seven deck-to-hand schedules. It ends before any of those seven arrivals. No play, timeout, exception or settlement is logged. The earlier passing b938a9e trace shares this prefix, then records seven arrivals, an eight-card submission and score 32. The new stabilization run also grew from three cards to eight on its first case. Thus the runner demonstrably allowed unrelated cards into fixtures. The seven calls fit a single refill. They cannot prove a loop, the cause of process termination or a gameplay failure. The two new Broken soaks completed 200 hands. No evidence supports a scoring change.
+The 8c6d63e trace shows eight initial arrivals, eight removals, fixture object 839, High Card 32 (5 + 11, doubled by projected Glass), then seven deck-to-hand schedules. It ends before any of those seven arrivals. No play, timeout, exception or settlement is logged. The earlier passing b938a9e trace shares this prefix, then records seven arrivals, an eight-card submission and score 32. The new stabilization run also grew from three cards to eight on its first case. Thus the runner demonstrably allowed unrelated cards into fixtures. The seven calls fit a single refill. They cannot prove a loop, the cause of process termination or a gameplay failure. The two new Broken soaks completed 200 hands. No evidence supports a scoring change.
 
-The [runner](../tests/ingame/autoplay_regression.lua) now waits for the queue callback and 0.8 seconds without movement, checks controller, area, draw and verifier readiness, and sizes the Broken hand to the fixture. It refreshes the Steamodded limit after creation, checks exact card and highlighted membership before calling play, and still requires matching submission, entry and settlement. It logs state changes, waits and submission attempts. A changed fixture fails explicitly. A stalled queue still hits the 120-second watchdog. No forced state advance or retry. The [runner test](../tests/lua/test_broken_runner.lua) exercises delayed draws, controller lock, one submission, pending settlement, object substitution and timeout. Windows execution of this correction remains outstanding.
+The [runner](../tests/ingame/autoplay_regression.lua) now waits for the queue callback and 0.8 seconds without movement, checks controller, area, draw and verifier readiness, and sizes the Broken hand to the fixture. It refreshes the Steamodded limit after creation, checks exact card and highlighted membership before calling play, and still requires matching submission, entry and settlement. It logs state changes, waits and submission attempts. A changed fixture fails explicitly. A stalled queue still hits the 120-second watchdog. No forced state advance or retry. The [runner test](../tests/lua/test_broken_runner.lua) exercises delayed draws, controller lock, one submission, pending settlement, object substitution and timeout. The subsequent Windows run passed all 25 cases.
 
 ### Remaining compatibility limits
 

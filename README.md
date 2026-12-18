@@ -74,7 +74,7 @@ Hover over the label for the reason. It appears when the result cannot be exact:
 
 ### Balatro: Reshuffled compatibility
 
-On Broken Deck the calculator projects Glass conversion before scoring, rechecks face and suit debuffs and updates Steel, Stone and enhanced-card counts. All three disputed scores now match [offline replay](docs/STABILIZATION.md). The [Windows audit](docs/STABILIZATION.md) verified 1,496 soak hands with zero deterministic mismatches. The [dedicated Broken replay](docs/PARITY_VALIDATION.md#broken-only-windows-retest) still needs a Windows retest.
+On Broken Deck the calculator projects Glass conversion before scoring, rechecks face and suit debuffs and updates Steel, Stone and enhanced-card counts. All three disputed scores now match [offline replay](docs/STABILIZATION.md). The [Windows audit](docs/STABILIZATION.md) verified 1,496 soak hands with zero deterministic mismatches. The [dedicated Broken replay](docs/STABILIZATION.md#broken-windows-validation-at-f4a721c) passed all 25 cases on Windows.
 
 The current draft uses stable per-object card handles, checks the actual submitted play and models Polychrome effects at collection and application. The [193feac replay](docs/PARITY_VALIDATION.md) resolves the seven captured score differences offline. The cause of repeated objects or IDs in hand 829 still needs a movement trace. The [96-row matrix](docs/progression.jsonl) covers all decks, stakes and permanent rewards. Shop optimization, future removals and arbitrary mod callbacks remain outside certified scoring.
 
@@ -184,7 +184,7 @@ Pasa el cursor por la etiqueta para ver el motivo. Aparece cuando el resultado n
 
 ### Compatibilidad con Balatro: Reshuffled
 
-La calculadora anticipa la conversión a Cristal, vuelve a comprobar las penalizaciones de figuras y palos y actualiza los recuentos de Acero, Piedra y cartas mejoradas. Las tres puntuaciones ya coinciden en la [reproducción sin conexión](docs/STABILIZATION.md). La [auditoría de Windows](docs/STABILIZATION.md) verificó 1496 manos sin discrepancias deterministas. Falta repetir la [prueba específica de Broken](docs/PARITY_VALIDATION.md#broken-only-windows-retest).
+La calculadora anticipa la conversión a Cristal, vuelve a comprobar las penalizaciones de figuras y palos y actualiza los recuentos de Acero, Piedra y cartas mejoradas. Las tres puntuaciones ya coinciden en la [reproducción sin conexión](docs/STABILIZATION.md). La [auditoría de Windows](docs/STABILIZATION.md) verificó 1496 manos sin discrepancias deterministas. Los 25 casos de la [prueba específica de Broken](docs/STABILIZATION.md#broken-windows-validation-at-f4a721c) pasaron en Windows.
 
 El borrador distingue copias por objeto, verifica la jugada enviada y calcula Policromo en dos fases. Las siete diferencias de puntuación se reproducen correctamente en las pruebas locales. La [matriz](docs/progression.jsonl) incluye las 96 combinaciones de baraja y apuesta. Falta confirmar la causa de los identificadores repetidos en la mano 829.
 
