@@ -1,0 +1,527 @@
+{
+  "broken": {
+    "case": "enter_bonus",
+    "phase": "selected",
+    "scheduled": 7,
+    "settled": 0
+  },
+  "build": {
+    "dll_sha256": "7ea3ef0c4038526b42b527721336b48329e83ca550b2ca823f543db6a37be56a",
+    "engine_commit": "8c6d63e43f8cd88e884b8ddff1e924edf0f26db3"
+  },
+  "causes": {
+    "legality/missing/hidden Joker": 1,
+    "money/conservative/Gold callback": 172,
+    "money/missing/hidden Joker": 1,
+    "money/stochastic/mixed Wild": 62,
+    "money/stochastic/sampled Wild": 3,
+    "money/transition/Infected": 216,
+    "score/conservative/Gold callback": 172,
+    "score/conservative/Secured Vampire": 2,
+    "score/missing/hidden Joker": 1,
+    "score/missing/runtime Mult": 248,
+    "score/stochastic/mixed Wild": 62,
+    "score/stochastic/sampled Wild": 3
+  },
+  "overnight": 3,
+  "sessions": {
+    "focused": {
+      "cases": 10,
+      "comparisons": {
+        "approximate": 13,
+        "match": 7,
+        "mismatch": 0
+      },
+      "counts": {
+        "gold": 3,
+        "gold_with_copy": 1,
+        "joint": 3,
+        "large": 0,
+        "settled": 10
+      },
+      "results": {
+        "legality/deterministic/point": 10,
+        "money/deterministic/point": 4,
+        "money/estimate/range": 3,
+        "money/unsupported/point": 3,
+        "score/deterministic/point": 3,
+        "score/estimate/range": 3,
+        "score/unsupported/point": 4
+      }
+    },
+    "parity": {
+      "cases": 20,
+      "comparisons": {
+        "approximate": 34,
+        "match": 6,
+        "mismatch": 0
+      },
+      "counts": {
+        "gold": 5,
+        "gold_with_copy": 2,
+        "joint": 12,
+        "large": 0,
+        "settled": 20
+      },
+      "results": {
+        "legality/deterministic/point": 20,
+        "money/deterministic/point": 3,
+        "money/estimate/point": 2,
+        "money/estimate/range": 10,
+        "money/unsupported/point": 5,
+        "score/deterministic/point": 3,
+        "score/estimate/range": 12,
+        "score/unsupported/point": 5
+      }
+    },
+    "polychrome-probe-v2": {
+      "cases": 4,
+      "comparisons": {
+        "approximate": 2,
+        "match": 6,
+        "mismatch": 0
+      },
+      "counts": {
+        "large": 0,
+        "settled": 4
+      },
+      "results": {
+        "legality/deterministic/point": 4,
+        "money/deterministic/point": 4,
+        "score/deterministic/point": 2,
+        "score/unsupported/point": 2
+      }
+    },
+    "regression-replay-v2": {
+      "cases": 53,
+      "comparisons": {
+        "approximate": 10,
+        "match": 94,
+        "mismatch": 0
+      },
+      "counts": {
+        "diagnostics": 1,
+        "joint": 3,
+        "large": 0,
+        "settled": 52
+      },
+      "results": {
+        "legality/deterministic/point": 51,
+        "legality/unsupported/point": 1,
+        "money/deterministic/point": 48,
+        "money/estimate/range": 3,
+        "money/unsupported/point": 1,
+        "score/deterministic/point": 46,
+        "score/estimate/range": 3,
+        "score/unsupported/outside": 1,
+        "score/unsupported/point": 2
+      }
+    },
+    "soak/20261217-173700-2731": {
+      "comparisons": {
+        "approximate": 30,
+        "match": 170,
+        "mismatch": 0
+      },
+      "counts": {
+        "entries": 317,
+        "gold": 11,
+        "gold_returns": 7,
+        "gold_with_copy": 1,
+        "joint": 1,
+        "large": 0,
+        "settled": 100
+      },
+      "results": {
+        "legality/deterministic/point": 100,
+        "money/deterministic/point": 85,
+        "money/estimate/range": 4,
+        "money/unsupported/point": 11,
+        "score/deterministic/point": 85,
+        "score/estimate/range": 3,
+        "score/unsupported/point": 12
+      },
+      "target": {
+        "deck": "b_brs_broken",
+        "hands": 100,
+        "matrix": false,
+        "profile": "baseline",
+        "runs": 0,
+        "seconds": 0,
+        "slow_ms": 1000,
+        "stake": 5,
+        "trace": true
+      },
+      "timing_ms": {
+        "hands": [
+          100,
+          19.61,
+          384.86,
+          530.13,
+          542.57
+        ],
+        "no_advice": 0,
+        "optimality": {
+          "budget_limited": 1,
+          "heuristic": 99
+        },
+        "peak_poll": "20261217-173700-2731/poll/118",
+        "polls": [
+          317,
+          15.78,
+          402.36,
+          531.08,
+          768.36
+        ],
+        "slow_stages": {}
+      }
+    },
+    "soak/20261217-174726-2731": {
+      "comparisons": {
+        "approximate": 85,
+        "match": 115,
+        "mismatch": 0
+      },
+      "counts": {
+        "diagnostics": 15,
+        "entries": 493,
+        "gold": 5,
+        "gold_returns": 2,
+        "gold_with_copy": 0,
+        "large": 33,
+        "outside_traced": 13,
+        "settled": 100
+      },
+      "results": {
+        "legality/deterministic/point": 100,
+        "money/deterministic/point": 58,
+        "money/estimate/range": 4,
+        "money/unsupported/outside/1 possible dissolves": 11,
+        "money/unsupported/outside/2 possible dissolves": 2,
+        "money/unsupported/point": 25,
+        "score/deterministic/point": 57,
+        "score/estimate/range": 4,
+        "score/unsupported/point": 37,
+        "score/unsupported/range": 2
+      },
+      "target": {
+        "deck": "b_brs_broken",
+        "hands": 100,
+        "matrix": false,
+        "profile": "all",
+        "runs": 0,
+        "seconds": 0,
+        "slow_ms": 1000,
+        "stake": 5,
+        "trace": true
+      },
+      "timing_ms": {
+        "hands": [
+          96,
+          943.11,
+          2369.53,
+          3561.49,
+          3561.49
+        ],
+        "no_advice": 1,
+        "optimality": {
+          "budget_limited": 17,
+          "calculating": 1,
+          "heuristic": 79,
+          "pending": 3
+        },
+        "peak_poll": "20261217-174726-2731/poll/156",
+        "polls": [
+          222,
+          655.9,
+          2228.0,
+          3667.72,
+          4208.98
+        ],
+        "slow_stages": {
+          "3": 67
+        }
+      }
+    },
+    "soak/20261217-180138-2731": {
+      "comparisons": {
+        "approximate": 68,
+        "match": 132,
+        "mismatch": 0
+      },
+      "counts": {
+        "diagnostics": 4,
+        "entries": 282,
+        "gold": 9,
+        "gold_returns": 4,
+        "gold_with_copy": 0,
+        "joint": 12,
+        "large": 0,
+        "settled": 100
+      },
+      "results": {
+        "legality/deterministic/point": 100,
+        "money/deterministic/point": 65,
+        "money/estimate/range": 24,
+        "money/unsupported/point": 9,
+        "money/unsupported/range": 2,
+        "score/deterministic/point": 67,
+        "score/estimate/range": 22,
+        "score/unsupported/point": 9,
+        "score/unsupported/range": 2
+      },
+      "target": {
+        "deck": "b_brs_death",
+        "hands": 100,
+        "matrix": false,
+        "profile": "baseline",
+        "runs": 0,
+        "seconds": 0,
+        "slow_ms": 1000,
+        "stake": 5,
+        "trace": true
+      },
+      "timing_ms": {
+        "hands": [
+          100,
+          16.72,
+          432.61,
+          569.42,
+          603.71
+        ],
+        "no_advice": 0,
+        "optimality": {
+          "budget_limited": 8,
+          "heuristic": 92
+        },
+        "peak_poll": "20261217-180138-2731/poll/69",
+        "polls": [
+          318,
+          14.94,
+          421.42,
+          589.22,
+          665.82
+        ],
+        "slow_stages": {}
+      }
+    },
+    "soak/20261217-181551-2731": {
+      "comparisons": {
+        "approximate": 102,
+        "match": 98,
+        "mismatch": 0
+      },
+      "counts": {
+        "diagnostics": 47,
+        "entries": 514,
+        "gold": 13,
+        "gold_returns": 9,
+        "gold_with_copy": 2,
+        "joint": 2,
+        "large": 5,
+        "outside_traced": 12,
+        "settled": 100
+      },
+      "results": {
+        "legality/deterministic/point": 100,
+        "money/deterministic/point": 49,
+        "money/estimate/point": 1,
+        "money/estimate/range": 5,
+        "money/unsupported/outside/1 possible dissolves": 12,
+        "money/unsupported/point": 18,
+        "money/unsupported/range": 15,
+        "score/deterministic/point": 49,
+        "score/estimate/range": 7,
+        "score/unsupported/point": 24,
+        "score/unsupported/range": 20
+      },
+      "target": {
+        "deck": "b_brs_death",
+        "hands": 100,
+        "matrix": false,
+        "profile": "all",
+        "runs": 0,
+        "seconds": 0,
+        "slow_ms": 1000,
+        "stake": 5,
+        "trace": true
+      },
+      "timing_ms": {
+        "hands": [
+          98,
+          656.15,
+          1825.92,
+          2166.96,
+          2166.96
+        ],
+        "no_advice": 0,
+        "optimality": {
+          "budget_limited": 47,
+          "heuristic": 51,
+          "pending": 2
+        },
+        "peak_poll": "20261217-181551-2731/poll/211",
+        "polls": [
+          273,
+          402.19,
+          1590.3,
+          2166.96,
+          2795.97
+        ],
+        "slow_stages": {
+          "3": 38
+        }
+      }
+    },
+    "soak/20261217-182724-2731": {
+      "comparisons": {
+        "approximate": 0,
+        "match": 192,
+        "mismatch": 0
+      },
+      "counts": {
+        "entries": 285,
+        "large": 0,
+        "settled": 96
+      },
+      "results": {
+        "legality/deterministic/point": 96,
+        "money/deterministic/point": 96,
+        "score/deterministic/point": 96
+      },
+      "target": {
+        "hands": 96,
+        "matrix": true,
+        "profile": "baseline",
+        "runs": 0,
+        "seconds": 0,
+        "slow_ms": 1000,
+        "trace": true
+      },
+      "timing_ms": {
+        "hands": [
+          96,
+          5.72,
+          13.08,
+          19.8,
+          19.8
+        ],
+        "no_advice": 0,
+        "optimality": {
+          "heuristic": 96
+        },
+        "peak_poll": "20261217-182724-2731/poll/37",
+        "polls": [
+          407,
+          5.69,
+          12.98,
+          16.67,
+          31.29
+        ],
+        "slow_stages": {}
+      }
+    },
+    "soak/20261217-184612-2731": {
+      "comparisons": {
+        "approximate": 860,
+        "match": 1140,
+        "mismatch": 0
+      },
+      "counts": {
+        "diagnostics": 227,
+        "entries": 4364,
+        "gold": 126,
+        "gold_with_copy": 7,
+        "joint": 49,
+        "large": 17,
+        "settled": 1000
+      },
+      "results": {
+        "legality/deterministic/point": 1000,
+        "money/deterministic/point": 574,
+        "money/estimate/point": 6,
+        "money/estimate/range": 134,
+        "money/unsupported/outside/1 possible dissolves": 46,
+        "money/unsupported/outside/2 possible dissolves": 1,
+        "money/unsupported/point": 159,
+        "money/unsupported/range": 80,
+        "score/deterministic/point": 566,
+        "score/estimate/point": 1,
+        "score/estimate/range": 144,
+        "score/unsupported/point": 189,
+        "score/unsupported/range": 100
+      },
+      "target": {
+        "hands": 1000,
+        "matrix": false,
+        "profile": "mixed",
+        "runs": 0,
+        "seconds": 0,
+        "slow_ms": 1000,
+        "trace": false
+      },
+      "timing_ms": {
+        "hands": [
+          998,
+          111.31,
+          1179.48,
+          1839.59,
+          3546.67
+        ],
+        "no_advice": 4,
+        "optimality": {
+          "budget_limited": 224,
+          "heuristic": 774,
+          "pending": 2
+        },
+        "peak_poll": "20261217-184612-2731/poll/1804",
+        "polls": [
+          3074,
+          70.08,
+          799.3,
+          1561.42,
+          3546.67
+        ],
+        "slow_stages": {
+          "3": 103
+        }
+      }
+    },
+    "stabilization": {
+      "cases": 3,
+      "comparisons": {
+        "approximate": 0,
+        "match": 6,
+        "mismatch": 0
+      },
+      "counts": {
+        "large": 0,
+        "settled": 3
+      },
+      "results": {
+        "legality/deterministic/point": 3,
+        "money/deterministic/point": 3,
+        "score/deterministic/point": 3
+      }
+    }
+  },
+  "sha256": "fc9f14893e300ec7b07a67a55a7a719c62c694ec4e218c28de57a45faf7ae168",
+  "soaks": {
+    "approximate": 1145,
+    "diagnostics": 293,
+    "entries": 6255,
+    "errors": 0,
+    "forced_restarts": 0,
+    "gold": 164,
+    "gold_returns": 22,
+    "gold_with_copy": 10,
+    "joint": 64,
+    "large": 55,
+    "match": 1847,
+    "mismatch": 0,
+    "outside_traced": 25,
+    "settled": 1496,
+    "stuck_recoveries": 0
+  },
+  "source": "58808fac2ac081431ec30f375c22ec95f25549e2"
+}

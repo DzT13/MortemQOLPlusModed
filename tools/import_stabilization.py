@@ -16,9 +16,10 @@ BROKEN = 'soak/20261216-114047-2731'
 
 
 class Archive:
-    def __init__(self):
-        blob = subprocess.check_output(['git', 'show', SOURCE + ':' + ZIP])
-        assert hashlib.sha256(blob).hexdigest() == '99ede41c39fa5c457e580541e863d90b128452f053d6abcb60484dc30b5eb4f0'
+    def __init__(self, source=SOURCE, path=ZIP, engine=ENGINE, dll=DLL,
+                 sha256='99ede41c39fa5c457e580541e863d90b128452f053d6abcb60484dc30b5eb4f0'):
+        blob = subprocess.check_output(['git', 'show', source + ':' + path])
+        assert hashlib.sha256(blob).hexdigest() == sha256
         self.zip = zipfile.ZipFile(io.BytesIO(blob))
         assert self.zip.testzip() is None
         self.names = {n.replace('\\', '/'): n for n in self.zip.namelist()}
@@ -27,7 +28,7 @@ class Archive:
         assert len(self.sessions) == 6
         for session in self.sessions:
             summary = json.loads(self.raw(session + '/summary.json'))
-            assert summary['build'] == dict(engine_commit=ENGINE, dll_sha256=DLL)
+            assert summary['build'] == dict(engine_commit=engine, dll_sha256=dll)
             assert not any(summary[k] for k in ('errors','forced_restarts','stuck_recoveries'))
 
     def raw(self, path):
